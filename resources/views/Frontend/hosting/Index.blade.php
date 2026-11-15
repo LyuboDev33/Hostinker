@@ -84,6 +84,11 @@
 
                             <div class="pricing__box pricing__box-two">
 
+                                <div class="pricing__loading">
+                                    <img src="/assets/img/loading symbol GIF.gif" alt="Зареждане...">
+                                    <p>Моля, изчакайте...</p>
+                                </div>
+
                                 <div class="pricing__plan">
 
                                     <h4 class="title">
@@ -124,7 +129,7 @@
                                             'priceId' => $hostingPlan->stripe_price,
                                             'plan' => $hostingPlan->constant_package_name,
                                         ]) }}">
-                                        
+
                                         @csrf
 
                                         <button type="submit" class="tg-btn tg-border-btn">
@@ -680,6 +685,65 @@
     </section>
     <!-- features-area-end -->
 
+    <div class="hosting__loading-overlay" role="status" aria-live="polite">
+        <img src="/assets/img/loading symbol GIF.gif" alt="Зареждане...">
+        <p>Моля, изчакайте...</p>
+    </div>
+
+    <x-session-message session-key="needToBeLogged" type="warning" title="Необходим е акаунт"
+        text='За да се абонирате е нужно да имате акаунт в нашата система. В случай, че вече имате акаунт, натиснете "Вход" и влезте в профила си. Ако не - направете си регистрация.'
+        :modal="true">
+
+        <div class="d-flex gap-2 mt-4">
+            <a href="{{ route('login') }}" class="tg-btn tg-border-btn rounded-pill">
+                Вход
+            </a>
+
+            <a href="{{ route('register') }}" class="tg-btn tg-border-btn rounded-pill">
+                Регистрация
+            </a>
+
+        </div>
+
+        <hr>
+    </x-session-message>
+
+    {{-- SUBSCRIPTION ALREADY EXISTS --}}
+    <x-session-message session-key="errorNonEnoughSpace" type="warning" title="Момент! Има техническа неизправност."
+        :modal="true" text="Моля да ни извините. Свържете се с нас за доп. информация!" />
+
+
+    {{-- SUBSCRIPTION ALREADY EXISTS --}}
+    <x-session-message session-key="subscriptionAlreadyExists" type="warning" title="Вече имате активен абонамент"
+        :modal="true" text="Вече имате активен абонамент към нашата услуга." />
+
+
+    <script>
+        let isSubmitting = false;
+
+        document.querySelectorAll('.pricing__box form').forEach(form => {
+            form.addEventListener('submit', function(event) {
+                if (isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
+
+                if (!this.checkValidity()) {
+                    return;
+                }
+
+                isSubmitting = true;
+
+                // Disable all hosting plan buttons.
+                document.querySelectorAll('.pricing__box button[type="submit"]').forEach(button => {
+                    button.disabled = true;
+                });
+
+                // Activate the full-screen loading overlay.
+                document.body.classList.add('hosting-is-loading');
+            });
+        });
+    </script>
 
 
 </x-frontend>

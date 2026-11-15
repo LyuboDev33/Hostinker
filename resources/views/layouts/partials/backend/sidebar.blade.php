@@ -135,11 +135,6 @@
                         </a>
                     </li>
 
-                    <li>
-                        <a href="#" class="{{ request()->routeIs('websites.create') ? 'is-active' : '' }}">
-                            Добави сайт
-                        </a>
-                    </li>
 
                 </ul>
 

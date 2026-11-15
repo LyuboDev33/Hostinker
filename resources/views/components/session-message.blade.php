@@ -1,3 +1,4 @@
+
 @props([
     'sessionKey',
     'type' => 'danger',
@@ -10,30 +11,47 @@
 
     @if ($modal)
 
-        <div class="modal fade" id="{{ $sessionKey }}Modal" tabindex="-1" aria-hidden="true">
+        <div class="modal fade session-modal"
+             id="{{ $sessionKey }}Modal"
+             tabindex="-1"
+             aria-hidden="true">
+
             <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
 
-                    <div class="modal-header">
+                <div class="modal-content session-modal__content">
 
-                        @if ($title)
-                            <h5 class="modal-title">
-                                {{ $title }}
-                            </h5>
-                        @endif
+                    <div class="modal-header session-modal__header">
 
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Затвори"></button>
+                        <div class="session-modal__heading">
+
+                            <div class="session-modal__icon">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                            </div>
+
+                            @if ($title)
+                                <h5 class="modal-title session-modal__title">
+                                    {{ $title }}
+                                </h5>
+                            @endif
+
+                        </div>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Затвори">
+                        </button>
 
                     </div>
 
-                    <div class="modal-body">
+                    <div class="modal-body session-modal__body">
 
-                        <div class="alert rounded-pill alert-{{ $type }} mb-3">
+                        <div class="session-modal__alert alert-{{ $type }}">
                             {{ session($sessionKey) }}
                         </div>
 
                         @if ($text)
-                            <p class="mb-0 text-black">
+                            <p class="session-modal__text">
                                 {{ $text }}
                             </p>
                         @endif
@@ -42,13 +60,29 @@
 
                     </div>
 
+                    <div class="modal-footer session-modal__footer">
+
+                        <button type="button"
+                                class="tg-btn tg-btn-two session-modal__button"
+                                data-bs-dismiss="modal">
+                            Затвори
+                        </button>
+
+                    </div>
+
                 </div>
+
             </div>
+
         </div>
 
         <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                new bootstrap.Modal(document.getElementById('{{ $sessionKey }}Modal')).show();
+            document.addEventListener('DOMContentLoaded', function () {
+                const modalElement = document.getElementById('{{ $sessionKey }}Modal');
+
+                if (modalElement && typeof bootstrap !== 'undefined') {
+                    new bootstrap.Modal(modalElement).show();
+                }
             });
         </script>
 

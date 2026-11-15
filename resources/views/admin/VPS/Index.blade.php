@@ -191,7 +191,7 @@
 
                                         <div class="hosting-plan-item__info">
                                             <div class="hosting-plan-item__title">
-                                                <h4>{{ $vps->host }}</h4>
+                                                <h4>{{ $vps->host }} - Пространство: {{ $vps->capacity_gb }} GB</h4>
                                             </div>
 
                                             <div class="hosting-plan-item__meta">
@@ -199,6 +199,7 @@
                                                     <i class="fa-solid fa-user"></i>
                                                     {{ $vps->username }}
                                                 </span>
+
 
                                                 <span>
                                                     <i class="fa-solid fa-plug"></i>

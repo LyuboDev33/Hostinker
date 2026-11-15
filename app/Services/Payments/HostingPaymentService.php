@@ -5,28 +5,23 @@ namespace App\Services\Payments;
 use App\Models\Admin\HostingPlan;
 use App\Models\User;
 use App\Models\UserHosting;
+use App\Services\LXDContainerService;
+use App\Services\VPSService;
 use Carbon\Carbon;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-
+use Throwable;
 
 class HostingPaymentService
 {
-    /**
-     * All plans inside the platform.
-     *
-     * @var array<string, string>
-     */
-    private function paymentPlans(): array
-    {
-        return HostingPlan::query()
-            ->pluck('stripe_price', 'constant_package_name')
-            ->all();
-    }
+
+    public function __construct(
+        private VPSService $vpsService,
+        private LXDContainerService $lxdContainerService
+    ) {}
 
     /**
      * Return the global Stripe client.
@@ -39,12 +34,81 @@ class HostingPaymentService
     }
 
     /**
-     * Verify the Stripe Checkout session after card input.
+     * Create a new Stripe Checkout subscription.
+     *
+     * The requested price must exist in Stripe and belong to
+     * an active hosting plan in the platform.
+     *
+     * @param Request $request
+     * @param string $priceId
+     * @param string $plan
+     * @return mixed
+     */
+    public function createSubscription(Request $request, string $priceId, string $plan)
+    {
+        if (! $request->user()) {
+            return redirect()
+                ->route('pricing')
+                ->with(
+                    'needToBeLogged',
+                    'Трябва да сте регистрирани в системата'
+                );
+        }
+
+        if (! $this->validateId($priceId)) {
+            return redirect()->route('subscription.fail');
+        }
+
+        $hostingPlan = HostingPlan::query()
+            ->where('stripe_price', $priceId)
+            ->where('is_active', true)
+            ->first();
+
+
+        if (! $hostingPlan) {
+            return redirect()
+                ->route('pricing')
+                ->with(
+                    'paymentPlansFailed',
+                    'Избраният хостинг план не е наличен.'
+                );
+        }
+
+        /** This method checks whether there is available VPS space
+         *  If there is no space, this methods throws an exception
+         */
+        try {
+            $this->vpsService->findAvailableVPS($hostingPlan->storage_gb);
+        } catch (\RuntimeException $e) {
+            return back()->with('errorNonEnoughSpace', $e->getMessage());
+        }
+
+
+        $subscriptionName = 'hosting_' . Str::uuid();
+
+        return $request->user()
+            ->newSubscription($subscriptionName, $priceId)
+            ->checkout([
+                'success_url' => route('subscription.verify') . '?session_id={CHECKOUT_SESSION_ID}',
+
+                'cancel_url' => route('subscription.fail'),
+
+                'metadata' => [
+                    'hosting_plan_id' => (string) $hostingPlan->id,
+                    'user_id' => (string) $request->user()->id,
+                    'subscription_name' => $subscriptionName,
+                ],
+            ]);
+    }
+
+    /**
+     * Verify the Stripe Checkout session and create
+     * the corresponding hosting account along with the LXD container on the machine.
      *
      * @param Request $request
      * @return RedirectResponse
      */
-    public function checkout(Request $request): RedirectResponse
+    public function verifySubscription(Request $request): RedirectResponse
     {
         if (! Auth::check()) {
             throw new AuthenticationException(
@@ -82,10 +146,16 @@ class HostingPaymentService
             return redirect()->route('subscription.fail');
         }
 
+        try {
+            $vps = $this->vpsService->findAvailableVPS($hostingPlan->storage_gb);
+        } catch (\RuntimeException $e) {
+            return back()->with('errorNonEnoughSpace', $e->getMessage());
+        }
+
+
         $schedule = $stripe->subscriptionSchedules->create([
             'from_subscription' => $stripeSubscription->id,
         ]);
-
 
         $stripe->subscriptionSchedules->update(
             $schedule->id,
@@ -104,7 +174,6 @@ class HostingPaymentService
                         'start_date' => $schedule->current_phase->start_date,
                         'end_date' => $schedule->current_phase->end_date,
                     ],
-
                     [
                         'items' => [
                             [
@@ -126,238 +195,185 @@ class HostingPaymentService
             ]
         );
 
-        UserHosting::create([
+
+        $userHosting = UserHosting::create([
             'user_id' => $request->user()->id,
             'hosting_plan_id' => $hostingPlan->id,
+            'vps_id' => $vps->id,
+            'stripe_subscription_id' => $subscriptionId,
             'storage_gb' => $hostingPlan->storage_gb,
             'starts_at' => now(),
+            'last_paid_at' => now(),
             'expires_at' => now()->addYear(),
-            'is_active' => true,
+            'status' => 'pending',
         ]);
+
+
+        $userHosting->update([
+            'container_name' => 'hosting-' . $userHosting->id,
+        ]);
+
+        $this->lxdContainerService->createContainer($vps, $userHosting->container_name, $hostingPlan->storage_gb);
 
         return redirect()->route('hosting.shared');
     }
 
     /**
-     * Create a subscription for the current user.
+     * Cancel a specific hosting subscription at the end
+     * of its current billing period.
+     *
+     * Only the owner of the hosting account can cancel
+     * its associated Stripe subscription.
      *
      * @param Request $request
-     * @param string $priceId
-     * @param string $plan
-     * @return mixed
+     * @param int $hostingId
+     * @return RedirectResponse
      */
-    public function createSubscription(Request $request, string $priceId, string $plan)
+    public function cancelSubscription(Request $request, int $hostingId): RedirectResponse
     {
-
-        if (! Auth::check()) {
-            return redirect()
-                ->back()
-                ->with('needToBeLogged', 'Трябва да сте регистрирани в системата');
-        }
-
-
-        $validId = $this->validateId($priceId);
-        $validPlan = $this->validatePlan($plan);
-        $validPlanPricePair = $this->validatePlanPricePair($plan, $priceId);
-
-
-        if (! $validId || ! $validPlan) {
-            return redirect()->route('subscription.fail');
-        }
-
-        if (! $validPlanPricePair) {
-            return back()->with('paymentPlansFailed', 'Избраният абонаментен план не отговаря на подадената Stripe цена.');
-        }
-
-        if ($this->hasActiveSubscription($request->user())) {
-            return back()->with(
-                'subscriptionAlreadyExists',
-                'Вече имате активен абонамент в нашата система!'
+        if (! $request->user()) {
+            throw new AuthenticationException(
+                'Трябва да влезете в профила си.'
             );
         }
 
-        return $request->user()
-            ->newSubscription($plan, $priceId)
-            ->checkout([
-                'success_url' => route('subscription.verify') . '?session_id={CHECKOUT_SESSION_ID}',
-                'cancel_url' => route('subscription.fail'),
-            ]);
-    }
+        $hosting = UserHosting::query()
+            ->where('id', $hostingId)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
 
-    /**
-     * Cancel the active subscription at the end of its current period.
-     *
-     * @param Request $request
-     * @return RedirectResponse
-     */
-    public function cancelSubscription(Request $request): RedirectResponse
-    {
-        if (! Auth::check()) {
-            throw new AuthenticationException('Трябва да влезете в профила си.');
-        }
-
-        $user = $request->user();
-
-        $subscription = DB::table('subscriptions')->where('user_id', $user->id)->where('stripe_status', 'active')->first();
-
-        if (! $subscription) {
-            return redirect()->route('subscription.index')->with('error_noSubscription', 'Нямате активен абонамент.');
+        if (! $hosting->stripe_subscription_id) {
+            return redirect()
+                ->route('subscription.index')
+                ->with(
+                    'error_noSubscription',
+                    'Нямате активен абонамент.'
+                );
         }
 
         try {
-            $this->stripe()->subscriptions->update($subscription->stripe_id, [
-                'cancel_at_period_end' => true,
-            ]);
+            $stripe = $this->stripe();
 
-            return redirect()->route('subscription.index')->with('success', 'Абонаментът ще бъде прекратен в края на текущия период.');
-        } catch (\Exception $exception) {
+            $stripe->subscriptions->update(
+                $hosting->stripe_subscription_id,
+                [
+                    'cancel_at_period_end' => true,
+                ]
+            );
+
+            return redirect()
+                ->route('subscription.index')
+                ->with(
+                    'success',
+                    'Абонаментът ще бъде прекратен в края на текущия период.'
+                );
+        } catch (Throwable $exception) {
+
             report($exception);
 
-            return redirect()->route('subscription.index')->with('error', 'Възникна грешка при анулиране на абонамента.');
+            return redirect()
+                ->route('subscription.index')
+                ->with(
+                    'error',
+                    'Възникна грешка при анулиране на абонамента.'
+                );
         }
     }
 
     /**
-     * Return Stripe subscription information for the given user.
+     * Retrieve Stripe subscription information for a specific
+     * hosting account belonging to the authenticated user.
      *
      * @param User $user
-     * @return array|null
+     * @param int $hostingId
+     * @return array
      */
-    public function subscriptionInformation(User $user): ?array
+    public function subscriptionInformation(User $user, int $hostingId): array
     {
-        $subscription = DB::table('subscriptions')
+        $hosting = UserHosting::query()
+            ->where('id', $hostingId)
             ->where('user_id', $user->id)
-            ->where('stripe_status', 'active')
-            ->latest()
-            ->first();
+            ->with('hostingPlan')
+            ->firstOrFail();
 
-        if (! $subscription) {
+        if (! $hosting->stripe_subscription_id) {
             return [
                 'has_subscription' => false,
-                'message' => 'Нямате активен абонаментен план в момента',
+                'message' => 'Нямате активен абонаментен план в момента.',
             ];
         }
 
         $stripeSubscription = $this->stripe()->subscriptions->retrieve(
-            $subscription->stripe_id,
-            [
-                'expand' => ['items'],
-            ]
+            $hosting->stripe_subscription_id
         );
 
-        $price = $stripeSubscription->items->data[0]->price ?? null;
+        $subscriptionItem = $stripeSubscription->items->data[0] ?? null;
 
-        $interval = $price?->recurring?->interval;
-        $intervalCount = $price?->recurring?->interval_count ?? 1;
+        $price = $subscriptionItem?->price;
 
-        $startedAt = Carbon::createFromTimestamp(
-            $stripeSubscription->start_date
-        );
-
-        $endsAt = null;
-
-        if ($stripeSubscription->cancel_at_period_end) {
-            $endsAt = Carbon::createFromTimestamp($stripeSubscription->cancel_at);
-        }
+        $interval =         $price?->recurring?->interval;
+        $intervalCount =    $price?->recurring?->interval_count ?? 1;
+        $startedAt =        Carbon::createFromTimestamp($stripeSubscription->start_date);
+        $currentPeriodEnd = $subscriptionItem?->current_period_end;
+        $endsAt = $stripeSubscription->cancel_at_period_end ? $stripeSubscription->cancel_at : null;
 
         $isCancelledButActive =
             $stripeSubscription->cancel_at_period_end === true
             && $stripeSubscription->status === 'active';
 
-        $currentPeriodEnd =
-            $stripeSubscription->items->data[0]->current_period_end;
-
         return [
             'has_subscription' => true,
-            'name' => $subscription->type,
+            'hosting_id' => $hosting->id,
+            'hosting_plan_id' => $hosting->hosting_plan_id,
+            'name' => $hosting->hostingPlan?->name,
+            'stripe_subscription_id' => $hosting->stripe_subscription_id,
             'status' => $stripeSubscription->status,
             'active' => $stripeSubscription->status === 'active',
             'started_at' => $startedAt->format('d.m.Y'),
             'interval' => $intervalCount . ' ' . $interval,
             'cancel_at_period_end' => $stripeSubscription->cancel_at_period_end,
+
             'cancelled_at' => $stripeSubscription->canceled_at
-                ? Carbon::createFromTimestamp($stripeSubscription->canceled_at)->format('d.m.Y')
+                ? Carbon::createFromTimestamp(
+                    $stripeSubscription->canceled_at
+                )->format('d.m.Y')
                 : null,
+
             'ends_at' => $endsAt
-                ? $endsAt->format('d.m.Y')
+                ? Carbon::createFromTimestamp($endsAt)->format('d.m.Y')
                 : null,
+
             'current_period_end' => $currentPeriodEnd
-                ? Carbon::createFromTimestamp($currentPeriodEnd)->format('d.m.Y')
+                ? Carbon::createFromTimestamp(
+                    $currentPeriodEnd
+                )->format('d.m.Y')
                 : null,
+
+            'storage_gb' => $hosting->storage_gb,
+
             'message' => $isCancelledButActive && $endsAt
                 ? 'В случай, че спрете абонамента си, все още ще имате достъп до системата до '
-                . $endsAt->format('d.m.Y')
+                . Carbon::createFromTimestamp($endsAt)->format('d.m.Y')
                 : null,
         ];
     }
 
     /**
-     * Validate a Stripe Price ID coming from the frontend.
+     * Validate that the provided Stripe Price ID exists
+     * and represents an active recurring price.
      *
      * @param string $priceId
      * @return bool
      */
     private function validateId(string $priceId): bool
     {
-        $prices = $this->stripe()->prices->all();
+        try {
+            $price = $this->stripe()->prices->retrieve($priceId);
 
-        $allStripePriceIds = [];
-
-        foreach ($prices->data as $price) {
-            $allStripePriceIds[] = $price->id;
-        }
-
-        if (! in_array($priceId, $allStripePriceIds, true)) {
+            return $price->active === true
+                && $price->type === 'recurring';
+        } catch (Throwable $exception) {
             return false;
         }
-
-        return true;
-    }
-
-    /**
-     * Validate a subscription plan coming from the frontend.
-     *
-     * @param string $plan
-     * @return bool
-     */
-    private function validatePlan(string $plan): bool
-    {
-        return array_key_exists($plan, $this->paymentPlans());
-    }
-
-    /**
-     * Validate that the plan matches the exact Stripe Price ID.
-     *
-     * @param string $plan
-     * @param string $priceId
-     * @return bool
-     */
-    private function validatePlanPricePair(string $plan, string $priceId): bool
-    {
-        $paymentPlans = $this->paymentPlans();
-
-        if (! isset($paymentPlans[$plan])) {
-            return false;
-        }
-
-        return $paymentPlans[$plan] === $priceId;
-    }
-
-    /**
-     * Check whether the user already has an active subscription.
-     *
-     * @param User $user
-     * @return bool
-     */
-    private function hasActiveSubscription(User $user): bool
-    {
-        foreach ($this->paymentPlans() as $plan => $priceId) {
-
-            if ($user->subscribed($plan)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

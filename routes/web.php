@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers;;
 use App\Http\Controllers\Admin\WebhookController;
 use App\Http\Controllers\Backend\BackendDomainController;
 use App\Http\Controllers\Backend\BackendWebsitesController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\FrontEndController;
 use App\Http\Controllers\HostingController;
-use App\Http\Controllers\OnlinePaymentsController;
+use App\Http\Controllers\Payments\HostingPaymentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,15 +22,15 @@ Route::prefix('/hosting')->group(function () {
     Route::get('/wordpress', [HostingController::class, 'wordpress'])->name('hosting.wordpress');
 });
 
-Route::post('/test', [WebhookController::class, 'test']);
-
+// Route::post('/test', [WebhookController::class, 'test']);
 
 /** All Subscription Routing  */
 Route::prefix('/subscription')->group(function () {
-    Route::post('/create/{priceId}/{plan}', [OnlinePaymentsController::class, 'createSubscription'])->name('subscription.create');
-    Route::get('/verify',  [OnlinePaymentsController::class, 'checkout'])->name('subscription.verify');
-    Route::post('/cancel', [OnlinePaymentsController::class, 'cancelSubscription'])->name('subscription.cancel');
-    Route::get('/fail',    [OnlinePaymentsController::class, 'fail'])->name('subscription.fail');
+    Route::post('/create/{priceId}/{plan}', [HostingPaymentController::class, 'createSubscription'])->name('subscription.create');
+    Route::get('/verify', [HostingPaymentController::class, 'verifySubscription'])->name('subscription.verify');
+    Route::post('/cancel/{hostingId}', [HostingPaymentController::class, 'cancelSubscription'])->whereNumber('hostingId')->name('subscription.cancel');
+    Route::get('/fail', [HostingPaymentController::class, 'fail'])->name('subscription.fail');
+    Route::get('/{hostingId}', [HostingPaymentController::class, 'subscription'])->whereNumber('hostingId')->name('subscription.show');
 });
 
 
@@ -85,14 +86,28 @@ Route::middleware('auth')->group(function () {
         Route::delete('/domains/{domain}/dns-records/{recordId}', [BackendDomainController::class, 'deleteDNSrecord'])->name('backend.delete.dns-record');
     });
 
-    Route::prefix('/websites')->group(function () {
-        Route::get('/', [BackendWebsitesController::class, 'index'])->name('backend.websites.index');
-        Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
-        Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
-        Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])
-            ->where('path', '.*')
-            ->name('backend.files.show');
+    /** ------------------------------------------------------------------------------------------------------------- */
+    /** ------------------------------------------------------------------------------------------------------------- */
+    /**                                 Below is the section for uploading websites
+     *        Here is the middleware that controls whether you have an active subscription or not and what you can do
+     */
+
+    Route::get('/websites', [BackendWebsitesController::class, 'index'])->name('backend.websites.index');
+
+    Route::middleware(['active.hosting'])->group(function () {
+
+        /** All website paths */
+        Route::prefix('/websites')->group(function () {
+            Route::get('/create/{website-type}', [BackendWebsitesController::class,  'createView'])->name('backend.websites.create.view ');
+            Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
+            Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
+            Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])
+                ->where('path', '.*')
+                ->name('backend.files.show');
+        });
     });
+
+
 
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

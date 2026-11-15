@@ -1,4 +1,3 @@
-
 <x-backend>
     @section('SEO')
         <title>Хостинг планове - Dashboard</title>
@@ -58,9 +57,7 @@
                         </div>
                     </div>
 
-                    <form action="{{ route('super_admin.hosting.store') }}"
-                          method="POST"
-                          class="hosting-plan-form">
+                    <form action="{{ route('super_admin.hosting.store') }}" method="POST" class="hosting-plan-form">
 
                         @csrf
 
@@ -70,12 +67,8 @@
                             <div class="hosting-form-input">
                                 <i class="fa-solid fa-tag"></i>
 
-                                <input type="text"
-                                       id="name"
-                                       name="name"
-                                       value="{{ old('name') }}"
-                                       placeholder="Например: Starter"
-                                       required>
+                                <input type="text" id="name" name="name" value="{{ old('name') }}"
+                                    placeholder="Например: Starter" required>
                             </div>
 
                             @error('name')
@@ -89,14 +82,8 @@
                             <div class="hosting-form-input hosting-form-input--suffix">
                                 <i class="fa-solid fa-hard-drive"></i>
 
-                                <input type="number"
-                                       id="storage_gb"
-                                       name="storage_gb"
-                                       value="{{ old('storage_gb') }}"
-                                       min="1"
-                                       step="1"
-                                       placeholder="10"
-                                       required>
+                                <input type="number" id="storage_gb" name="storage_gb" value="{{ old('storage_gb') }}"
+                                    min="1" step="1" placeholder="10" required>
 
                                 <span>GB</span>
                             </div>
@@ -112,14 +99,8 @@
                             <div class="hosting-form-input hosting-form-input--suffix">
                                 <i class="fa-solid fa-euro-sign"></i>
 
-                                <input type="number"
-                                       id="price"
-                                       name="price"
-                                       value="{{ old('price') }}"
-                                       min="0"
-                                       step="0.01"
-                                       placeholder="49.99"
-                                       required>
+                                <input type="number" id="price" name="price" value="{{ old('price') }}"
+                                    min="0" step="0.01" placeholder="49.99" required>
 
                                 <span>€</span>
                             </div>
@@ -139,14 +120,9 @@
                             <div class="hosting-form-input hosting-form-input--suffix">
                                 <i class="fa-solid fa-rotate"></i>
 
-                                <input type="number"
-                                       id="renewal_price"
-                                       name="renewal_price"
-                                       value="{{ old('renewal_price') }}"
-                                       min="0"
-                                       step="0.01"
-                                       placeholder="89.99"
-                                       required>
+                                <input type="number" id="renewal_price" name="renewal_price"
+                                    value="{{ old('renewal_price') }}" min="0" step="0.01" placeholder="89.99"
+                                    required>
 
                                 <span>€</span>
                             </div>
@@ -166,13 +142,9 @@
                             <div class="hosting-form-input">
                                 <i class="fa-brands fa-stripe-s"></i>
 
-                                <input type="text"
-                                       id="stripe_price"
-                                       name="stripe_price"
-                                       value="{{ old('stripe_price') }}"
-                                       placeholder="price_1ABC..."
-                                       autocomplete="off"
-                                       required>
+                                <input type="text" id="stripe_price" name="stripe_price"
+                                    value="{{ old('stripe_price') }}" placeholder="price_1ABC..." autocomplete="off"
+                                    required>
                             </div>
 
                             <small class="hosting-form-help">
@@ -192,13 +164,9 @@
                             <div class="hosting-form-input">
                                 <i class="fa-brands fa-stripe-s"></i>
 
-                                <input type="text"
-                                       id="stripe_price_renewal"
-                                       name="stripe_price_renewal"
-                                       value="{{ old('stripe_price_renewal') }}"
-                                       placeholder="price_1ABC..."
-                                       autocomplete="off"
-                                       required>
+                                <input type="text" id="stripe_price_renewal" name="stripe_price_renewal"
+                                    value="{{ old('stripe_price_renewal') }}" placeholder="price_1ABC..."
+                                    autocomplete="off" required>
                             </div>
 
                             <small class="hosting-form-help">
@@ -220,17 +188,14 @@
                             </div>
 
                             <label class="hosting-switch">
-                                <input type="checkbox"
-                                       name="is_active"
-                                       value="1"
-                                       {{ old('is_active', true) ? 'checked' : '' }}>
+                                <input type="checkbox" name="is_active" value="1"
+                                    {{ old('is_active', true) ? 'checked' : '' }}>
 
                                 <span class="hosting-switch__slider"></span>
                             </label>
                         </div>
 
-                        <button type="submit"
-                                class="tg-btn hosting-plan-form__submit">
+                        <button type="submit" class="tg-btn hosting-plan-form__submit">
                             <i class="fa-solid fa-plus"></i>
                             Създай план
                         </button>

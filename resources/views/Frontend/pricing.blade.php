@@ -244,15 +244,6 @@
                             </form>
 
 
-                            {{-- SUBSCRIPTION ALREADY EXISTS --}}
-                            <x-session-message
-                                session-key="subscriptionAlreadyExists"
-                                type="warning"
-                                title="Вече имате активен абонамент"
-                                :modal="true"
-                                text="Вече имате активен абонамент към нашата услуга."
-                            />
-
 
                             {{-- PAYMENT PLANS FAILED --}}
                             <x-session-message

@@ -68,4 +68,8 @@ class AppServiceProvider extends ServiceProvider
             ? asset('/assets/img/dashboard/profile_pics/' . $user->profile_pic)
             : asset('/assets/img/avatar-default-image.webp');
     }
+
+
+
+    
 }

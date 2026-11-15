@@ -5,25 +5,42 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Domain;
 use App\Models\UserHosting;
+use App\Services\HostingService;
 use App\Services\SSHService;
 use Illuminate\Support\Facades\Auth;
 
 class BackendWebsitesController extends Controller
 {
     public function __construct(
-        private SSHService $sshService
-    ) {
-    }
+        private SSHService $sshService,
+        private HostingService $hostingService
+    ) {}
 
-    /**
-     * Return all the domains.
+
+    /** Show the create view
+     *
+     * @param string $viewType
+     */
+    public function createView() {}
+
+    /*
+     * Retrieve all websites belonging to the authenticated user,
+     * including the hosting account and hosting plan associated
+     * with each website.
+     *
+     * @return \Illuminate\View\View
      */
     public function index()
     {
-        $websites = Domain::where('user_id', Auth::id())->get();
+        $websites = Domain::where('user_id', Auth::id())
+            ->with('userHosting.hostingPlan')
+            ->get();
+
+        $hasHosting = $this->hostingService->userHasHosting();
 
         return view('Backend.websites.Index', [
-            'websites' => $websites
+            'websites' => $websites,
+            'hasHosting' => $hasHosting,
         ]);
     }
 
@@ -48,7 +65,8 @@ class BackendWebsitesController extends Controller
      *
      * @param string $website
      */
-    public function database(string $website) {
+    public function database(string $website)
+    {
         return view('Backend.websites.databases');
     }
 
@@ -80,8 +98,4 @@ class BackendWebsitesController extends Controller
             'currentPath' => $fileManager['currentPath'],
         ]);
     }
-
-
-
-
 }

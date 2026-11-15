@@ -181,7 +181,7 @@ class DomainController extends Controller
             $registeredDomain = $result['response']['domain'];
 
             /** Disable automatic renewal through Name.com. */
-            /** Automatic renewal is disabled because of how the   */
+            /** Automatic renewal is disabled because of how the name.com API works (manual update)  */
             $this->domainService->updateDomain($registeredDomain['domainName'], false);
 
             /** Save the registered domain in our database. */

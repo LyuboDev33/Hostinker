@@ -26,6 +26,8 @@ return new class extends Migration
                 ->constrained('vps')
                 ->restrictOnDelete();
 
+            $table->string('container_name')->nullable();
+
             $table->unsignedInteger('storage_gb');
 
             // Stripe subscription
@@ -44,6 +46,7 @@ return new class extends Migration
 
             $table->timestamps();
 
+            $table->unique(['vps_id', 'container_name']);
             $table->index(['status', 'expires_at']);
             $table->index(['status', 'deletion_due_at']);
         });

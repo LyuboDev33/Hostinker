@@ -15,17 +15,26 @@ class UserHosting extends Model
         'user_id',
         'hosting_plan_id',
         'vps_id',
+        'stripe_subscription_id',
         'storage_gb',
+        'container_name',
         'starts_at',
+        'last_paid_at',
         'expires_at',
-        'is_active',
+        'suspended_at',
+        'deletion_due_at',
+        'resources_deleted_at',
+        'status',
     ];
 
     protected $casts = [
         'storage_gb' => 'integer',
         'starts_at' => 'datetime',
+        'last_paid_at' => 'datetime',
         'expires_at' => 'datetime',
-        'is_active' => 'boolean',
+        'suspended_at' => 'datetime',
+        'deletion_due_at' => 'datetime',
+        'resources_deleted_at' => 'datetime',
     ];
 
     /**

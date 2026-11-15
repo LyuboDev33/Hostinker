@@ -1,14 +1,15 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Payments;
 
+use App\Http\Controllers\Controller;
 use App\Services\Payments\HostingPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 
-class OnlinePaymentsController extends Controller
+class HostingPaymentController extends Controller
 {
     /**
      * Inject the Stripe service.
@@ -23,9 +24,9 @@ class OnlinePaymentsController extends Controller
      * @param Request $request
      * @return RedirectResponse
      */
-    public function checkout(Request $request)
+    public function verifySubscription(Request $request)
     {
-        return $this->hostingPaymentService->checkout($request);
+        return $this->hostingPaymentService->verifySubscription($request);
     }
 
     /**
@@ -45,21 +46,23 @@ class OnlinePaymentsController extends Controller
      * Cancel the currently active subscription.
      *
      * @param Request $request
+     * @param int     $hostingId
      * @return RedirectResponse
      */
-    public function cancelSubscription(Request $request)
+    public function cancelSubscription(Request $request, int $hostingId)
     {
-        return $this->hostingPaymentService->cancelSubscription($request);
+        return $this->hostingPaymentService->cancelSubscription($request, $hostingId);
     }
 
     /**
      * Show the current user's subscription information.
      *
+     * @param int $hostingId
      * @return \Illuminate\View\View
      */
-    public function subscriptions()
+    public function subscription(int $hostingId)
     {
-        $subscription = $this->hostingPaymentService->subscriptionInformation(Auth::user());
+        $subscription = $this->hostingPaymentService->subscriptionInformation(Auth::user(), $hostingId);
 
         return view('Backend.subscriptions', [
             'subscription' => $subscription,
