@@ -42,13 +42,14 @@ class VPSService
     {
         $ssh = $this->sshService->ssh($vps);
 
-        $output = $ssh->exec('df -B1 --output=avail / | tail -n 1');
+        // $output = $ssh->exec('df -B1 --output=avail / | tail -n 1');
+        $output = $ssh->exec('df -B1 -h --output=avail / | tail -n 1');
 
         if ($output === false || $ssh->getExitStatus() !== 0) {
             throw new RuntimeException('Неуспешно извличане на дисковото пространство от VPS сървъра.');
         }
 
-        return (int) floor((int) trim($output) / (1024 ** 3)) - 10; // We add -10 here because we want 10GB available to be left out from the VPS
+        return (int) $output - 10; // We add -10 here because we want 10GB available to be left out from the VPS
     }
 
     /**

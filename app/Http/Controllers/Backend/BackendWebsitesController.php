@@ -19,9 +19,10 @@ class BackendWebsitesController extends Controller
 
     /** Show the create view
      *
-     * @param string $viewType
      */
-    public function createView() {}
+    public function createWebsiteView() {
+        return view('Backend.websites.create-website');
+    }
 
     /*
      * Retrieve all websites belonging to the authenticated user,
@@ -76,26 +77,26 @@ class BackendWebsitesController extends Controller
      * @param string $domainName
      * @param string|null $path
      */
-    public function showFileManager(string $domainName, ?string $path = null)
-    {
-        $domain = Domain::where('domain_name', $domainName)
-            ->where('user_id', Auth::id())
-            ->firstOrFail();
+    // public function showFileManager(string $domainName, ?string $path = null)
+    // {
+    //     $domain = Domain::where('domain_name', $domainName)
+    //         ->where('user_id', Auth::id())
+    //         ->firstOrFail();
 
-        $hosting = UserHosting::where('user_id', Auth::id())
-            ->where('is_active', true)
-            ->firstOrFail();
+    //     $hosting = UserHosting::where('user_id', Auth::id())
+    //         ->where('is_active', true)
+    //         ->firstOrFail();
 
-        $rootPath = '/home/' . $hosting->linux_user . '/domains/' . $domain->domain_name . '/public_html';
+    //     $rootPath = '/home/' . $hosting->linux_user . '/domains/' . $domain->domain_name . '/public_html';
 
-        $fileManager = $this->sshService->getFileManager($rootPath, $path);
+    //     $fileManager = $this->sshService->getFileManager($rootPath, $path);
 
-        return view('Backend.websites.files', [
-            'domain' => $domain,
-            'files' => $fileManager['files'],
-            'rootPath' => $rootPath,
-            'fileContent' => $fileManager['fileContent'],
-            'currentPath' => $fileManager['currentPath'],
-        ]);
-    }
+    //     return view('Backend.websites.files', [
+    //         'domain' => $domain,
+    //         'files' => $fileManager['files'],
+    //         'rootPath' => $rootPath,
+    //         'fileContent' => $fileManager['fileContent'],
+    //         'currentPath' => $fileManager['currentPath'],
+    //     ]);
+    // }
 }

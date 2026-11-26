@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers;;
+
 use App\Http\Controllers\Admin\WebhookController;
 use App\Http\Controllers\Backend\BackendDomainController;
 use App\Http\Controllers\Backend\BackendWebsitesController;
@@ -92,18 +93,19 @@ Route::middleware('auth')->group(function () {
      *        Here is the middleware that controls whether you have an active subscription or not and what you can do
      */
 
-    Route::get('/websites', [BackendWebsitesController::class, 'index'])->name('backend.websites.index');
+    Route::prefix('websites')->group(function () {
 
-    Route::middleware(['active.hosting'])->group(function () {
+        // Publicly accessible without active hosting
+        Route::get('/', [BackendWebsitesController::class, 'index'])->name('backend.websites.index');
+        Route::get('/create-website', [BackendWebsitesController::class, 'createWebsiteView'])->name('backend.create-website');
 
-        /** All website paths */
-        Route::prefix('/websites')->group(function () {
-            Route::get('/create/{website-type}', [BackendWebsitesController::class,  'createView'])->name('backend.websites.create.view ');
-            Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
+        // Requires active hosting
+        Route::middleware(['active.hosting'])->group(function () {
+
+            Route::get('/create/{website-type}', [BackendWebsitesController::class, 'createView'])->name('backend.websites.create.view');
             Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
-            Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])
-                ->where('path', '.*')
-                ->name('backend.files.show');
+            Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])->where('path', '.*')->name('backend.files.show');
+            Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
         });
     });
 
