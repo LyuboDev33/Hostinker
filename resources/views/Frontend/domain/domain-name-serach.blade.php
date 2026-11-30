@@ -1,30 +1,35 @@
 <x-frontend>
 
- @section('SEO')
-    <!-- Primary Meta Tags -->
-    <title>Регистрация на Домейн | Проверка и Купуване на Домейни</title>
-    <meta name="description" content="Проверете дали желаният домейн е свободен и го регистрирайте бързо и лесно. Изберете между популярни домейн разширения като .com, .net, .org, .eu, .tech и други.">
-    <meta name="keywords" content="регистрация на домейн, купуване на домейн, проверка на домейн, свободен домейн, домейни, домейн име, регистрация на домейни, проверка за свободен домейн, .com домейн, .eu домейн, .net домейн, DNS управление">
+    @section('SEO')
+        <!-- Primary Meta Tags -->
+        <title>Регистрация на Домейн | Проверка и Купуване на Домейни</title>
+        <meta name="description"
+            content="Проверете дали желаният домейн е свободен и го регистрирайте бързо и лесно. Изберете между популярни домейн разширения като .com, .net, .org, .eu, .tech и други.">
+        <meta name="keywords"
+            content="регистрация на домейн, купуване на домейн, проверка на домейн, свободен домейн, домейни, домейн име, регистрация на домейни, проверка за свободен домейн, .com домейн, .eu домейн, .net домейн, DNS управление">
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:title" content="Регистрация на Домейн | Проверка и Купуване на Домейни">
-    <meta property="og:description" content="Намерете подходящия домейн за вашия сайт. Проверете свободен ли е желаният домейн, изберете разширение и го регистрирайте лесно онлайн.">
-    <meta property="og:url" content="{{ route('domain') }}">
-    <meta property="og:image" content="{{ asset('assets/img/images/domain_img.jpg') }}">
+        <!-- Open Graph / Facebook -->
+        <meta property="og:title" content="Регистрация на Домейн | Проверка и Купуване на Домейни">
+        <meta property="og:description"
+            content="Намерете подходящия домейн за вашия сайт. Проверете свободен ли е желаният домейн, изберете разширение и го регистрирайте лесно онлайн.">
+        <meta property="og:url" content="{{ route('domain') }}">
+        <meta property="og:image" content="{{ asset('assets/img/images/domain_img.jpg') }}">
 
-    <!-- Twitter -->
-    <meta name="twitter:title" content="Регистрация на Домейн | Проверка и Купуване на Домейни">
-    <meta name="twitter:description" content="Проверете дали желаният домейн е свободен и регистрирайте .com, .net, .org, .eu, .tech и други домейн разширения лесно онлайн.">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="{{ asset('assets/img/images/domain_img.jpg') }}">
-@endsection
+        <!-- Twitter -->
+        <meta name="twitter:title" content="Регистрация на Домейн | Проверка и Купуване на Домейни">
+        <meta name="twitter:description"
+            content="Проверете дали желаният домейн е свободен и регистрирайте .com, .net, .org, .eu, .tech и други домейн разширения лесно онлайн.">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:image" content="{{ asset('assets/img/images/domain_img.jpg') }}">
+    @endsection
 
     <!-- domain__search-area -->
     <section class="domain__search-area-two has-animation domain__search-bg"
         data-background="assets/img/bg/domain_search_bg02.jpg">
         <div class="container">
             <div class="domain__inner-wrap-two">
-                <svg class="shape" width="158" height="24" viewBox="0 0 158 24" xmlns="http://www.w3.org/2000/svg">
+                <svg class="shape" width="158" height="24" viewBox="0 0 158 24"
+                    xmlns="http://www.w3.org/2000/svg">
                     <path fill-rule="evenodd" clip-rule="evenodd"
                         d="M69.7142 0.0317909C69.4741 0.0498856 68.6882 0.107126 67.9677 0.158902C53.4981 1.19988 34.1707 5.85317 21.0452 11.4561C9.81998 16.2478 -0.151768 22.0278 0.00174959 23.6538C0.036767 24.0241 0.388425 24.03 1.50042 23.679C2.49951 23.3636 2.43332 23.3196 1.31241 23.5539C0.196222 23.7872 0.154568 23.7417 0.85841 23.0576C3.79498 20.2033 18.3601 13.2228 28.3442 9.8847C44.6053 4.44797 60.6901 1.44434 73.7749 1.40098C78.7808 1.38441 80.0623 1.60549 80.0623 2.48568C80.0623 3.6793 75.0054 7.01195 71.7227 7.98181C61.7857 10.9175 48.8795 15.9927 47.4536 17.5254C46.9788 18.0358 47.2131 18.7167 47.8636 18.7167C49.1436 18.7167 59.1241 14.9004 67.2255 11.3132C70.0471 10.0639 70.4362 9.94553 78.5777 7.86168C90.9303 4.70004 97.3086 3.65879 105.299 3.49943C108.587 3.43395 108.916 3.50606 108.442 4.18855C107.487 5.56411 100.384 9.0906 88.1399 14.2674C85.9769 15.1819 85.4413 15.8101 86.1793 16.5671L86.4457 16.8403L87.38 16.7934C88.0872 16.7579 88.8848 16.6139 90.6589 16.2015C96.6864 14.8001 108.106 12.4839 113.639 11.5406C123.048 9.93639 133.353 8.81649 147.914 7.81564C150.085 7.66649 151.792 7.49818 152.979 7.31651C153.963 7.16584 155.496 6.97191 156.384 6.88565L158 6.7287L156.908 6.6634C156.308 6.62748 155.031 6.48917 154.07 6.35606C149.741 5.75616 142.692 6.14072 127.262 7.8186C117.316 8.90007 105.433 10.9882 94.6183 13.5546C93.9069 13.7235 93.2585 13.8603 93.1775 13.8586C93.0964 13.8569 93.9732 13.4408 95.1259 12.9338C108.252 7.16037 111.235 5.14542 109.991 2.89146C109.489 1.98368 108.637 1.7721 105.474 1.77058C97.8514 1.76682 89.901 3.033 79.0626 5.97688C77.4871 6.40479 77.4915 6.40694 78.5001 5.69838C82.2859 3.03846 82.1052 0.939927 78.0256 0.187026C77.3427 0.0610802 70.9178 -0.0590409 69.7142 0.0317909Z" />
                 </svg>
@@ -59,10 +64,13 @@
 
                     @if (session('domainAvailable'))
                         <form action="{{ route('domain.add.to.cart', session('domainAvailable.domainName')) }}"
-                            method="POST" class="domain-result domain-result--success">
+                            method="POST" id="addDomainToCartForm" class="domain-result domain-result--success">
+
+                            @csrf
+
                             <div class="domain-result__content">
 
-                                <div class="domain-result__header">
+                                <div class="domain-result__header" id="domainResultHeader">
 
                                     <span class="domain-result__status">
                                         <i class="fa-solid fa-circle-check"></i>
@@ -72,7 +80,11 @@
                                     <h3 class="domain-result__domain">
                                         {{ session('domainAvailable.domainName') }}
                                     </h3>
-                                    <button class="tg-btn tg-btn-two mt-3">Добави в количката</button>
+
+                                    <button type="submit" class="tg-btn tg-btn-two mt-3">
+                                        Добави в количката
+                                    </button>
+
                                 </div>
 
                                 <div class="domain-result__prices">
@@ -96,12 +108,15 @@
                                 </div>
 
                             </div>
+
                             <hr>
+
                             <p>
                                 <i class="fa-solid fa-circle-info"></i>
                                 След като добавите продукта в количката, ще можете да изберете периода за който искате
                                 да притежавате домейна.
                             </p>
+
                         </form>
                     @endif
 
@@ -173,302 +188,302 @@
     </section>
     <!-- domain__search-area-end -->
 
-  <!-- domain-price-area -->
-<section class="domain__price-area section-pt-120 section-pb-90">
-    <div class="container">
+    <!-- domain-price-area -->
+    <section class="domain__price-area section-pt-120 section-pb-90">
+        <div class="container">
 
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="section__title text-center mb-60">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="section__title text-center mb-60">
 
-                    <h2 class="title">
-                        Изберете подходящ домейн за вашия проект
-                    </h2>
+                        <h2 class="title">
+                            Изберете подходящ домейн за вашия проект
+                        </h2>
 
-                    <p>
-                        Разгледайте актуалните цени за регистрация на най-популярните домейн разширения.
-                    </p>
+                        <p>
+                            Разгледайте актуалните цени за регистрация на най-популярните домейн разширения.
+                        </p>
 
+                    </div>
                 </div>
             </div>
-        </div>
 
 
-        <div class="domain__price-item-wrap">
+            <div class="domain__price-item-wrap">
 
-            <div class="row gutter-30">
-
-
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
-
-                        <h3 class="name">
-                            .com
-                        </h3>
-
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
-
-                        <h2 class="price">
-                            17.99 €
-                        </h2>
-
-                        <div class="domain__price-btn">
-
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
-
-                        </div>
-
-                    </div>
-                </div>
+                <div class="row gutter-30">
 
 
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
 
-                        <h3 class="name">
-                            .net
-                        </h3>
+                            <h3 class="name">
+                                .com
+                            </h3>
 
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
 
-                        <h2 class="price">
-                            19.99 €
-                        </h2>
+                            <h2 class="price">
+                                17.99 €
+                            </h2>
 
-                        <div class="domain__price-btn">
+                            <div class="domain__price-btn">
 
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+
+                            </div>
 
                         </div>
                     </div>
-                </div>
 
 
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
 
-                        <h3 class="name">
-                            .org
-                        </h3>
+                            <h3 class="name">
+                                .net
+                            </h3>
 
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
 
-                        <h2 class="price">
-                            17.99 €
-                        </h2>
+                            <h2 class="price">
+                                19.99 €
+                            </h2>
 
-                        <div class="domain__price-btn">
+                            <div class="domain__price-btn">
 
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
 
+                            </div>
                         </div>
-
                     </div>
-                </div>
 
 
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
 
-                        <h3 class="name">
-                            .eu
-                        </h3>
+                            <h3 class="name">
+                                .org
+                            </h3>
 
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
 
-                        <h2 class="price">
-                            10.99 €
-                        </h2>
+                            <h2 class="price">
+                                17.99 €
+                            </h2>
 
-                        <div class="domain__price-btn">
+                            <div class="domain__price-btn">
 
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
 
-                        </div>
-
-                    </div>
-                </div>
-
-
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
-
-                        <h3 class="name">
-                            .tech
-                        </h3>
-
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
-
-                        <h2 class="price">
-                            13.99 €
-                        </h2>
-
-                        <div class="domain__price-btn">
-
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-
-
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
-
-                        <h3 class="name">
-                            .agency
-                        </h3>
-
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
-
-                        <h2 class="price">
-                            5.99 €
-                        </h2>
-
-                        <div class="domain__price-btn">
-
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                            </div>
 
                         </div>
                     </div>
-                </div>
 
 
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
 
-                        <h3 class="name">
-                            .me
-                        </h3>
+                            <h3 class="name">
+                                .eu
+                            </h3>
 
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
 
-                        <h2 class="price">
-                            26.99 €
-                        </h2>
+                            <h2 class="price">
+                                10.99 €
+                            </h2>
 
-                        <div class="domain__price-btn">
+                            <div class="domain__price-btn">
 
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
 
-                        </div>
-                    </div>
-                </div>
-
-
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
-
-                        <h3 class="name">
-                            .art
-                        </h3>
-
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
-
-                        <h2 class="price">
-                            39.99 €
-                        </h2>
-
-                        <div class="domain__price-btn">
-
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                            </div>
 
                         </div>
                     </div>
-                </div>
 
 
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
 
-                        <h3 class="name">
-                            .business
-                        </h3>
+                            <h3 class="name">
+                                .tech
+                            </h3>
 
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
 
-                        <h2 class="price">
-                            3.99 €
-                        </h2>
+                            <h2 class="price">
+                                13.99 €
+                            </h2>
 
-                        <div class="domain__price-btn">
+                            <div class="domain__price-btn">
 
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
-
-                        </div>
-                    </div>
-                </div>
-
-
-                <div class="col-xl-3 col-lg-4 col-6">
-                    <div class="domain__price-item">
-
-                        <h3 class="name">
-                            .studio
-                        </h3>
-
-                        <span class="intro-price">
-                            Цена за регистрация
-                        </span>
-
-                        <h2 class="price">
-                            21.99 €
-                        </h2>
-
-                        <div class="domain__price-btn">
-
-                            <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
-                                Регистрирай
-                            </a>
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+                            </div>
 
                         </div>
                     </div>
-                </div>
 
+
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
+
+                            <h3 class="name">
+                                .agency
+                            </h3>
+
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
+
+                            <h2 class="price">
+                                5.99 €
+                            </h2>
+
+                            <div class="domain__price-btn">
+
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
+
+                            <h3 class="name">
+                                .me
+                            </h3>
+
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
+
+                            <h2 class="price">
+                                26.99 €
+                            </h2>
+
+                            <div class="domain__price-btn">
+
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
+
+                            <h3 class="name">
+                                .art
+                            </h3>
+
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
+
+                            <h2 class="price">
+                                39.99 €
+                            </h2>
+
+                            <div class="domain__price-btn">
+
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
+
+                            <h3 class="name">
+                                .business
+                            </h3>
+
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
+
+                            <h2 class="price">
+                                3.99 €
+                            </h2>
+
+                            <div class="domain__price-btn">
+
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-xl-3 col-lg-4 col-6">
+                        <div class="domain__price-item">
+
+                            <h3 class="name">
+                                .studio
+                            </h3>
+
+                            <span class="intro-price">
+                                Цена за регистрация
+                            </span>
+
+                            <h2 class="price">
+                                21.99 €
+                            </h2>
+
+                            <div class="domain__price-btn">
+
+                                <a href="{{ route('domain') }}" class="tg-btn tg-btn-two">
+                                    Регистрирай
+                                </a>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
 
             </div>
 
         </div>
-
-    </div>
-</section>
-<!-- domain-price-area-end -->
+    </section>
+    <!-- domain-price-area-end -->
 
     <!-- features-area -->
     <section class="features__area-seven">
@@ -477,7 +492,8 @@
                 <div class="col-lg-12">
                     <div class="section__title white-title text-center mb-60">
                         <h2 class="title">Извлечете максимума от вашия домейн с ключови функционалности</h2>
-                        <p>Възползвайте се от висока скорост, надеждност и безпроблемна работа на вашия домейн навсякъде по света.</p>
+                        <p>Възползвайте се от висока скорост, надеждност и безпроблемна работа на вашия домейн навсякъде
+                            по света.</p>
                     </div>
                 </div>
             </div>
@@ -513,7 +529,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Безплатна WHOIS защита</h4>
-                                <p>Скрийте личните си данни за контакт от публичните бази данни за повече поверителност и сигурност.</p>
+                                <p>Скрийте личните си данни за контакт от публичните бази данни за повече поверителност
+                                    и сигурност.</p>
                             </div>
                         </div>
                     </div>
@@ -533,7 +550,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Автоматично подновяване</h4>
-                                <p>Подновявайте домейна си автоматично, за да избегнете изтичане на срока и евентуална загуба на собствеността.
+                                <p>Подновявайте домейна си автоматично, за да избегнете изтичане на срока и евентуална
+                                    загуба на собствеността.
                                 </p>
                             </div>
                         </div>
@@ -560,7 +578,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Пренасочване на имейли</h4>
-                                <p>Създавайте професионални имейл адреси (например info@yourdomain.com) и ги пренасочвайте към вашата пощенска кутия.</p>
+                                <p>Създавайте професионални имейл адреси (например info@yourdomain.com) и ги
+                                    пренасочвайте към вашата пощенска кутия.</p>
                             </div>
                         </div>
                     </div>
@@ -589,7 +608,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Управление на DNS</h4>
-                                <p>Пълен контрол върху DNS записите за свързване на домейна с уебсайтове, имейли и други услуги.</p>
+                                <p>Пълен контрол върху DNS записите за свързване на домейна с уебсайтове, имейли и други
+                                    услуги.</p>
                             </div>
                         </div>
                     </div>
@@ -610,7 +630,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Регистрация на множество домейни</h4>
-                                <p>Регистрирайте и управлявайте няколко домейна едновременно — идеално за бизнеси и реселъри.
+                                <p>Регистрирайте и управлявайте няколко домейна едновременно — идеално за бизнеси и
+                                    реселъри.
                                 </p>
                             </div>
                         </div>
@@ -631,7 +652,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Инструмент за търсене на домейни</h4>
-                                <p>Проверявайте лесно дали даден домейн е свободен и открийте подходящото име с предложения за различни разширения.</p>
+                                <p>Проверявайте лесно дали даден домейн е свободен и открийте подходящото име с
+                                    предложения за различни разширения.</p>
                             </div>
                         </div>
                     </div>
@@ -650,7 +672,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Заключване на домейна</h4>
-                                <p>Предотвратете неоторизирани трансфери или промени по домейна чрез заключване срещу външен достъп.</p>
+                                <p>Предотвратете неоторизирани трансфери или промени по домейна чрез заключване срещу
+                                    външен достъп.</p>
                             </div>
                         </div>
                     </div>
@@ -671,7 +694,8 @@
                             </div>
                             <div class="features__content-nine">
                                 <h4 class="title">Богат избор от домейн разширения</h4>
-                                <p>Изберете между популярни (.com, .net, .org), специализирани или национални разширения (.tech, .store, .in и други).</p>
+                                <p>Изберете между популярни (.com, .net, .org), специализирани или национални разширения
+                                    (.tech, .store, .in и други).</p>
                             </div>
                         </div>
                     </div>
@@ -700,7 +724,8 @@
                             <div class="section__title mb-15">
                                 <h2 class="title">Вече имате домейн? Прехвърлете го бързо към Hostinker</h2>
                             </div>
-                            <p>Преминете към по-добър хостинг още днес! Прехвърлете сайта си лесно с помощта на нашия екип. Започнете сега!</p>
+                            <p>Преминете към по-добър хостинг още днес! Прехвърлете сайта си лесно с помощта на нашия
+                                екип. Започнете сега!</p>
                             <a href="domain-2.html" class="tg-link-btn">
                                 <span class="link-effect">
                                     <span class="effect-1">Прехвърли домейн</span>
@@ -832,7 +857,8 @@
                     <div class="faq__inner-wrap-two">
                         <div class="section__title text-center mb-60">
                             <h2 class="title">Помощен център – Често задавани въпроси за домейни</h2>
-                            <p>Преминете към по-добър хостинг още днес! Прехвърлете сайта си лесно с помощта на нашия екип. Започнете сега!</p>
+                            <p>Преминете към по-добър хостинг още днес! Прехвърлете сайта си лесно с помощта на нашия
+                                екип. Започнете сега!</p>
                         </div>
                         <div class="faq__wrap faq__wrap-two">
                             <div class="accordion" id="accordionExample">
@@ -847,7 +873,8 @@
                                     <div id="collapseOne" class="accordion-collapse collapse show"
                                         data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
-                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията, управлението и услугите, свързани с тях.</p>
+                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията,
+                                                управлението и услугите, свързани с тях.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -856,13 +883,15 @@
                                         <button class="accordion-button collapsed" type="button"
                                             data-bs-toggle="collapse" data-bs-target="#collapseTwo"
                                             aria-expanded="false" aria-controls="collapseTwo">
-                                            <span>2.</span> Мога ли да прехвърля съществуващия си домейн към вашата услуга?
+                                            <span>2.</span> Мога ли да прехвърля съществуващия си домейн към вашата
+                                            услуга?
                                         </button>
                                     </h2>
                                     <div id="collapseTwo" class="accordion-collapse collapse"
                                         data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
-                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията, управлението и услугите, свързани с тях.</p>
+                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията,
+                                                управлението и услугите, свързани с тях.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -877,7 +906,8 @@
                                     <div id="collapseThree" class="accordion-collapse collapse"
                                         data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
-                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията, управлението и услугите, свързани с тях.</p>
+                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията,
+                                                управлението и услугите, свързани с тях.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -892,7 +922,8 @@
                                     <div id="collapseFour" class="accordion-collapse collapse"
                                         data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
-                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията, управлението и услугите, свързани с тях.</p>
+                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията,
+                                                управлението и услугите, свързани с тях.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -907,7 +938,8 @@
                                     <div id="collapseFive" class="accordion-collapse collapse"
                                         data-bs-parent="#accordionExample">
                                         <div class="accordion-body">
-                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията, управлението и услугите, свързани с тях.</p>
+                                            <p>Тук сме, за да ви помогнем с въпросите относно домейните, регистрацията,
+                                                управлението и услугите, свързани с тях.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -945,7 +977,8 @@
                     <div class="col-lg-12">
                         <div class="section__title text-center mb-50">
                             <h2 class="title">Подходящ хостинг план за всяка нужда</h2>
-                            <p>Преминете към по-добър хостинг още днес! Прехвърлете сайта си лесно с помощта на нашия екип. Започнете сега!</p>
+                            <p>Преминете към по-добър хостинг още днес! Прехвърлете сайта си лесно с помощта на нашия
+                                екип. Започнете сега!</p>
                         </div>
                     </div>
                 </div>
@@ -954,7 +987,8 @@
                         <div class="features__item-five">
                             <div class="features__content-five">
                                 <h3 class="title">Лесен и напълно управляван WordPress хостинг</h3>
-                                <p>Получете бърз, сигурен и лесен WordPress хостинг с автоматични актуализации, ежедневни резервни копия и експертна поддръжка.</p>
+                                <p>Получете бърз, сигурен и лесен WordPress хостинг с автоматични актуализации,
+                                    ежедневни резервни копия и експертна поддръжка.</p>
                                 <a href="hosting.html" class="tg-btn tg-border-btn-three">Вижте цените
                                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
@@ -976,7 +1010,8 @@
                         <div class="features__item-five features__item-six">
                             <div class="features__content-five">
                                 <h3 class="title">Мощен и мащабируем Cloud хостинг</h3>
-                                <p>Получете бърз, сигурен и лесен WordPress хостинг с автоматични актуализации, ежедневни резервни копия и експертна поддръжка.</p>
+                                <p>Получете бърз, сигурен и лесен WordPress хостинг с автоматични актуализации,
+                                    ежедневни резервни копия и експертна поддръжка.</p>
                                 <a href="hosting.html" class="tg-btn tg-border-btn-three">Вижте цените
                                     <svg width="18" height="18" viewBox="0 0 18 18" fill="none"
                                         xmlns="http://www.w3.org/2000/svg">
@@ -1001,19 +1036,37 @@
     <!-- features-area-end -->
 
 
-   @if (session('successDomainAdd'))
-
-      <x-modal
-            title="Домейнът е добавен в количката!"
-            :message="session('successDomainAdd')"
-            :primary-url="route('domain.cart')"
-            primary-text="Към количката"
-            :secondary-url="route('domain')"
-            secondary-text="Затвори"
-        />
-
+    @if (session('successDomainAdd'))
+        <x-modal title="Домейнът е добавен в количката!" :message="session('successDomainAdd')" :primary-url="route('domain.cart')"
+            primary-text="Към количката" :secondary-url="route('domain')" secondary-text="Затвори" />
     @endif
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('addDomainToCartForm');
+            const header = document.getElementById('domainResultHeader');
+
+            if (!form || !header) return;
+
+            let isSubmitting = false;
+
+            form.addEventListener('submit', function(event) {
+                if (isSubmitting) {
+                    event.preventDefault();
+                    return;
+                }
+
+                isSubmitting = true;
+
+                header.innerHTML = `
+                    <div class="domain-result__loading" role="status">
+                        <img class="preloading-gif" src="/assets/img/bouncing-fox.gif" alt="">
+                        <p>Моля, изчакайте един момент...</p>
+                    </div>
+                `;
+            });
+        });
+    </script>
 
 
 </x-frontend>

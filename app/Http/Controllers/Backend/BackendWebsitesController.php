@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Domain;
 use App\Models\UserHosting;
+use App\Services\Admin\SSHService;
 use App\Services\HostingService;
-use App\Services\SSHService;
 use Illuminate\Support\Facades\Auth;
 
 class BackendWebsitesController extends Controller

@@ -10,7 +10,7 @@
 
                             <div class="tgmenu__navbar-wrap tgmenu__main-menu">
                                 <div class="logo d-flex align-items-center">
-                                    <x-logo width="200" />
+                                    <x-logo  width="250" mobileWidth="200" />
                                 </div>
                                 <ul class="navigation d-none d-lg-flex">
                                     <li><a href="/">Начало</a> </li>

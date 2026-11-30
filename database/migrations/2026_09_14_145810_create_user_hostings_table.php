@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\UserHosting;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -42,7 +43,7 @@ return new class extends Migration
             $table->timestamp('resources_deleted_at')->nullable();
 
             // pending, active, suspended, deleting, deleted, failed
-            $table->string('status')->default('pending');
+            $table->string('status')->default(UserHosting::STATUS_ACTIVE);
 
             $table->timestamps();
 

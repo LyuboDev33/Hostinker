@@ -43,33 +43,6 @@ class HostingPaymentController extends Controller
     }
 
     /**
-     * Cancel the currently active subscription.
-     *
-     * @param Request $request
-     * @param int     $hostingId
-     * @return RedirectResponse
-     */
-    public function cancelSubscription(Request $request, int $hostingId)
-    {
-        return $this->hostingPaymentService->cancelSubscription($request, $hostingId);
-    }
-
-    /**
-     * Show the current user's subscription information.
-     *
-     * @param int $hostingId
-     * @return \Illuminate\View\View
-     */
-    public function subscription(int $hostingId)
-    {
-        $subscription = $this->hostingPaymentService->subscriptionInformation(Auth::user(), $hostingId);
-
-        return view('Backend.subscriptions', [
-            'subscription' => $subscription,
-        ]);
-    }
-
-    /**
      * Show the payment failed page.
      *
      * @return  \Illuminate\View\View

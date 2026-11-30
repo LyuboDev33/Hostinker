@@ -31,13 +31,8 @@
                 <div class="backend-domain-transfer__content">
 
                     {{-- Illustration --}}
-                    <img
-                        src="{{ asset('assets/images/domains/domain-transfer-empty.svg') }}"
-                        alt="Трансфер на домейн"
-                        class="backend-domain-transfer__image"
-                        width="126"
-                        height="80"
-                    >
+                  <i class="fa-solid fa-earth-americas"></i>
+
 
                     <h2>Трансферирайте домейна си при нас</h2>
 
@@ -96,7 +91,7 @@
                         </p>
                     </div>
 
-                   
+
                 </div>
 
             </div>

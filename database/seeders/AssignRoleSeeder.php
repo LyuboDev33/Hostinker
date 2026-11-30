@@ -14,7 +14,7 @@ class AssignRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        $user = User::where('email', 'admin@hosthinker.com')->first();
+        $user = User::where('email', 'admin@hostfox.com')->first();
         $role = Role::where('role_name', Role::SUPER_ADMIN)->first();
 
         RoleUser::firstOrCreate([

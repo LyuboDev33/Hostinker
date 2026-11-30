@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\DomainDnsServer;
-use App\Services\SSHService;
+use App\Services\Admin\SSHService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;

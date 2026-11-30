@@ -2242,7 +2242,7 @@
     justify-content: center;
     flex-direction: column;
     gap: 20px;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgb(0 0 0 / 43%);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
 }

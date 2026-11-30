@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Admin;
 
 use App\Models\Admin\VPS;
+use App\Services\Admin\SSHService;
 use RuntimeException;
 
 class VPSService

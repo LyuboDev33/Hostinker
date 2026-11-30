@@ -1,5 +1,10 @@
 <x-frontend>
 
+
+    @section('SEO')
+      <title>Страница 404 | Не е намерена</title>
+    @endsection
+
       <!-- error-area -->
         <section class="error__area">
             <div class="container">

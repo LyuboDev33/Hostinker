@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Jobs\ConfigureWebsite;
 use App\Models\Domain;
-use App\Models\DomainDnsServer;
-use App\Services\DNSService;
 use App\Services\DomainService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -131,6 +128,7 @@ class DomainController extends Controller
             ]);
 
             return redirect()->away($stripeSession->url);
+
         } catch (\Exception $exception) {
             return back()->with('error', $exception->getMessage());
         }

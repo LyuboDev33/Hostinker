@@ -47,22 +47,6 @@
                         </div>
 
                         <div class="domain-manage__feature-list">
-
-                            <div class="domain-manage__feature">
-                                <div class="domain-manage__feature-icon domain-manage__feature-icon--green">
-                                    <i class="fa-solid fa-display"></i>
-                                </div>
-
-                                <div class="domain-manage__feature-content">
-                                    <h3>Управление на уебсайт</h3>
-                                    <p>Свържете домейна с вашия уебсайт и го направете достъпен онлайн.</p>
-                                </div>
-
-                                <a href="#" class="domain-manage__outline-button">
-                                    Управление
-                                </a>
-                            </div>
-
                             <div class="domain-manage__feature">
                                 <div class="domain-manage__feature-icon domain-manage__feature-icon--green">
                                     <i class="fa-regular fa-envelope"></i>
@@ -79,7 +63,6 @@
                             </div>
 
                         </div>
-
                     </div>
 
                     {{-- SECURITY AND TRANSFER --}}
@@ -92,30 +75,7 @@
                             </div>
                         </div>
 
-                        <div class="domain-manage__setting">
 
-                            <div class="domain-manage__setting-icon">
-                                <i class="fa-solid fa-lock"></i>
-                            </div>
-
-                            <div class="domain-manage__setting-content">
-                                <h3>Заключване на домейна</h3>
-                                <p>Предпазва домейна от неоторизирано прехвърляне към друг регистратор.</p>
-                            </div>
-
-                            <div class="domain-manage__setting-action">
-                                <label class="domain-manage__switch">
-                                    <input type="checkbox" id="domain-lock"
-                                        {{ $domain->is_domain_locked ? 'checked' : '' }}>
-                                    <span class="domain-manage__switch-slider"></span>
-                                </label>
-
-                                <span class="domain-manage__switch-label">
-                                    {{ $domain->is_domain_locked ? 'Заключен' : 'Отключен' }}
-                                </span>
-                            </div>
-
-                        </div>
 
                         <form action="{{ route('backend.domain.get-auth-code', $domain->domain_name) }}" method="POST"
                             class="domain-manage__setting">

@@ -686,7 +686,7 @@
     <!-- features-area-end -->
 
     <div class="hosting__loading-overlay" role="status" aria-live="polite">
-        <img src="/assets/img/loading symbol GIF.gif" alt="Зареждане...">
+        <img src="/assets/img/fox-preloader.gif" alt="Зареждане...">
         <p>Моля, изчакайте...</p>
     </div>
 

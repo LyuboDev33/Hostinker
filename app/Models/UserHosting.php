@@ -9,6 +9,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class UserHosting extends Model
 {
+    public const STATUS_ACTIVE = 'active';
+    public const STATUS_DELETED = 'deleted';
+    public const STATUS_CANCELLATION_REQUESTED = 'cancellation_requested';
+    public const STATUS_CANCELED = 'canceled';
+
+    public const STATUSES = [
+        self::STATUS_ACTIVE,
+        self::STATUS_DELETED,
+        self::STATUS_CANCELLATION_REQUESTED,
+        self::STATUS_CANCELED,
+    ];
+
     protected $table = 'user_hosting';
 
     protected $fillable = [

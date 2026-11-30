@@ -267,6 +267,10 @@ input[type=color] {
     text-shadow: none;
 }
 
+.preloading-gif {
+    height: 125px;
+}
+
 /*=============================
     - Input Placeholder
 ===============================*/
@@ -2502,6 +2506,7 @@ textarea {
     width: 100%;
     z-index: 9;
     height: auto;
+    background-color: white;
 }
 
 @media (max-width: 767.98px) {
@@ -2613,6 +2618,10 @@ textarea {
     .tg-header__area {
         padding: 20px 0;
     }
+
+    .mobile-nav-toggler {
+        margin-left: 15px;
+    }
 }
 
 .tg-header__area .mobile-nav-toggler {
@@ -2623,6 +2632,13 @@ textarea {
     color: var(--tg-theme-primary);
     display: none;
 }
+
+.a-logo {
+    width: fit-content;
+    display: block;
+    margin: 0 auto;
+}
+
 
 @media (max-width: 1200px) {
     .tg-header__area .mobile-nav-toggler {
@@ -2656,7 +2672,7 @@ textarea {
 
 @media (max-width: 991.98px) {
     .tg-header__area-two .tgmenu__wrap {
-        padding: 20px 0;
+        padding: 15px 0;
     }
 }
 
@@ -2827,7 +2843,7 @@ textarea {
 }
 
 .tgmenu__nav .logo img {
-    max-height: 45px;
+    /* max-height: 45px; */
     object-fit: cover;
 }
 
@@ -8964,6 +8980,7 @@ textarea {
     .domain__search-form-two input {
         border: none;
         box-shadow: none;
+        text-align: center;
     }
 }
 

@@ -41,8 +41,8 @@ class ResetPasswordNotification extends Notification
         ], true));
 
         return (new MailMessage)
-            ->subject('Laso - Смяна на парола')
-            ->from('admin@rabotazamen.bg', 'Laso - Известие за смяна на паролата')
+            ->subject('HOSTFOX - Смяна на парола')
+            ->from('admin@rabotazamen.bg', 'HOSTFOX - Известие за смяна на паролата')
             ->view('emails.reset-password', [
                 'url' => $url,
                 'appURL' => env('APP_URL'),

@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin\VPS;
-use App\Services\VPSService;
+use App\Services\Admin\VPSService;
 use Illuminate\Http\Request;
 
 class VPSAdminController extends Controller

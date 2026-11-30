@@ -193,10 +193,10 @@
 
 
             {{-- Hosting --}}
-            <li class="dashboard-sidebar__item-has-children {{ request()->routeIs('hosting.*') ? 'is-open' : '' }}">
+            <li class="dashboard-sidebar__item-has-children {{ request()->routeIs('backend.hosting-plan.*') ? 'is-open' : '' }}">
 
                 <button type="button"
-                    class="dashboard-sidebar__menu-toggle {{ request()->routeIs('hosting.*') ? 'is-active' : '' }}"
+                    class="dashboard-sidebar__menu-toggle"
                     data-sidebar-submenu>
 
                     <span class="dashboard-sidebar__menu-main">
@@ -217,14 +217,15 @@
                 <ul class="dashboard-sidebar__submenu">
 
                     <li>
-                        <a href="#"
-                            class="{{ request()->routeIs('hosting.index', 'hosting.show') ? 'is-active' : '' }}">
+                        <a href="{{ route('backend.hosting-plan.index') }}"
+                            class="{{ request()->routeIs('backend.hosting-plan.*') ? 'is-active' : '' }}">
                             Моите планове
                         </a>
                     </li>
 
                     <li>
-                        <a href="#" class="{{ request()->routeIs('hosting.plans') ? 'is-active' : '' }}">
+                        <a href="{{ route('hosting.shared') }}"
+                            class="{{ request()->routeIs('hosting.shared') ? 'is-active' : '' }}">
                             Хостинг планове
                         </a>
                     </li>
@@ -234,7 +235,7 @@
             </li>
 
 
-            {{-- Messages --}}
+            {{-- Messages
             <li>
                 <a href="#" class="{{ request()->routeIs('messages.*') ? 'is-active' : '' }}">
 
@@ -249,7 +250,7 @@
                     </span>
 
                 </a>
-            </li>
+            </li> --}}
 
 
 

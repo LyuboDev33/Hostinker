@@ -4,6 +4,7 @@ use App\Http\Controllers;;
 
 use App\Http\Controllers\Admin\WebhookController;
 use App\Http\Controllers\Backend\BackendDomainController;
+use App\Http\Controllers\Backend\BackendHostingController;
 use App\Http\Controllers\Backend\BackendWebsitesController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\FrontEndController;
@@ -11,6 +12,9 @@ use App\Http\Controllers\HostingController;
 use App\Http\Controllers\Payments\HostingPaymentController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+
+
+Route::fallback(function () { return view('errors.404'); });
 
 Route::get('/',        [FrontEndController::class, 'welcome'])->name('welcome');
 Route::get('/contact', [FrontEndController::class, 'contact'])->name('contact');
@@ -23,7 +27,6 @@ Route::prefix('/hosting')->group(function () {
     Route::get('/wordpress', [HostingController::class, 'wordpress'])->name('hosting.wordpress');
 });
 
-// Route::post('/test', [WebhookController::class, 'test']);
 
 /** All Subscription Routing  */
 Route::prefix('/subscription')->group(function () {
@@ -58,6 +61,7 @@ Route::get('/dashboard', function () {
     return view('Backend.dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+/** All authentication routes under auth middleware */
 Route::middleware('auth')->group(function () {
 
     Route::prefix('/dashboard/domains')->group(function () {
@@ -88,30 +92,34 @@ Route::middleware('auth')->group(function () {
     });
 
     /** ------------------------------------------------------------------------------------------------------------- */
-    /** ------------------------------------------------------------------------------------------------------------- */
     /**                                 Below is the section for uploading websites
      *        Here is the middleware that controls whether you have an active subscription or not and what you can do
      */
-
     Route::prefix('websites')->group(function () {
 
-        // Publicly accessible without active hosting
         Route::get('/', [BackendWebsitesController::class, 'index'])->name('backend.websites.index');
-        Route::get('/create-website', [BackendWebsitesController::class, 'createWebsiteView'])->name('backend.create-website');
 
-        // Requires active hosting
+        /** Routes that require active hosting */
         Route::middleware(['active.hosting'])->group(function () {
 
-            Route::get('/create/{website-type}', [BackendWebsitesController::class, 'createView'])->name('backend.websites.create.view');
+            Route::get('/create-website', [BackendWebsitesController::class, 'createWebsiteView'])->name('backend.create-website');
             Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
             Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])->where('path', '.*')->name('backend.files.show');
             Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
         });
     });
 
+    /** Hosting plans of a user routing */
+    Route::prefix('my-hosting-plans')->group(function () {
+
+        Route::get('/', [BackendHostingController::class, 'index'])->name('backend.hosting-plan.index');
+        Route::get('/{id}', [BackendHostingController::class, 'show'])->name('backend.hosting-plan.show');
+        Route::post('/{id}/cancel', [BackendHostingController::class, 'cancel'])->name('backend.hosting-plan.cancel');
+    });
 
 
 
+    /** Profile update routing */
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
