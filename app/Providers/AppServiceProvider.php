@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,7 +15,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->scoped('user.view.data', function () {
+            return [
+                'isAdmin' => $this->isAdmin(),
+                'profilePicture' => $this->profilePicture(),
+            ];
+        });
     }
 
     /**
@@ -23,8 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer('*', function ($view) {
-            $view->with('isAdmin', $this->isAdmin());
-            $view->with('profilePicture', $this->profilePicture());
+            $view->with(app('user.view.data'));
         });
     }
 
@@ -41,35 +46,30 @@ class AppServiceProvider extends ServiceProvider
             return false;
         }
 
-        return $user->roles()
-            ->where('role_name', Role::SUPER_ADMIN)
-            ->exists();
+        return Cache::remember("user:{$user->id}:is_admin", now()->addHour(), function () use ($user) {
+            return $user->roles()->where('role_name', Role::SUPER_ADMIN)->exists();
+        });
     }
 
-
-
     /**
-     * Check if user has uploaded a Profile Picture
-     * Returns the image src as a string
+     * Return the authenticated user's profile picture.
      *
      * @return string
      */
-    private static function profilePicture(): string
+    private function profilePicture(): string
     {
         $user = Auth::user();
 
-        if (empty($user->profile_pic)) {
+        if (! $user || empty($user->profile_pic)) {
             return asset('/assets/img/avatar-default-image.webp');
         }
 
-        $path = public_path('/assets/img/dashboard/profile_pics/' . $user->profile_pic);
+        return Cache::remember("user:{$user->id}:profile_picture:{$user->profile_pic}", now()->addDay(), function () use ($user) {
+            $path = '/assets/img/dashboard/profile_pics/' . $user->profile_pic;
 
-        return file_exists($path)
-            ? asset('/assets/img/dashboard/profile_pics/' . $user->profile_pic)
-            : asset('/assets/img/avatar-default-image.webp');
+            return file_exists(public_path($path))
+                ? asset($path)
+                : asset('/assets/img/avatar-default-image.webp');
+        });
     }
-
-
-
-    
 }
