@@ -12,12 +12,12 @@
 
     <link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon.png">
 
-    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/assets/css/animate.min.css">
-    <link rel="stylesheet" href="/assets/css/magnific-popup.css">
-    <link rel="stylesheet" href="/assets/css/fontawesome-all.min.css">
-    <link rel="stylesheet" href="/assets/css/default-icons.css">
-    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/animate.min.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/magnific-popup.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/fontawesome-all.min.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/default-icons.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/main.css?v=<?= time() ?>">
 </head>
 
 <body>
@@ -51,11 +51,11 @@
         </div>
     </section>
 
-    <script src="/assets/js/vendor/jquery-3.6.0.min.js"></script>
-    <script src="/assets/js/bootstrap.min.js"></script>
-    <script src="/assets/js/wow.min.js"></script>
-    <script src="/assets/js/aos.js"></script>
-    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/vendor/jquery-3.6.0.min.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/bootstrap.min.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/wow.min.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/aos.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/main.js?v=<?= time() ?>"></script>
 
 </body>
 

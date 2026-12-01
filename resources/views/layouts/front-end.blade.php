@@ -13,22 +13,22 @@
     <link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon.png">
 
     <!-- CSS here -->
-    <link rel="stylesheet" href="/assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/assets/css/animate.min.css">
-    <link rel="stylesheet" href="/assets/css/magnific-popup.css">
-    <link rel="stylesheet" href="/assets/css/fontawesome-all.min.css">
-    <link rel="stylesheet" href="/assets/css/aos.css">
-    <link rel="stylesheet" href="/assets/css/main.css">
-    <link rel="stylesheet" href="/assets/css/custom.css">
+    <link rel="stylesheet" href="/assets/css/bootstrap.min.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/animate.min.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/magnific-popup.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/fontawesome-all.min.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/aos.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/main.css?v=<?= time() ?>">
+    <link rel="stylesheet" href="/assets/css/custom.css?v=<?= time() ?>">
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css?v=<?= time() ?>"
     integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-       <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
+       <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css?v=<?= time() ?>">
 
-    <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js?v=<?= time() ?>"></script>
 
-    <script src="/assets/js/vendor/jquery-3.6.0.min.js"></script>
+    <script src="/assets/js/vendor/jquery-3.6.0.min.js?v=<?= time() ?>"></script>
 
 
 </head>
@@ -62,10 +62,10 @@
 
 
     <!-- JS here -->
-    <script src="/assets/js/bootstrap.min.js"></script>
-    <script src="/assets/js/wow.min.js"></script>
-    <script src="/assets/js/aos.js"></script>
-    <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/bootstrap.min.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/wow.min.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/aos.js?v=<?= time() ?>"></script>
+    <script src="/assets/js/main.js?v=<?= time() ?>"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
