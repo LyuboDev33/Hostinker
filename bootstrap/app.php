@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->preventRequestForgery(except: ['api/v1/webhooks/namecom']);
         $middleware->alias([
             'super_admin' => SuperAdminMiddleware::class,
             'active.hosting' => ActiveHostingMiddleware::class,

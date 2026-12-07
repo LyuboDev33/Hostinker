@@ -46,11 +46,20 @@
     }
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-text-fill-color: inherit !important;
+    transition: background-color 99999s ease-in-out 0s;
+}
+
 .domain-result__status {
     display: block;
     margin-bottom: 4px;
     font-size: 18px;
     font-weight: 600;
+    color: #22a06b;
 }
 
 .domain-result--success .domain-result__status {

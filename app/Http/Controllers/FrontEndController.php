@@ -31,4 +31,19 @@ class FrontEndController extends Controller
         return view('Frontend.pricing');
     }
 
+    /** Show the conditions */
+    public function conditions()
+    {
+        return view('Frontend.legal.conditions');
+    }
+
+    /** Show the privacy policy */
+    public function privacy()
+    {
+        return view('Frontend.legal.privacy');
+    }
+
+
+
+    
 }

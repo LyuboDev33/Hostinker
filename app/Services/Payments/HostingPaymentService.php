@@ -2,6 +2,8 @@
 
 namespace App\Services\Payments;
 
+use App\Jobs\AssignContainerStaticIp;
+use App\Jobs\CreateHostingContainer;
 use App\Models\Admin\HostingPlan;
 use App\Models\UserHosting;
 use App\Services\Admin\VPSService;
@@ -10,6 +12,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -212,7 +215,11 @@ class HostingPaymentService
             'container_name' => 'hosting-user-' . $userHosting->id,
         ]);
 
-        $this->lxdContainerService->createContainer($vps, $userHosting->container_name, $hostingPlan->storage_gb);
+        /** This method puts the procedure of creating the container and making the IP static in the background */
+        Bus::chain([
+            new CreateHostingContainer($vps, $userHosting->container_name, $hostingPlan->storage_gb),
+            new AssignContainerStaticIp($vps, $userHosting->container_name),
+        ])->dispatch();
 
         return redirect()->route('hosting.shared');
     }
@@ -230,7 +237,6 @@ class HostingPaymentService
             $price = $this->stripe()->prices->retrieve($priceId);
 
             return $price->active === true && $price->type === 'recurring';
-
         } catch (Throwable $exception) {
             return false;
         }

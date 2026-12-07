@@ -41,7 +41,7 @@ class BackendHostingController extends Controller
 
         $totalStorageGb = $hostingPlans->sum('storage_gb');
 
-        return view('Backend.Hosting.Index', compact(
+        return view('Backend.hosting.Index', compact(
             'hostingPlans',
             'hasActiveHosting',
             'activeHostingCount',

@@ -40,10 +40,29 @@ class DomainService
      * @param string $domainName
      * @return array
      */
-    public function retrieveDomainData(string $domainName)
+    public function retrieveDomainData(string $domainName): array
     {
         $response = $this->client()->get(
             "/core/v1/domains/{$domainName}",
+        );
+
+        $data = json_decode((string) $response->getBody(), true);
+
+        return $data;
+    }
+
+    /**
+     * Retrieve the current status of an external domain transfer.
+     *
+     * @param string $domainName
+     * @return array
+     */
+    public function retrieveTransferStatus(string $domainName): array
+    {
+        $domainNaming = strtolower(trim($domainName));
+
+        $response = $this->client()->get(
+            "/core/v1/transfers/{$domainNaming}",
         );
 
         $data = json_decode((string) $response->getBody(), true);
@@ -334,6 +353,15 @@ class DomainService
         );
 
         if (
+            str_contains($result['message'] ?? '', 'Domain does not support locking')
+        ) {
+            throw new \Exception(
+                'Този домейн не поддържа функционалност за заключване и отключване.',
+                $statusCode
+            );
+        }
+
+        if (
             $statusCode === 409 &&
             str_contains($result['message'] ?? '', 'Domain can not be unlocked')
         ) {
@@ -354,36 +382,6 @@ class DomainService
     }
 
 
-    /**
-     * Retrieve the domain transfer authorization code.
-     *
-     * @param string $domainName
-     * @return array
-     *
-     * @throws \Exception
-     */
-    public function getDomainAuthCode(string $domainName): array
-    {
-        $response = $this->client()->get(
-            "/core/v1/domains/{$domainName}:getAuthCode"
-        );
-
-        $statusCode = $response->getStatusCode();
-
-        $result = json_decode(
-            (string) $response->getBody(),
-            true
-        );
-
-        if ($statusCode < 200 || $statusCode >= 300) {
-            throw new \Exception(
-                $result['message'] ?? "Възникна грешка при извличането на кода за домейна {$domainName}.",
-                $statusCode
-            );
-        }
-
-        return $result ?? [];
-    }
 
 
     /**

@@ -910,7 +910,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 635px;
+    /* min-height: 635px; */
     padding: 60px 24px;
     border: 1px solid #e4e4e7;
     border-radius: 26px;
@@ -1422,11 +1422,13 @@
 }
 
 .domain-manage__setting {
-    display: flex;
-    align-items: center;
+        display: flex;
+    align-items: flex-start;
     gap: 15px;
     padding: 23px 0;
     border-bottom: 1px solid #ededf0;
+    flex-direction: column;
+
 }
 
 .domain-manage__setting-icon {
@@ -2693,4 +2695,552 @@
         font-size: 20px;
     }
 
+}
+
+
+.domain-transfer-history {
+    margin-top: 35px;
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e8e7ef;
+    border-radius: 14px;
+}
+
+.domain-transfer-history__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.domain-transfer-history__heading h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 700;
+    color: #252239;
+}
+
+.domain-transfer-history__heading p {
+    margin: 0;
+    font-size: 14px;
+    color: #777487;
+}
+
+.domain-transfer-history__count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    background: #f1edff;
+    color: #7545e9;
+    border-radius: 8px;
+    font-weight: 700;
+}
+
+.domain-transfer-history__list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.domain-transfer-history__item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 20px;
+    border: 1px solid #ebeaf2;
+    border-radius: 10px;
+    transition: border-color 0.2s ease;
+}
+
+.domain-transfer-history__item:hover {
+    border-color: #cbbbf8;
+}
+
+.domain-transfer-history__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    background: #f1edff;
+    color: #7545e9;
+    border-radius: 10px;
+    font-size: 21px;
+}
+
+.domain-transfer-history__information {
+    flex: 1;
+    min-width: 0;
+}
+
+.domain-transfer-history__information h4 {
+    margin: 0 0 5px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #252239;
+    overflow-wrap: anywhere;
+}
+
+.domain-transfer-history__information span {
+    font-size: 12px;
+    color: #898698;
+}
+
+.domain-transfer-history__price {
+    min-width: 85px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #252239;
+}
+
+.domain-transfer-history__status {
+    min-width: 155px;
+}
+
+.domain-transfer-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.domain-transfer-status--paid {
+    background: #e8f7ef;
+    color: #198754;
+}
+
+.domain-transfer-status--pending {
+    background: #fff5df;
+    color: #a16a08;
+}
+
+.domain-transfer-history__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 10px 16px;
+    border: 1px solid #7545e9;
+    border-radius: 7px;
+    background: #7545e9;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.domain-transfer-history__button:hover {
+    background: #6034cf;
+    border-color: #6034cf;
+    color: #ffffff;
+}
+
+.domain-transfer-history__button:disabled,
+.js-domain-transfer-payment button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.domain-transfer-history__actions form {
+    margin: 0;
+}
+
+.domain-transfer-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.domain-transfer-alert--error {
+    background: #fff0f0;
+    border: 1px solid #f5d0d0;
+    color: #b42318;
+}
+
+.domain-transfer-alert--success {
+    background: #e8f7ef;
+    border: 1px solid #cce9d9;
+    color: #198754;
+}
+
+@media (max-width: 991px) {
+
+    .domain-transfer-history__item {
+        flex-wrap: wrap;
+    }
+
+    .domain-transfer-history__information {
+        flex-basis: calc(100% - 70px);
+    }
+
+    .domain-transfer-history__actions {
+        margin-left: auto;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .domain-transfer-history {
+        padding: 18px;
+    }
+
+    .domain-transfer-history__heading h3 {
+        font-size: 19px;
+    }
+
+    .domain-transfer-history__item {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .domain-transfer-history__status {
+        min-width: auto;
+    }
+
+    .domain-transfer-history__actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .domain-transfer-history__button {
+        width: 100%;
+    }
+
+}
+
+/* HOSTFOX INTERNAL TRANSFER MODAL */
+
+.domain-transfer-modal {
+    width: calc(100% - 32px);
+    max-width: 520px;
+    max-height: calc(100vh - 40px);
+    margin: auto;
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 25px 80px rgba(15, 23, 42, 0.2);
+    overflow-y: auto;
+}
+
+.domain-transfer-modal::backdrop {
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+.domain-transfer-modal[open] {
+    animation: domainTransferModalIn 0.25s ease-out;
+}
+
+.domain-transfer-modal .domain-auth-modal__content {
+    position: relative;
+    inset: auto;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 32px;
+    border: none;
+    border-radius: 20px;
+    box-shadow: none;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.domain-transfer-modal .domain-auth-modal__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    border-radius: 18px;
+    color: #9683e9;
+    font-size: 24px;
+}
+
+.fa-right-left {
+   color: var(--tg-theme-secondary);
+}
+
+.domain-transfer-modal h2 {
+    margin: 0 0 12px;
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #0f172a;
+}
+
+.domain-transfer-modal .domain-auth-modal__description {
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #64748b;
+}
+
+/* DOMAIN PREVIEW */
+
+.domain-transfer-modal__domain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    color: #0f172a;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.domain-transfer-modal__domain i {
+    color: #64748b;
+    font-size: 17px;
+}
+
+/* TRANSFER FORM */
+
+.domain-transfer-modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    text-align: left;
+}
+
+.domain-transfer-modal__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.domain-transfer-modal__field label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.domain-transfer-modal__field input {
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.domain-transfer-modal__field input::placeholder {
+    color: #94a3b8;
+}
+
+.domain-transfer-modal__field input:focus {
+    border-color: #9683e9;
+    box-shadow: 0 0 0 4px rgba(5, 150, 105, 0.1);
+}
+
+/* TRANSFER WARNING */
+
+.domain-transfer-modal .domain-auth-modal__warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 14px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: left;
+}
+
+.domain-transfer-modal .domain-auth-modal__warning i {
+    flex-shrink: 0;
+    margin-top: 4px;
+    color: #d97706;
+}
+
+/* MODAL ACTIONS */
+
+.domain-transfer-modal__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.domain-transfer-modal__actions .domain-manage__full-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    background: var(--tg-theme-secondary);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+.domain-transfer-modal__actions .domain-manage__full-button:hover {
+    background: #9683e9;
+}
+
+.domain-transfer-modal__actions .domain-auth-modal__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 12px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #475569;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background 0.2s ease;
+}
+
+.domain-transfer-modal__actions .domain-auth-modal__close:hover {
+    background: #f1f5f9;
+}
+
+/* MODAL ANIMATION */
+
+@keyframes domainTransferModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 576px) {
+    .domain-transfer-modal .domain-auth-modal__content {
+        padding: 24px 20px;
+    }
+
+    .domain-transfer-modal h2 {
+        font-size: 20px;
+    }
+
+    .domain-transfer-modal__domain {
+        font-size: 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .domain-transfer-modal[open] {
+        animation: none;
+    }
+}
+
+
+/* INTERNAL TRANSFER CONFIRMATION */
+
+.domain-transfer-modal [hidden] {
+    display: none !important;
+}
+
+.domain-transfer-modal__confirmation {
+    padding: 24px 20px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.domain-transfer-modal__recipient-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #059669;
+    font-size: 20px;
+}
+
+.domain-transfer-modal__confirmation h3 {
+    margin: 0 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #166534;
+}
+
+.domain-transfer-modal__recipient-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px;
+    margin-bottom: 16px;
+    background: #ffffff;
+    border: 1px solid #dcfce7;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.domain-transfer-modal__recipient-details strong {
+    font-size: 16px;
+    color: #0f172a;
+}
+
+.domain-transfer-modal__recipient-details span {
+    font-size: 14px;
+    color: #64748b;
+}
+
+.domain-transfer-modal__confirmation p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #475569;
+}
+
+.domain-transfer-modal__confirmation p strong {
+    color: #0f172a;
 }

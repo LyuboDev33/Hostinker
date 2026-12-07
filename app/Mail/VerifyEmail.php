@@ -42,7 +42,7 @@ class VerifyEmail extends Mailable
         return new Envelope(
             from: new Address(
                 'admin@rabotazamen.bg',
-                'Hosthinker'
+                'HostFox - Email verification'
             ),
             subject: 'Потвърдете своя имейл адрес',
         );

@@ -40,10 +40,10 @@ namespace App\Models\Admin{
 /**
  * @property int $id
  * @property string $name
- * @property string $constant_package_name
  * @property int $storage_gb
  * @property numeric $price
  * @property numeric $renewal_price
+ * @property string $constant_package_name
  * @property bool $is_active
  * @property string $stripe_price
  * @property string $stripe_price_renewal
@@ -71,9 +71,29 @@ namespace App\Models\Admin{
 
 namespace App\Models\Admin{
 /**
+ * @property int $id
+ * @property string $host
+ * @property int $port
+ * @property string $username
+ * @property string $password
+ * @property int $capacity_gb
+ * @property bool $is_vps_full
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserHosting> $hostingAccounts
+ * @property-read int|null $hosting_accounts_count
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereCapacityGb($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereHost($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereIsVpsFull($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS wherePassword($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS wherePort($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|VPS whereUsername($value)
  */
 	class VPS extends \Eloquent {}
 }
@@ -99,9 +119,9 @@ namespace App\Models{
  * @property int $user_id
  * @property string $status
  * @property string $domain_name
- * @property int $is_domain_locked
  * @property numeric $price
  * @property int $period_in_years
+ * @property int $is_domain_locked
  * @property \Illuminate\Support\Carbon|null $registered_at
  * @property \Illuminate\Support\Carbon|null $expires_at
  * @property \Illuminate\Support\Carbon|null $created_at
@@ -239,12 +259,44 @@ namespace App\Models{
 
 namespace App\Models{
 /**
- * @property-read \App\Models\Admin\HostingPlan|null $hostingPlan
- * @property-read \App\Models\User|null $user
- * @property-read \App\Models\Admin\VPS|null $vps
+ * @property int $id
+ * @property int $user_id
+ * @property int $hosting_plan_id
+ * @property int $vps_id
+ * @property string|null $container_name
+ * @property int $storage_gb
+ * @property string|null $stripe_subscription_id
+ * @property \Illuminate\Support\Carbon|null $starts_at
+ * @property \Illuminate\Support\Carbon|null $last_paid_at
+ * @property \Illuminate\Support\Carbon|null $expires_at
+ * @property \Illuminate\Support\Carbon|null $suspended_at
+ * @property \Illuminate\Support\Carbon|null $deletion_due_at
+ * @property \Illuminate\Support\Carbon|null $resources_deleted_at
+ * @property string $status
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\Admin\HostingPlan $hostingPlan
+ * @property-read \App\Models\User $user
+ * @property-read \App\Models\Admin\VPS $vps
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereContainerName($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereCreatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereDeletionDueAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereExpiresAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereHostingPlanId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereLastPaidAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereResourcesDeletedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereStartsAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereStorageGb($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereStripeSubscriptionId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereSuspendedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|UserHosting whereVpsId($value)
  */
 	class UserHosting extends \Eloquent {}
 }

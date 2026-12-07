@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Dashboard\InternalDomainTransfer;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Domain extends Model
 {
@@ -35,5 +37,15 @@ class Domain extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the internal transfer history of the domain.
+     *
+     * @return HasMany
+     */
+    public function internalTransfers(): HasMany
+    {
+        return $this->hasMany(InternalDomainTransfer::class, 'domain_id');
     }
 }

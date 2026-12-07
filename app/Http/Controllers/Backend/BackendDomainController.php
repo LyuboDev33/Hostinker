@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DNSRecordRequest;
 use App\Models\Domain;
+use App\Services\Dashboard\Domains\ExternalDomainTransferService;
 use App\Services\DNSService;
 use App\Services\DomainService;
 use Illuminate\Http\JsonResponse;
@@ -18,7 +19,8 @@ class BackendDomainController extends Controller
 
     public function __construct(
         private DomainService $domainService,
-        private DNSService $dnsService
+        private DNSService $dnsService,
+        private ExternalDomainTransferService $externalDomainTransferService
     ) {}
 
     /** Return all the domains */
@@ -116,6 +118,7 @@ class BackendDomainController extends Controller
      */
     public function getDomainAuthCode(string $domainName): RedirectResponse
     {
+        dd($this->domainService->retrieveDomainData($domainName));
         try {
             $domain = Domain::where('domain_name', $domainName)
                 ->where('user_id', Auth::id())
@@ -125,7 +128,8 @@ class BackendDomainController extends Controller
                 return back()->with('error', 'Домейнът не е намерен или нямате права да го управлявате.');
             }
 
-            $result = $this->domainService->getDomainAuthCode($domain->domain_name);
+            $result = $this->externalDomainTransferService->getDomainAuthCode($domain->domain_name);
+
 
             if (empty($result['authCode'])) {
                 return back()->with('error', 'Не беше намерен код за трансфер на домейна.');
@@ -135,7 +139,7 @@ class BackendDomainController extends Controller
                 'success' => 'Кодът за трансфер беше извлечен успешно.',
                 'auth_code' => $result['authCode'],
             ]);
-            
+
         } catch (\Exception $exception) {
             return back()->with('error', 'Неуспешно извличане на кода за трансфер.');
         }
@@ -320,9 +324,4 @@ class BackendDomainController extends Controller
         return back()->with('success', 'DNS записът беше изтрит успешно.');
     }
 
-    /** Show the transfer view */
-    public function transfer()
-    {
-        return view('Backend.domains.transfer');
-    }
 }

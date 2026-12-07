@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'namecom' => [
+        'webhook_url' => env('NAME_COM_WEBHOOK_URL'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

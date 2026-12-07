@@ -1,25 +1,32 @@
 <?php
 
 use App\Http\Controllers;;
-
 use App\Http\Controllers\Admin\WebhookController;
 use App\Http\Controllers\Backend\BackendDomainController;
 use App\Http\Controllers\Backend\BackendHostingController;
+use App\Http\Controllers\Backend\BackendTransferDomainController;
 use App\Http\Controllers\Backend\BackendWebsitesController;
 use App\Http\Controllers\DomainController;
 use App\Http\Controllers\FrontEndController;
 use App\Http\Controllers\HostingController;
 use App\Http\Controllers\Payments\HostingPaymentController;
 use App\Http\Controllers\ProfileController;
+use App\Listeners\NameComWebhook;
+use App\Services\LXDContainerService;
 use Illuminate\Support\Facades\Route;
 
+Route::fallback(function () {
+    return view('errors.404');
+});
 
-Route::fallback(function () { return view('errors.404'); });
+
 
 Route::get('/',        [FrontEndController::class, 'welcome'])->name('welcome');
 Route::get('/contact', [FrontEndController::class, 'contact'])->name('contact');
 Route::get('/about',   [FrontEndController::class, 'about'])->name('about');
 Route::get('/pricing', [FrontEndController::class, 'pricing'])->name('pricing');
+Route::get('/legal/conditions',     [FrontEndController::class, 'conditions'])->name('legal.conditions');
+Route::get('/legal/privacy-policy', [FrontEndController::class, 'privacy'])->name('legal.privacy');
 
 # Hosting routing
 Route::prefix('/hosting')->group(function () {
@@ -74,9 +81,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/get-auth-code/{domainName}', [BackendDomainController::class, 'getDomainAuthCode'])->name('backend.domain.get-auth-code');
         Route::post('/change-lock', [BackendDomainController::class, 'changeDomainLock'])->name('backend.domain.change-lock');
 
-        // Domain transfers
-        Route::get('/transfer', [BackendDomainController::class, 'transfer'])->name('backend.domain.transfer');
-
         // Domain renewals
         Route::get('/renew', [BackendDomainController::class, 'renewDomain'])->name('backend.domain.renew');
 
@@ -128,3 +132,4 @@ Route::middleware('auth')->group(function () {
 require __DIR__ . '/auth.php';
 require __DIR__ . '/api.php';
 require __DIR__ . '/admin.php';
+require __DIR__ . '/dashboard/domain-transfers.php';

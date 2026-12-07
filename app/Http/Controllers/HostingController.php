@@ -9,11 +9,11 @@ class HostingController extends Controller
 {
     /** Hosting plans index */
     public function index () {
-        return view('Frontend.hosting.Index', [
+        return view('Frontend.hosting.Shared', [
             'hostingPlans' => HostingPlan::get()
         ]);
     }
 
-    
+
 
 }

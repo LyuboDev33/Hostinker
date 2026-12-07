@@ -175,7 +175,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-xl-3 col-lg-4 col-sm-6">
+                    {{-- <div class="col-xl-3 col-lg-4 col-sm-6">
                         <div class="hosting__item-two">
                             <div class="hosting__item-top">
                                 <div class="hosting__icon hosting__icon-two">
@@ -335,12 +335,547 @@
                                 </a>
                             </div>
                         </div>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
         </div>
     </section>
     <!-- hosting-area-end -->
+
+    <section class="container">
+        <div class="pricing__item-wrap">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-4 col-md-6">
+                            <div class="pricing__box pricing__box-two">
+                                <div class="pricing__plan">
+                                    <h4 class="title">Starter Plan</h4>
+                                    <p>Everything you need to your wbsite</p>
+                                </div>
+                                <div class="pricing__price">
+                                    <h2 class="price monthly_price">$4.50 <span>/month</span></h2>
+                                    <h2 class="price annual_price">$45.50 <span>/year</span></h2>
+                                    <p>$ 5.99 when you renew this plan</p>
+                                    <span class="price-off">50% OFF</span>
+                                </div>
+                                <div class="pricing__btn">
+                                    <a href="#!" class="tg-btn tg-border-btn">
+                                        <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M9.66797 7.5L12.168 10L9.66797 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                            <path d="M3 10C3 10.9849 3.19399 11.9602 3.5709 12.8701C3.94781 13.7801 4.50026 14.6069 5.1967 15.3033C5.89314 15.9997 6.71993 16.5522 7.62987 16.9291C8.53982 17.306 9.51509 17.5 10.5 17.5C11.4849 17.5 12.4602 17.306 13.3701 16.9291C14.2801 16.5522 15.1069 15.9997 15.8033 15.3033C16.4997 14.6069 17.0522 13.7801 17.4291 12.8701C17.806 11.9602 18 10.9849 18 10C18 8.01088 17.2098 6.10322 15.8033 4.6967C14.3968 3.29018 12.4891 2.5 10.5 2.5C8.51088 2.5 6.60322 3.29018 5.1967 4.6967C3.79018 6.10322 3 8.01088 3 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                          </svg>
+                                        Get Started
+                                    </a>
+                                </div>
+                                <div class="pricing__list">
+                                    <ul class="list-wrap">
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Up to 10 Website</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Stander Performance</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Up to <strong>30 GB</strong> Data Storage</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>25 GB</strong> SSD Storage</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Free</strong> &amp; Automatic Website Migration</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Daily Backup</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>99.99</strong> Uptime Guarantee</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Unlimited Free <strong>SSL</strong></span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>24/7 Dedicated <strong>Support</strong></span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Powerful control panel</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Cache manager</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Unlimited</strong> cronjobs</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Unlimited</strong> FTP accounts</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="pricing__select">
+                                    <span class="more-item">More Features</span>
+                                    <span class="less-item">Less Features</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                            <div class="pricing__box pricing__box-two">
+                                <div class="pricing__plan">
+                                    <h4 class="title">Business Plan <span class="tg-badge">Popular</span></h4>
+                                    <p>Everything you need to your wbsite</p>
+                                </div>
+                                <div class="pricing__price">
+                                    <h2 class="price monthly_price">$9.50 <span>/month</span></h2>
+                                    <h2 class="price annual_price">$90.50 <span>/year</span></h2>
+                                    <p>$ 5.99 when you renew this plan</p>
+                                    <span class="price-off">70% OFF</span>
+                                </div>
+                                <div class="pricing__btn">
+                                    <a href="#!" class="tg-btn tg-border-btn active">
+                                        <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M9.66797 7.5L12.168 10L9.66797 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                            <path d="M3 10C3 10.9849 3.19399 11.9602 3.5709 12.8701C3.94781 13.7801 4.50026 14.6069 5.1967 15.3033C5.89314 15.9997 6.71993 16.5522 7.62987 16.9291C8.53982 17.306 9.51509 17.5 10.5 17.5C11.4849 17.5 12.4602 17.306 13.3701 16.9291C14.2801 16.5522 15.1069 15.9997 15.8033 15.3033C16.4997 14.6069 17.0522 13.7801 17.4291 12.8701C17.806 11.9602 18 10.9849 18 10C18 8.01088 17.2098 6.10322 15.8033 4.6967C14.3968 3.29018 12.4891 2.5 10.5 2.5C8.51088 2.5 6.60322 3.29018 5.1967 4.6967C3.79018 6.10322 3 8.01088 3 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                          </svg>
+                                        Get Started
+                                    </a>
+                                </div>
+                                <div class="pricing__list">
+                                    <ul class="list-wrap">
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Up to 10 Website</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Stander Performance</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Up to <strong>30 GB</strong> Data Storage</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>25 GB</strong> SSD Storage</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Free</strong> &amp; Automatic Website Migration</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Daily Backup</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>99.99</strong> Uptime Guarantee</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Unlimited Free <strong>SSL</strong></span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>24/7 Dedicated <strong>Support</strong></span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Powerful control panel</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Cache manager</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Unlimited</strong> cronjobs</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Unlimited</strong> FTP accounts</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="pricing__select">
+                                    <span class="more-item">More Features</span>
+                                    <span class="less-item">Less Features</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                            <div class="pricing__box pricing__box-two">
+                                <div class="pricing__plan">
+                                    <h4 class="title">Enterprise Plan</h4>
+                                    <p>Everything you need to your wbsite</p>
+                                </div>
+                                <div class="pricing__price">
+                                    <h2 class="price monthly_price">$20.50 <span>/month</span></h2>
+                                    <h2 class="price annual_price">$200.50 <span>/year</span></h2>
+                                    <p>$ 5.99 when you renew this plan</p>
+                                    <span class="price-off">50% OFF</span>
+                                </div>
+                                <div class="pricing__btn">
+                                    <a href="#!" class="tg-btn tg-border-btn">
+                                        <svg width="21" height="20" viewBox="0 0 21 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M9.66797 7.5L12.168 10L9.66797 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                            <path d="M3 10C3 10.9849 3.19399 11.9602 3.5709 12.8701C3.94781 13.7801 4.50026 14.6069 5.1967 15.3033C5.89314 15.9997 6.71993 16.5522 7.62987 16.9291C8.53982 17.306 9.51509 17.5 10.5 17.5C11.4849 17.5 12.4602 17.306 13.3701 16.9291C14.2801 16.5522 15.1069 15.9997 15.8033 15.3033C16.4997 14.6069 17.0522 13.7801 17.4291 12.8701C17.806 11.9602 18 10.9849 18 10C18 8.01088 17.2098 6.10322 15.8033 4.6967C14.3968 3.29018 12.4891 2.5 10.5 2.5C8.51088 2.5 6.60322 3.29018 5.1967 4.6967C3.79018 6.10322 3 8.01088 3 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                          </svg>
+                                        Get Started
+                                    </a>
+                                </div>
+                                <div class="pricing__list">
+                                    <ul class="list-wrap">
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Up to 10 Website</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Stander Performance</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Up to <strong>30 GB</strong> Data Storage</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>25 GB</strong> SSD Storage</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Free</strong> &amp; Automatic Website Migration</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Daily Backup</span>
+                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M2 8C2 8.78793 2.15519 9.56815 2.45672 10.2961C2.75825 11.0241 3.20021 11.6855 3.75736 12.2426C4.31451 12.7998 4.97595 13.2417 5.7039 13.5433C6.43185 13.8448 7.21207 14 8 14C8.78793 14 9.56815 13.8448 10.2961 13.5433C11.0241 13.2417 11.6855 12.7998 12.2426 12.2426C12.7998 11.6855 13.2417 11.0241 13.5433 10.2961C13.8448 9.56815 14 8.78793 14 8C14 6.4087 13.3679 4.88258 12.2426 3.75736C11.1174 2.63214 9.5913 2 8 2C6.4087 2 4.88258 2.63214 3.75736 3.75736C2.63214 4.88258 2 6.4087 2 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M8 6H8.00833" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                    <path d="M7.33203 8H7.9987V10.6667H8.66536" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                </svg>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>99.99</strong> Uptime Guarantee</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Unlimited Free <strong>SSL</strong></span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>24/7 Dedicated <strong>Support</strong></span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Powerful control panel</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span>Cache manager</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Unlimited</strong> cronjobs</span>
+                                            </div>
+                                        </li>
+                                        <li>
+                                            <div class="icon">
+                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                    <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                                                  </svg>
+                                            </div>
+                                            <div class="content">
+                                                <span><strong>Unlimited</strong> FTP accounts</span>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="pricing__select">
+                                    <span class="more-item">More Features</span>
+                                    <span class="less-item">Less Features</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+    </section>
 
     <!-- domain__search-area -->
     <section class="domain__search-area">
@@ -351,33 +886,8 @@
                     <h2 class="title">Flat 25% OFF on new domain registration!</h2>
                     <p>Register today and save big on your next domain name!</p>
                 </div>
-                <div class="domain__search-wrap domain__search-wrap-two">
-                    <form action="#" class="domain__search-form domain__search-form-two">
-                        <svg width="32" height="32" viewBox="0 0 32 32" fill="none"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M6 15.3333C6 16.559 6.24141 17.7727 6.71046 18.905C7.1795 20.0374 7.86699 21.0663 8.73367 21.933C9.60035 22.7997 10.6292 23.4872 11.7616 23.9562C12.894 24.4253 14.1077 24.6667 15.3333 24.6667C16.559 24.6667 17.7727 24.4253 18.905 23.9562C20.0374 23.4872 21.0663 22.7997 21.933 21.933C22.7997 21.0663 23.4872 20.0374 23.9562 18.905C24.4253 17.7727 24.6667 16.559 24.6667 15.3333C24.6667 14.1077 24.4253 12.894 23.9562 11.7616C23.4872 10.6292 22.7997 9.60035 21.933 8.73367C21.0663 7.86699 20.0374 7.1795 18.905 6.71046C17.7727 6.24141 16.559 6 15.3333 6C14.1077 6 12.894 6.24141 11.7616 6.71046C10.6292 7.1795 9.60035 7.86699 8.73367 8.73367C7.86699 9.60035 7.1795 10.6292 6.71046 11.7616C6.24141 12.894 6 14.1077 6 15.3333Z"
-                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" />
-                            <path d="M26 26L22 22" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" />
-                        </svg>
-                        <input type="text" placeholder="Type the domain you want to buy">
-                        <div class="domain__search-action">
-                            <select class="select">
-                                <option>.com</option>
-                                <option>.net</option>
-                                <option>.org</option>
-                                <option>.online</option>
-                                <option>.ai</option>
-                                <option>.business</option>
-                                <option>.edu</option>
-                                <option>.asia</option>
-                                <option>.app</option>
-                            </select>
-                            <button type="submit" class="tg-btn tg-btn-two">Search Domain</button>
-                        </div>
-                    </form>
+                <div class="domain__search-wrap domain__search-wrap-two d-flex justify-content-center">
+                    <a class="tg-btn tg-btn-two" href="{{ route('domain') }}">Закупете домейн</a>
                 </div>
                 <div class="domain__list">
                     <ul class="list-wrap">
@@ -1672,218 +2182,7 @@
     </section>
     <!-- support-area-end -->
 
-    <!-- faq-area -->
-    <section class="faq__area-two section-pb-120">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-lg-10">
-                    <div class="faq__inner-wrap-two">
-                        <div class="section__title text-center mb-60">
-                            <h2 class="title">Help Center – Hosting FAQs</h2>
-                            <p>Switch to a better host today! Migrate your website effortlessly with our expert support.
-                                Get started now!</p>
-                        </div>
-                        <div class="faq__wrap faq__wrap-two">
-                            <div class="accordion" id="accordionExample">
-                                <div class="accordion-item active">
-                                    <h2 class="accordion-header">
-                                        <button class="accordion-button" type="button" data-bs-toggle="collapse"
-                                            data-bs-target="#collapseOne" aria-expanded="true"
-                                            aria-controls="collapseOne">
-                                            <span>1.</span> What is domain hosting
-                                        </button>
-                                    </h2>
-                                    <div id="collapseOne" class="accordion-collapse collapse show"
-                                        data-bs-parent="#accordionExample">
-                                        <div class="accordion-body">
-                                            <p>I'm here to help if you're searching for a product designer to bring your
-                                                idea to life or a design partner to help take your business to the next
-                                                level.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header">
-                                        <button class="accordion-button collapsed" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#collapseTwo"
-                                            aria-expanded="false" aria-controls="collapseTwo">
-                                            <span>2.</span> Can I transfer my existing domain to your hosting service?
-                                        </button>
-                                    </h2>
-                                    <div id="collapseTwo" class="accordion-collapse collapse"
-                                        data-bs-parent="#accordionExample">
-                                        <div class="accordion-body">
-                                            <p>I'm here to help if you're searching for a product designer to bring your
-                                                idea to life or a design partner to help take your business to the next
-                                                level.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header">
-                                        <button class="accordion-button collapsed" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#collapseThree"
-                                            aria-expanded="false" aria-controls="collapseThree">
-                                            <span>3.</span> Do you offer email hosting with domain hosting?
-                                        </button>
-                                    </h2>
-                                    <div id="collapseThree" class="accordion-collapse collapse"
-                                        data-bs-parent="#accordionExample">
-                                        <div class="accordion-body">
-                                            <p>I'm here to help if you're searching for a product designer to bring your
-                                                idea to life or a design partner to help take your business to the next
-                                                level.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header">
-                                        <button class="accordion-button collapsed" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#collapseFour"
-                                            aria-expanded="false" aria-controls="collapseFour">
-                                            <span>4.</span> Is technical support available if I need help?
-                                        </button>
-                                    </h2>
-                                    <div id="collapseFour" class="accordion-collapse collapse"
-                                        data-bs-parent="#accordionExample">
-                                        <div class="accordion-body">
-                                            <p>I'm here to help if you're searching for a product designer to bring your
-                                                idea to life or a design partner to help take your business to the next
-                                                level.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="accordion-item">
-                                    <h2 class="accordion-header">
-                                        <button class="accordion-button collapsed" type="button"
-                                            data-bs-toggle="collapse" data-bs-target="#collapseFive"
-                                            aria-expanded="false" aria-controls="collapseFive">
-                                            <span>5.</span> How secure is my domain with your service?
-                                        </button>
-                                    </h2>
-                                    <div id="collapseFive" class="accordion-collapse collapse"
-                                        data-bs-parent="#accordionExample">
-                                        <div class="accordion-body">
-                                            <p>I'm here to help if you're searching for a product designer to bring your
-                                                idea to life or a design partner to help take your business to the next
-                                                level.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="faq__bottom-content">
-                            <p>Didn’t find your Desiree answer? please feel free to
-                                <a href="contact.html" class="tg-link-btn">
-                                    <span class="link-effect">
-                                        <span class="effect-1">Contact us</span>
-                                        <span class="effect-1">Contact us</span>
-                                    </span>
-                                    <svg width="18" height="19" viewBox="0 0 18 19" fill="none"
-                                        xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M12.75 5.75L5.25 13.25" stroke="currentColor" stroke-width="1.2"
-                                            stroke-linecap="round" stroke-linejoin="round" />
-                                        <path d="M6 5.75H12.75V12.5" stroke="currentColor" stroke-width="1.2"
-                                            stroke-linecap="round" stroke-linejoin="round" />
-                                    </svg>
-                                </a>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- faq-area-end -->
 
-
-
-    <!-- blog-post-area -->
-    <section class="blog__post-area section-pt-120 section-pb-90">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="section__title text-center mb-60">
-                        <h2 class="title">Popular Post You May Read</h2>
-                        <p>Are you ready to make your ideas a reality and improve your brand? I'm here to create and
-                            cooperate.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="row justify-content-center">
-                <div class="col-lg-4 col-md-6">
-                    <div class="blog__post-item">
-                        <div class="blog__post-thumb">
-                            <a href="blog-details.html"><img src="/assets/img/blog/blog_post01.jpg"
-                                    alt="img"></a>
-                            <a href="blog-details.html" class="blog__post-tag">Technology</a>
-                        </div>
-                        <div class="blog__post-content">
-                            <h2 class="blog__post-title"><a href="blog-details.html">Securing Your Site: SSL,
-                                    Backups, and More Hosting Essentials</a></h2>
-                            <p>Most-shared stories, first-person perspectives, and Boosted stories from new writers</p>
-                            <div class="blog__post-meta">
-                                <ul class="list-wrap">
-                                    <li class="blog__post-author">
-                                        <img src="/assets/img/blog/blog_author01.png" alt="img">
-                                        <a href="blog-details.html">Esther Howard</a>
-                                    </li>
-                                    <li>14 Nov, 2025</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="blog__post-item">
-                        <div class="blog__post-thumb">
-                            <a href="blog-details.html"><img src="/assets/img/blog/blog_post02.jpg"
-                                    alt="img"></a>
-                            <a href="blog-details.html" class="blog__post-tag">Hosting</a>
-                        </div>
-                        <div class="blog__post-content">
-                            <h2 class="blog__post-title"><a href="blog-details.html">Unleashing the Power of
-                                    Abstract Design in Visual Arts</a></h2>
-                            <p>Most-shared stories, first-person perspectives, and Boosted stories from new writers</p>
-                            <div class="blog__post-meta">
-                                <ul class="list-wrap">
-                                    <li class="blog__post-author">
-                                        <img src="/assets/img/blog/blog_author02.png" alt="img">
-                                        <a href="blog-details.html">Jane Cooper</a>
-                                    </li>
-                                    <li>14 Nov, 2025</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 col-md-6">
-                    <div class="blog__post-item">
-                        <div class="blog__post-thumb">
-                            <a href="blog-details.html"><img src="/assets/img/blog/blog_post03.jpg"
-                                    alt="img"></a>
-                            <a href="blog-details.html" class="blog__post-tag">Domain</a>
-                        </div>
-                        <div class="blog__post-content">
-                            <h2 class="blog__post-title"><a href="blog-details.html">The Ultimate Guide to Choosing
-                                    a Web Hosting Provider</a></h2>
-                            <p>Most-shared stories, first-person perspectives, and Boosted stories from new writers</p>
-                            <div class="blog__post-meta">
-                                <ul class="list-wrap">
-                                    <li class="blog__post-author">
-                                        <img src="/assets/img/blog/blog_author03.png" alt="img">
-                                        <a href="blog-details.html">Annette Black</a>
-                                    </li>
-                                    <li>14 Nov, 2025</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- blog-post-area-end -->
 
 
 </x-frontend>

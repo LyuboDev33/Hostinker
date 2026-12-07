@@ -2,7 +2,7 @@
 <header class="transparent-header">
     <div id="header-fixed-height"></div>
     <div id="sticky-header" class="tg-header__area tg-header__area-two">
-        <div class="container">
+        <div class="container-md p-0 m-0 px-sm-3 mx-sm-auto">
             <div class="row">
                 <div class="col-12">
                     <div class="tgmenu__wrap">
@@ -20,10 +20,9 @@
                                             <div class="tg-mega-menu-left-side">
                                                 <h5 class="mega-menu-title mega-menu-title-two">НАДЕЖДЕН ХОСТИНГ ПЛАН
                                                 </h5>
-                                                <div class="row gutter-y-24">
+                                                <div class="row gutter-y-24 flex-column">
 
-
-                                                    <div class="col-lg-6">
+                                                    <div class="col-lg-12">
                                                         <div class="mega-menu-item-two">
                                                             <a href="{{ route('hosting.shared') }}">
                                                                 <div class="icon">
@@ -39,7 +38,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-lg-6">
+                                                    <div class="col-lg-12">
                                                         <div class="mega-menu-item-two">
                                                             <a href="hosting-2.html">
                                                                 <div class="icon">
@@ -55,9 +54,6 @@
                                                             </a>
                                                         </div>
                                                     </div>
-
-
-
                                                 </div>
                                             </div>
                                             {{-- <div class="tg-mega-menu-right-side">
@@ -139,12 +135,6 @@
                                             </div>
                                         </div>
                                     </li>
-                                    <li>
-                                        <a {{-- href="{{ route('blog.index') }}" --}}>
-                                            Блог
-                                        </a>
-                                    </li>
-
                                     <li><a href="{{ route('contact') }}">Контакти</a></li>
                                 </ul>
                             </div>

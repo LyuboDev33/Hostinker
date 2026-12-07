@@ -34,7 +34,7 @@ class BackendWebsitesController extends Controller
     public function index()
     {
         $websites = Domain::where('user_id', Auth::id())
-            ->with('userHosting.hostingPlan')
+            // ->with('userHosting.hostingPlan')
             ->get();
 
         $hasHosting = $this->hostingService->userHasHosting();
