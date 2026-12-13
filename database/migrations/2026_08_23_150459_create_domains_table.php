@@ -27,6 +27,8 @@ return new class extends Migration
 
             $table->boolean('is_domain_locked')->default(true);
 
+            $table->boolean('is_used')->default(false);
+
             $table->dateTime('registered_at')->nullable();
             $table->dateTime('expires_at')->nullable();
 

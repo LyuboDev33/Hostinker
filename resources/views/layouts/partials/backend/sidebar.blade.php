@@ -3,7 +3,7 @@
     <div class="dashboard-sidebar__header">
 
         <a href="{{ route('dashboard') }}" class="dashboard-sidebar__logo">
-            <x-logo width="150" />
+            <x-logo width="200" />
         </a>
 
         <button type="button" class="dashboard-sidebar__close" data-sidebar-close aria-label="Затвори">
@@ -108,7 +108,7 @@
                 class="dashboard-sidebar__item-has-children {{ request()->routeIs('backend.websites.*') ? 'is-open' : '' }}">
 
                 <button type="button"
-                    class="dashboard-sidebar__menu-toggle {{ request()->routeIs('websites.*') ? 'is-active' : '' }}"
+                    class="dashboard-sidebar__menu-toggle {{ request()->routeIs('backend.websites.*') ? 'is-active' : '' }}"
                     data-sidebar-submenu>
 
                     <span class="dashboard-sidebar__menu-main">
@@ -130,7 +130,7 @@
 
                     <li>
                         <a href="{{ route('backend.websites.index') }}"
-                            class="{{ request()->routeIs('backend.websites.index', 'backend.websites.show', 'websites.edit') ? 'is-active' : '' }}">
+                            class="{{ request()->routeIs('backend.websites.*') ? 'is-active' : '' }}">
                             Моите сайтове
                         </a>
                     </li>

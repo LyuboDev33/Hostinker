@@ -8,7 +8,7 @@
 
     @yield('SEO')
 
-    <link rel="icon" type="image/x-icon" href="/assets/img/favicon.png">
+    <link rel="shortcut icon" type="image/webp" href="/assets/img/favicon-fox.webp?v={{ filemtime(public_path('assets/img/favicon-fox.webp')) }}">
 
 
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/css/bootstrap.min.css') }}?v={{ filemtime(public_path('assets/css/bootstrap.min.css')) }}">

@@ -245,13 +245,9 @@
 
                             <div class="hosting__btn-two">
 
-                                <a href="#">
-
-                                    
-
-                                    <a href="{{ route('backend.domain.index') }}" class="text">
+                                <a href="{{ route('backend.domain.index') }}" class="text">
                                         Моите домейни
-                                    </a>
+
 
                                     <svg class="right-icon"
                                         width="20"
@@ -273,7 +269,9 @@
 
                                     </svg>
 
-                                </a>
+                                          </a>
+
+
 
                             </div>
 

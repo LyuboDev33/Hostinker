@@ -7,6 +7,7 @@ use App\Services\DomainService;
 use App\Services\Payments\TransferDomainPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -143,6 +144,10 @@ class BackendTransferExternalDomainController {
         }
 
         return redirect()->route('backend.domain.index')->with('success', 'Трансферът на домейна беше стартиран успешно.');
+    }
+
+    public function transferFailed () {
+        Log::info("fucking failed bro");
     }
 
 

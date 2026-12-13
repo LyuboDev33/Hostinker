@@ -294,6 +294,18 @@ class DomainController extends Controller
         ]);
     }
 
+    /** Show the view of the domain transfer */
+    public function transfer (){
+        return view('Frontend.domain.domain-transfer');
+    }
+
+     /** Show the view of the domain transfer */
+    public function migration (){
+        return view('Frontend.domain.website-migration');
+    }
+
+
+
     /**
      * Remove the domain from the cart.
      *

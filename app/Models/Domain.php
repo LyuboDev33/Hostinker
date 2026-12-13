@@ -21,6 +21,7 @@ class Domain extends Model
         'user_id',
         'domain_name',
         'price',
+        'is_used',
         'is_domain_locked',
         'period_in_years',
         'registered_at',

@@ -8,7 +8,9 @@
         <div class="container">
 
             <div class="backend-domains__header">
+
                 <div class="backend-domains__heading">
+
                     <span class="backend-domains__subtitle">
                         Управление на уебсайтове
                     </span>
@@ -17,201 +19,212 @@
 
                     <p>
                         Преглеждайте и управлявайте всички ваши
-                        уебсайтове, свързани с вашия акаунт.
+                        уебсайтове според техния хостинг план.
                     </p>
+
                 </div>
 
-                @if ($hasHosting)
-                    <div class="backend-domains__header-action">
-                        <div class="dropdown">
-                            <button type="button" class="tg-btn tg-btn-two dropdown-toggle" data-bs-toggle="dropdown"
-                                aria-expanded="false">
-                                <i class="fa-solid fa-plus"></i>
-                                Създай уебсайт
-                            </button>
-
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <a class="dropdown-item" href="#">
-                                        <i class="fa-solid fa-code me-2"></i>
-                                        Custom PHP/HTML website
-                                    </a>
-                                </li>
-
-                                <li>
-                                    <a class="dropdown-item" href="#">
-                                        <i class="fa-brands fa-wordpress me-2"></i>
-                                        WordPress website
-                                    </a>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                @endif
             </div>
 
-            <div class="backend-domains__card">
+            <div class="backend-hosting-groups">
 
-                <div class="backend-domains__card-header">
-                    <div>
-                        <h4>Уебсайтове</h4>
+                @forelse ($hostings as $hosting)
 
-                        <span>
-                            {{ $websites->count() }}
-                            {{ $websites->count() === 1 ? 'уебсайт' : 'уебсайта' }}
-                        </span>
-                    </div>
-                </div>
+                    {{-- <h3>{{ $hosting->vps }}</h3> --}}
 
-                @if ($websites->isNotEmpty())
+                    <div class="backend-domains__card backend-hosting-group">
 
-                    <div class="backend-domains__list">
+                        <!-- Hosting group header -->
+                        <div class="backend-hosting-group__header">
 
-                        @foreach ($websites as $domain)
-                            <div class="backend-domain-card">
+                            <div class="backend-domain-card__hosting">
 
-                                <div class="backend-domain-card__header">
+                                <div class="backend-domain-card__hosting-icon">
+                                    <i class="fa-solid fa-server"></i>
+                                </div>
 
-                                    <div class="backend-domain-card__hosting">
-                                        <div class="backend-domain-card__hosting-icon">
-                                            <i class="fa-solid fa-server"></i>
-                                        </div>
+                                <div>
 
-                                        <div>
-                                            <span class="backend-domain-card__hosting-label">
-                                                Хостинг план
-                                            </span>
+                                    <span class="backend-domain-card__hosting-label">
+                                        Хостинг план
+                                    </span>
 
-                                            <h5>
-                                                {{ $domain->userHosting?->hostingPlan?->name ?? 'Няма свързан хостинг план' }}
-                                            </h5>
-                                        </div>
-                                    </div>
+                                    <h5>
+                                        {{ $hosting->hostingPlan->name }}
+                                    </h5>
 
-                                    <span class="backend-domain-card__badge">
-                                        <i class="fa-solid fa-circle-check"></i>
-                                        Уебсайт
+                                    <span class="backend-hosting-group__count">
+                                        {{ $hosting->websites->count() }}
+                                        {{ $hosting->websites->count() === 1 ? 'уебсайт' : 'уебсайта' }}
                                     </span>
 
                                 </div>
 
-                                <div class="backend-domain-card__body">
+                            </div>
 
-                                    <div class="backend-domain-card__website">
+                            <div class="backend-hosting-group__actions">
 
-                                        <div class="backend-domain-card__website-icon">
-                                            <i class="fa-solid fa-globe"></i>
-                                        </div>
+                                <span class="backend-hosting-group__storage">
+                                    <i class="fa-solid fa-hard-drive"></i>
+                                    {{ $hosting->storage_gb }} GB
+                                </span>
 
-                                        <div class="backend-domain-card__website-info">
+                                <div class="dropdown">
 
-                                            <h4>
-                                                {{ $domain->domain_name }}
-                                            </h4>
+                                    <button type="button" class="tg-btn tg-btn-two dropdown-toggle"
+                                        data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa-solid fa-plus"></i>
+                                        Създай уебсайт
+                                    </button>
 
-                                            <div class="backend-domain-card__meta">
+                                    <ul class="dropdown-menu dropdown-menu-end">
 
-                                                <span>
-                                                    <i class="fa-regular fa-calendar"></i>
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('backend.websites.create-website', $hosting->id) }}">
+                                                <i class="fa-solid fa-code me-2"></i>
+                                                Custom PHP/HTML website
+                                            </a>
+                                        </li>
 
-                                                    @if ($domain->created_at)
-                                                        Добавен на {{ $domain->created_at->format('d.m.Y') }}
-                                                    @else
-                                                        Дата на добавяне не е налична
-                                                    @endif
-                                                </span>
+                                        <li>
+                                            <a class="dropdown-item"
+                                                href="{{ route('backend.websites.create-wordpress', $hosting->id) }}">
+                                                <i class="fa-brands fa-wordpress me-2"></i>
+                                                WordPress website
+                                            </a>
+                                        </li>
 
-                                                <span>
-                                                    <i class="fa-solid fa-server"></i>
-                                                    {{ $domain->userHosting?->hostingPlan?->name ?? 'Без хостинг план' }}
-                                                </span>
+                                    </ul>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Websites belonging to this hosting -->
+                        <div class="backend-hosting-group__websites">
+
+                            @forelse ($hosting->websites as $website)
+                                <div class="backend-hosting-website">
+
+                                    <div class="backend-domain-card__body">
+
+                                        <div class="backend-domain-card__website">
+
+                                            <div class="backend-domain-card__website-icon">
+
+                                                @if ($website->type === 'wordpress')
+                                                    <i class="fa-brands fa-wordpress"></i>
+                                                @else
+                                                    <i class="fa-solid fa-code"></i>
+                                                @endif
+
+                                            </div>
+
+                                            <div class="backend-domain-card__website-info">
+
+                                                <h4>
+                                                    {{ $website->domain->domain_name }}
+                                                </h4>
+
+                                                <div class="backend-domain-card__meta">
+
+                                                    <span>
+                                                        @if ($website->type === 'wordpress')
+                                                            <i class="fa-brands fa-wordpress"></i>
+                                                            WordPress
+                                                        @else
+                                                            <i class="fa-solid fa-code"></i>
+                                                            Custom PHP/HTML
+                                                        @endif
+                                                    </span>
+
+                                                    <span>
+                                                        <i class="fa-regular fa-calendar"></i>
+                                                        Добавен на {{ $website->created_at->format('d.m.Y') }}
+                                                    </span>
+
+                                                </div>
 
                                             </div>
 
                                         </div>
 
-                                    </div>
+                                        <div class="backend-domain-card__actions">
 
-                                    <div class="backend-domain-card__actions">
+                                            <a href="{{ route('backend.websites.show', $website->domain->domain_name) }}"
+                                                class="backend-domain-card__manage">
+                                                <i class="fa-solid fa-gear"></i>
+                                                Управление
+                                            </a>
 
-                                        <a href="{{ route('backend.websites.show', $domain->domain_name) }}"
-                                            class="backend-domain-card__manage">
-                                            <i class="fa-solid fa-gear"></i>
-                                            Управление
-                                        </a>
+                                            <a href="https://{{ $website->domain->domain_name }}" target="_blank"
+                                                rel="noopener noreferrer" class="backend-domain-card__visit"
+                                                title="Посети уебсайта">
+                                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                            </a>
 
-                                        <a href="{{ 'https://' . $domain->domain_name }}" target="_blank"
-                                            rel="noopener noreferrer" class="backend-domain-card__visit"
-                                            title="Посети уебсайта">
-                                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                        </a>
+                                        </div>
 
                                     </div>
 
                                 </div>
 
+                                @empty
+
+                                    <div class="backend-hosting-group__empty">
+
+                                        <div class="backend-hosting-group__empty-icon">
+                                            <i class="fa-solid fa-globe"></i>
+                                        </div>
+
+                                        <h5>Няма свързани уебсайтове</h5>
+
+                                        <p>
+                                            Все още няма уебсайтове,
+                                            свързани с този хостинг план.
+                                        </p>
+
+                                    </div>
+                                @endforelse
+
                             </div>
-                        @endforeach
 
-                    </div>
-                @else
-                    <div class="backend-domains__empty">
-
-                        <div class="backend-domains__empty-icon">
-                            <i class="fa-solid fa-globe"></i>
                         </div>
 
-                        <h4>Все още нямате сайтове</h4>
+                        @empty
 
-                        @if ($hasHosting)
-                            <p>
-                                Създайте своя първи уебсайт, като изберете
-                                между Custom PHP/HTML или WordPress.
-                            </p>
+                            <div class="backend-domains__card">
 
-                            <div class="dropdown">
-                                <button type="button" class="tg-btn tg-btn-two dropdown-toggle"
-                                    data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="fa-solid fa-plus"></i>
-                                    Създай уебсайт
-                                </button>
+                                <div class="backend-domains__empty">
 
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="fa-solid fa-code me-2"></i>
-                                            Custom PHP/HTML website
-                                        </a>
-                                    </li>
+                                    <div class="backend-domains__empty-icon">
+                                        <i class="fa-solid fa-server"></i>
+                                    </div>
 
-                                    <li>
-                                        <a class="dropdown-item" href="#">
-                                            <i class="fa-brands fa-wordpress me-2"></i>
-                                            WordPress website
-                                        </a>
-                                    </li>
-                                </ul>
+                                    <h4>Все още нямате хостинг план</h4>
+
+                                    <p>
+                                        За да създадете уебсайт, първо трябва
+                                        да закупите хостинг план.
+                                    </p>
+
+                                    <a href="{{ route('hosting.shared') }}" class="tg-btn tg-btn-two">
+                                        <i class="fa-solid fa-plus"></i>
+                                        Закупете вашия хостинг
+                                    </a>
+
+                                </div>
+
                             </div>
-                        @else
-                            <p>
-                                За да създадете уебсайт, първо трябва
-                                да имате активен хостинг план.
-                            </p>
 
-                            <a href="{{ route('hosting.shared') }}" class="tg-btn tg-btn-two">
-                                <i class="fa-solid fa-plus"></i>
-                                Закупете вашия хостинг
-                            </a>
-                        @endif
+                        @endforelse
 
                     </div>
 
-                @endif
+                </div>
+            </section>
 
-            </div>
-
-        </div>
-    </section>
-
-
-</x-backend>
+        </x-backend>

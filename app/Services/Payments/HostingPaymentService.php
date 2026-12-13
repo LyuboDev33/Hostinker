@@ -207,7 +207,7 @@ class HostingPaymentService
             'starts_at' => now(),
             'last_paid_at' => now(),
             'expires_at' => now()->addYear(),
-            'status' => UserHosting::STATUS_ACTIVE,
+            'status' => UserHosting::STATUS_PENDING,
         ]);
 
 
@@ -219,6 +219,11 @@ class HostingPaymentService
         Bus::chain([
             new CreateHostingContainer($vps, $userHosting->container_name, $hostingPlan->storage_gb),
             new AssignContainerStaticIp($vps, $userHosting->container_name),
+            function () use ($userHosting) {
+                UserHosting::where('id', $userHosting->id)
+                    ->where('status', UserHosting::STATUS_PENDING)
+                    ->update(['status' => UserHosting::STATUS_ACTIVE]);
+            },
         ])->dispatch();
 
         return redirect()->route('hosting.shared');

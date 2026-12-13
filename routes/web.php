@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers;;
+
 use App\Http\Controllers\Admin\WebhookController;
 use App\Http\Controllers\Backend\BackendDomainController;
 use App\Http\Controllers\Backend\BackendHostingController;
@@ -31,7 +32,7 @@ Route::get('/legal/privacy-policy', [FrontEndController::class, 'privacy'])->nam
 # Hosting routing
 Route::prefix('/hosting')->group(function () {
     Route::get('/', [HostingController::class, 'index'])->name('hosting.shared');
-    Route::get('/wordpress', [HostingController::class, 'wordpress'])->name('hosting.wordpress');
+    // Route::get('/wordpress', [HostingController::class, 'wordpress'])->name('hosting.wordpress');
 });
 
 
@@ -48,6 +49,10 @@ Route::prefix('/subscription')->group(function () {
 # Domain routing
 Route::prefix('/domain')->group(function () {
     Route::get('/', [DomainController::class, 'domain'])->name('domain');
+    Route::get('/transfer', [DomainController::class, 'transfer'])->name('domain.transfer');
+    Route::get('/migration', [DomainController::class, 'migration'])->name('domain.migration');
+
+
     Route::post('/check-availability', [DomainController::class, 'checkAvailability'])->name('domain.check.availability');
     Route::post('/add-domain-to-cart/{domainName}', [DomainController::class, 'addDomainToCart'])->name('domain.add.to.cart');
     Route::post('/register-domain', [DomainController::class, 'registerDomain'])->name('domain.register');
@@ -106,7 +111,16 @@ Route::middleware('auth')->group(function () {
         /** Routes that require active hosting */
         Route::middleware(['active.hosting'])->group(function () {
 
-            Route::get('/create-website', [BackendWebsitesController::class, 'createWebsiteView'])->name('backend.create-website');
+            // Custom websites
+            Route::get('/create-website/{userHosting}', [BackendWebsitesController::class, 'createWebsiteView'])->name('backend.websites.create-website');
+            Route::post('/connect-empty-website/{userHosting}', [BackendWebsitesController::class, 'connectEmptyWebsite'])->name('backend.websites.connect-empty-website');
+
+            // WordPress websites
+            Route::get('/create-wordpress/{userHosting}', [BackendWebsitesController::class, 'createWordPressView'])->name('backend.websites.create-wordpress');
+            Route::post('/connect-wordpress/{userHosting}', [BackendWebsitesController::class, 'connectWordPressWebsite'])->name('backend.websites.connect-wordpress');
+
+            Route::post('/connect-empty-website', [BackendWebsitesController::class, 'connectEmptyWebsite'])->name('backend.websites.connect-empty-website');
+
             Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
             Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])->where('path', '.*')->name('backend.files.show');
             Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');

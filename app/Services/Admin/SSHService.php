@@ -3,6 +3,12 @@
 namespace App\Services\Admin;
 
 use App\Models\Admin\VPS;
+use App\Models\Dashboard\UserWebsite;
+use App\Models\UserHosting;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Request;
 use phpseclib4\Net\SSH2;
 use RuntimeException;
 
@@ -27,17 +33,6 @@ class SSHService
         return $ssh;
     }
 
-
-    /**
-     * Generate a unique Linux username for a hosting account.
-     *
-     * The ID should be user_hosting.id, not users.id.
-     */
-    private function linuxUsername(int $hostingId): string
-    {
-        return "server_user{$hostingId}";
-    }
-
     /**
      * Validate a domain before using it in paths or commands.
      */
@@ -56,133 +51,39 @@ class SSHService
         return $domainName;
     }
 
-    /**
-     * Create the Linux user if it doesn't already exist.
-     */
-    // public function createLinuxUser(int $hostingId): void
-    // {
-    //     $username = $this->linuxUsername($hostingId);
-    //     $homeDirectory = "/home/{$username}";
 
-    //     $ssh = $this->ssh();
-
-    //     $ssh->exec(
-    //         'id -u ' . escapeshellarg($username) . ' >/dev/null 2>&1'
-    //     );
-
-    //     if ($ssh->getExitStatus() === 0) {
-    //         return;
-    //     }
-
-    //     $this->execute(
-    //         'sudo -n useradd -m -d ' .
-    //         escapeshellarg($homeDirectory) .
-    //         ' -s /usr/sbin/nologin ' .
-    //         escapeshellarg($username)
-    //     );
-    // }
-
-    /**
-     * Prepare the Linux user and website directory.
-     */
-    // public function prepareWebsite(
-    //     string $domainName,
-    //     int $hostingId
-    // ): void {
-    //     $domainName = $this->validateDomain($domainName);
-
-    //     $this->createLinuxUser($hostingId);
-
-    //     $username = $this->linuxUsername($hostingId);
-
-    //     $homeDirectory = "/home/{$username}";
-
-    //     $websiteDirectory =
-    //         "{$homeDirectory}/domains/{$domainName}/public_html";
-
-    //     $this->execute(
-    //         'sudo -n mkdir -p ' .
-    //         escapeshellarg($websiteDirectory)
-    //     );
-
-    //     $this->execute(
-    //         'sudo -n chown -R ' .
-    //         escapeshellarg("{$username}:{$username}") .
-    //         ' ' .
-    //         escapeshellarg($homeDirectory)
-    //     );
-    // }
 
     /**
      * Configure Apache and request an SSL certificate.
      *
      * DNS must already point to this VPS.
      */
-    // public function createSSLCertificate(
-    //     string $domainName,
-    //     int $hostingId
-    // ): void {
-    //     $domainName = $this->validateDomain($domainName);
+    /**
+     * Generate an SSL certificate for the domain using Nginx.
+     *
+     * @param string $domainName
+     * @param VPS $vps
+     * @return void
+     */
+    public function createSSLCertificate(string $domainName, VPS $vps): void
+    {
+        $domainName = $this->validateDomain($domainName);
 
-    //     $username = $this->linuxUsername($hostingId);
+        $ssh = $this->ssh($vps);
 
-    //     $documentRoot =
-    //         "/home/{$username}/domains/{$domainName}/public_html";
+        $command = 'sudo -n certbot --nginx '
+            . '-d ' . escapeshellarg($domainName) . ' '
+            . '-d ' . escapeshellarg("www.{$domainName}") . ' '
+            . '--non-interactive --agree-tos '
+            . '--email ' . escapeshellarg('contact@lubodev.com') . ' '
+            . '--redirect';
 
-    //     $this->prepareWebsite($domainName, $hostingId);
+        $output = $ssh->exec($command);
 
-    //     $apacheConfig = <<<APACHE
-    //             <VirtualHost *:80>
-    //                 ServerName {$domainName}
-    //                 ServerAlias www.{$domainName}
-
-    //                 DocumentRoot {$documentRoot}
-
-    //                 <Directory {$documentRoot}>
-    //                     Options FollowSymLinks
-    //                     AllowOverride All
-    //                     Require all granted
-    //                 </Directory>
-
-    //                 ErrorLog \${APACHE_LOG_DIR}/{$domainName}_error.log
-    //                 CustomLog \${APACHE_LOG_DIR}/{$domainName}_access.log combined
-    //             </VirtualHost>
-    //             APACHE;
-
-    //     $configPath =
-    //         "/etc/apache2/sites-available/{$domainName}.conf";
-
-    //     $this->execute(
-    //         'printf %s ' .
-    //         escapeshellarg($apacheConfig) .
-    //         ' | sudo -n tee ' .
-    //         escapeshellarg($configPath) .
-    //         ' > /dev/null'
-    //     );
-
-    //     $this->execute(
-    //         'sudo -n a2ensite ' .
-    //         escapeshellarg("{$domainName}.conf")
-    //     );
-
-    //     $this->execute('sudo -n apache2ctl configtest');
-
-    //     $this->execute('sudo -n systemctl reload apache2');
-
-    //     $this->execute(
-    //         'sudo -n certbot --apache ' .
-    //         '-d ' . escapeshellarg($domainName) . ' ' .
-    //         '-d ' . escapeshellarg("www.{$domainName}") . ' ' .
-    //         '--non-interactive ' .
-    //         '--agree-tos ' .
-    //         '--email ' . escapeshellarg('contact@lubodev.com') . ' ' .
-    //         '--redirect'
-    //     );
-
-    //     $this->execute('sudo -n apache2ctl configtest');
-
-    //     $this->execute('sudo -n systemctl reload apache2');
-    // }
+        if ($ssh->getExitStatus() !== 0) {
+            throw new RuntimeException('SSL certificate generation failed: ' . $output);
+        }
+    }
 
     /**
      * Check whether the domain and www subdomain
@@ -190,178 +91,325 @@ class SSHService
      *
      * Assumes vps.host contains the public IPv4 address.
      */
-    // public function isDomainDnsReady(string $domainName): bool
-    // {
-    //     $domainName = $this->validateDomain($domainName);
+    public function checkIsDomainDnsReady(string $domainName, VPS $vps): bool
+    {
+        $domainName = $this->validateDomain($domainName);
 
-    //     $serverIp = $this->vps->host;
+        $serverIp = $vps->host;
 
-    //     if (!filter_var($serverIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-    //         throw new RuntimeException(
-    //             'VPS host must be a public IPv4 address for this DNS check.'
-    //         );
-    //     }
+        if (!filter_var($serverIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            throw new RuntimeException('VPS host must be a public IPv4 address for this DNS check.');
+        }
 
-    //     $domainResult = $this->execute(
-    //         'dig @1.1.1.1 +short ' .
-    //         escapeshellarg($domainName) .
-    //         ' A'
-    //     );
+        $ssh = $this->ssh($vps);
 
-    //     $wwwResult = $this->execute(
-    //         'dig @1.1.1.1 +short ' .
-    //         escapeshellarg("www.{$domainName}") .
-    //         ' A'
-    //     );
+        $domainResult = $ssh->exec('dig @1.1.1.1 +short ' . escapeshellarg($domainName) . ' A');
 
-    //     $domainIps = preg_split(
-    //         '/\s+/',
-    //         trim($domainResult),
-    //         -1,
-    //         PREG_SPLIT_NO_EMPTY
-    //     );
+        $wwwResult = $ssh->exec('dig @1.1.1.1 +short ' . escapeshellarg("www.{$domainName}") . ' A');
 
-    //     $wwwIps = preg_split(
-    //         '/\s+/',
-    //         trim($wwwResult),
-    //         -1,
-    //         PREG_SPLIT_NO_EMPTY
-    //     );
+        $domainIps = preg_split('/\s+/', trim($domainResult), -1, PREG_SPLIT_NO_EMPTY);
 
-    //     return in_array($serverIp, $domainIps, true)
-    //         && in_array($serverIp, $wwwIps, true);
-    // }
+        $wwwIps = preg_split('/\s+/', trim($wwwResult), -1, PREG_SPLIT_NO_EMPTY);
+
+        return in_array($serverIp, $domainIps, true) && in_array($serverIp, $wwwIps, true);
+    }
 
     /**
-     * Get the file manager structure from the server.
+     * Configure Apache inside the hosting container.
      *
-     * Only relative paths inside the provided root are accepted.
+     * @param string $domainName
+     * @param UserHosting $userHosting
+     * @return void
      */
-    // public function getFileManager(
-    //     string $rootPath,
-    //     ?string $path = null
-    // ): array {
-    //     $rootPath = rtrim($rootPath, '/');
+    public function configureApache(string $domainName, UserHosting $userHosting): void
+    {
+        $domainName = $this->validateDomain($domainName);
 
-    //     if (
-    //         $rootPath === '' ||
-    //         !str_starts_with($rootPath, '/home/')
-    //     ) {
-    //         throw new RuntimeException('Invalid file manager root.');
-    //     }
+        $ssh = $this->ssh($userHosting->vps);
 
-    //     $currentPath = $path;
-    //     $fileContent = null;
+        $containerName = $userHosting->container_name;
 
-    //     $rootRealPath = trim(
-    //         $this->execute(
-    //             'realpath -e -- ' . escapeshellarg($rootPath)
-    //         )
-    //     );
+        $context = [
+            'domain' => $domainName,
+            'container' => $containerName,
+            'user_hosting_id' => $userHosting->id,
+            'vps_id' => $userHosting->vps_id,
+        ];
 
-    //     if ($currentPath !== null && $currentPath !== '') {
-    //         if (
-    //             str_starts_with($currentPath, '/') ||
-    //             in_array('..', explode('/', $currentPath), true)
-    //         ) {
-    //             abort(403);
-    //         }
+        if (empty($containerName)) {
+            Log::error('Hosting container name is missing.', $context);
+            return;
+        }
 
-    //         $fullPath = $rootPath . '/' . $currentPath;
+        $documentRoot = "/home/domains/{$domainName}/public_html";
+        $configPath = "/etc/apache2/sites-available/{$domainName}.conf";
 
-    //         $resolvedPath = trim(
-    //             $this->execute(
-    //                 'realpath -e -- ' . escapeshellarg($fullPath)
-    //             )
-    //         );
+        $apacheConfig = <<<APACHE
+            <VirtualHost *:80>
+                ServerName {$domainName}
+                ServerAlias www.{$domainName}
 
-    //         if (
-    //             $resolvedPath !== $rootRealPath &&
-    //             !str_starts_with(
-    //                 $resolvedPath,
-    //                 $rootRealPath . '/'
-    //             )
-    //         ) {
-    //             abort(403);
-    //         }
+                DocumentRoot {$documentRoot}
 
-    //         $fileContent = $this->execute(
-    //             'cat -- ' . escapeshellarg($resolvedPath)
-    //         );
-    //     }
+                <Directory {$documentRoot}>
+                    Options FollowSymLinks
+                    AllowOverride All
+                    Require all granted
+                </Directory>
 
-    //     $output = $this->execute(
-    //         'find ' .
-    //         escapeshellarg($rootPath) .
-    //         ' -mindepth 1 -printf ' .
-    //         escapeshellarg("%p|%y\n")
-    //     );
+                ErrorLog \${APACHE_LOG_DIR}/{$domainName}_error.log
+                CustomLog \${APACHE_LOG_DIR}/{$domainName}_access.log combined
+            </VirtualHost>
+            APACHE;
 
-    //     $lines = array_filter(
-    //         explode("\n", trim($output))
-    //     );
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
-    //     $flatItems = [];
+        // Create the website directory.
+        $output = $ssh->exec($prefix . 'mkdir -p ' . escapeshellarg($documentRoot));
 
-    //     foreach ($lines as $line) {
-    //         $parts = explode('|', $line, 2);
+        if ($ssh->getExitStatus() !== 0) {
+            Log::error('Failed to create website directory.', array_merge($context, ['output' => $output]));
+            return;
+        }
 
-    //         if (count($parts) !== 2) {
-    //             continue;
-    //         }
+        // Create the Apache configuration inside the container.
+        $output = $ssh->exec('printf %s ' . escapeshellarg($apacheConfig) . ' | ' . $prefix . 'tee ' . escapeshellarg($configPath) . ' > /dev/null');
 
-    //         [$itemPath, $type] = $parts;
+        if ($ssh->getExitStatus() !== 0) {
+            Log::error('Failed to create Apache configuration.', array_merge($context, ['output' => $output]));
+            return;
+        }
 
-    //         $relativePath = ltrim(
-    //             substr($itemPath, strlen($rootPath)),
-    //             '/'
-    //         );
+        // Enable the Apache virtual host.
+        $output = $ssh->exec($prefix . 'a2ensite ' . escapeshellarg("{$domainName}.conf"));
 
-    //         $isDirectory = $type === 'd';
+        if ($ssh->getExitStatus() !== 0) {
+            Log::error('Failed to enable Apache configuration.', array_merge($context, ['output' => $output]));
+            return;
+        }
 
-    //         $flatItems[] = [
-    //             'name' => basename($itemPath),
-    //             'path' => $itemPath,
-    //             'relative_path' => $relativePath,
-    //             'type' => $isDirectory ? 'directory' : 'file',
-    //             'is_open' => $isDirectory
-    //                 && $currentPath !== null
-    //                 && str_starts_with(
-    //                     $currentPath,
-    //                     $relativePath . '/'
-    //                 ),
-    //             'is_active' => !$isDirectory
-    //                 && $currentPath === $relativePath,
-    //         ];
-    //     }
+        // Validate the Apache configuration.
+        $output = $ssh->exec($prefix . 'apache2ctl configtest');
 
-    //     $buildTree = function ($parentPath) use (
-    //         &$buildTree,
-    //         $flatItems
-    //     ) {
-    //         $items = [];
+        if ($ssh->getExitStatus() !== 0) {
+            Log::error('Invalid Apache configuration.', array_merge($context, ['output' => $output]));
 
-    //         foreach ($flatItems as $item) {
-    //             if (dirname($item['path']) !== $parentPath) {
-    //                 continue;
-    //             }
+            $ssh->exec($prefix . 'a2dissite ' . escapeshellarg("{$domainName}.conf"));
 
-    //             if ($item['type'] === 'directory') {
-    //                 $item['children'] = $buildTree(
-    //                     $item['path']
-    //                 );
-    //             }
+            if ($ssh->getExitStatus() !== 0) {
+                Log::error('Failed to disable invalid Apache configuration.', $context);
+            }
 
-    //             $items[] = $item;
-    //         }
+            return;
+        }
 
-    //         return $items;
-    //     };
+        // Reload Apache inside the container.
+        $output = $ssh->exec($prefix . 'systemctl reload apache2');
 
-    //     return [
-    //         'files' => $buildTree($rootPath),
-    //         'fileContent' => $fileContent,
-    //         'currentPath' => $currentPath,
-    //     ];
-    // }
+        if ($ssh->getExitStatus() !== 0) {
+            Log::error('Failed to reload Apache.', array_merge($context, ['output' => $output]));
+            return;
+        }
+
+        Log::info('Apache configuration completed successfully.', $context);
+    }
+
+    /**
+     * Configure Nginx on the VPS for the selected hosting container.
+     */
+    public function configureNginx(string $domainName, UserHosting $userHosting): void
+    {
+        $domainName = $this->validateDomain($domainName);
+
+        $ssh = $this->ssh($userHosting->vps);
+
+        $containerName = $userHosting->container_name;
+
+        if (empty($containerName)) {
+            throw new RuntimeException('Hosting container name is missing.');
+        }
+
+        // Retrieve the container's IPv4 address.
+        $command = 'sudo -n lxc list ' . escapeshellarg($containerName) . ' -c 4 --format csv';
+
+        $output = $ssh->exec($command);
+
+        if ($ssh->getExitStatus() !== 0) {
+            throw new RuntimeException('Failed to retrieve container IP address.');
+        }
+
+
+        $containerIp = preg_split('/\s+/', trim($output))[0];
+
+
+        if (!filter_var($containerIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            throw new RuntimeException('Invalid container IPv4 address.');
+        }
+
+        $configPath = "/etc/nginx/sites-enabled/{$domainName}.conf";
+
+        // Check whether the configuration already exists.
+        $ssh->exec('test -e ' . escapeshellarg($configPath) . ' || test -L ' . escapeshellarg($configPath));
+
+        if ($ssh->getExitStatus() === 0) {
+            Log::info('An Nginx configuration already exists for this domain: ' . $domainName);
+        }
+
+        if ($ssh->getExitStatus() !== 1) {
+            Log::info('Unable to check the Nginx configuration: ' . $domainName);
+        }
+
+        // Generate the Nginx configuration.
+        $nginxConfig = <<<NGINX
+        server {
+            listen 80;
+            server_name {$domainName} www.{$domainName};
+
+            location / {
+                proxy_pass http://{$containerIp}:80;
+
+                # Pass the original domain name
+                proxy_set_header Host \$host;
+
+                # Pass the real visitor IP and protocol details
+                proxy_set_header X-Real-IP \$remote_addr;
+                proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto \$scheme;
+            }
+        }
+        NGINX;
+
+        // Create the Nginx configuration without overwriting an existing file.
+        $command = 'printf %s ' . escapeshellarg($nginxConfig) . ' > ' . escapeshellarg($configPath);
+
+        $ssh->exec('set -C; ' . $command);
+
+        if ($ssh->getExitStatus() !== 0) {
+            Log::info('Failed to create Nginx configuration: ' . $domainName);
+        }
+
+        // Validate the Nginx configuration.
+        $output = $ssh->exec('sudo -n nginx -t 2>&1');
+
+        if ($ssh->getExitStatus() !== 0) {
+            $ssh->exec('rm -- ' . escapeshellarg($configPath));
+
+            Log::info('Invalid Nginx configuration: ' . $domainName);
+        }
+
+        // Reload Nginx.
+        $ssh->exec('sudo -n systemctl reload nginx');
+
+        if ($ssh->getExitStatus() !== 0) {
+            Log::info('Failed to reload Nginx: ' . $domainName);
+        }
+    }
+
+    /**
+     * Retrieve and cache the immediate contents of a website directory.
+     */
+    public function getDirectoryContents(
+        UserWebsite $website,
+        ?string $path = null,
+        bool $refresh = false
+    ): array {
+
+        $hosting = $website->userHosting;
+        $domainName = $this->validateDomain($website->domain->domain_name);
+
+        $rootPath = "/home/domains/{$domainName}/public_html";
+
+        $cacheKey = "file-manager:{$website->id}:{$hosting->id}:"
+            . hash('sha256', $path);
+
+        if ($refresh) {
+            Cache::forget($cacheKey);
+        }
+
+        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($hosting, $rootPath, $path, $domainName) {
+
+            $containerName = $hosting->container_name;
+
+            if (empty($containerName)) {
+                throw new RuntimeException('Hosting container name is missing.');
+            }
+
+            $ssh = $this->ssh($hosting->vps);
+
+            $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+
+            $directoryPath = $path === ''
+                ? $rootPath
+                : $rootPath . '/' . $path;
+
+            // Resolve and validate the requested directory.
+            $script = <<<'BASH'
+        set -eu
+
+        root=$(realpath -e -- "$1")
+        target=$(realpath -e -- "$2")
+
+        case "$target" in
+            "$root"|"$root"/*) ;;
+            *) exit 403 ;;
+        esac
+
+        test -d "$target"
+
+        find "$target" -mindepth 1 -maxdepth 1 \
+            \( -type d -o -type f \) \
+            -printf '%f\0%y\0'
+        BASH;
+
+            $command = $prefix . 'bash -c ' . escapeshellarg($script)
+                . ' -- ' . escapeshellarg($rootPath)
+                . ' ' . escapeshellarg($directoryPath);
+
+            $output = $ssh->exec($command);
+
+            if ($ssh->getExitStatus() !== 0 || !is_string($output)) {
+                Log::error('Failed to retrieve website directory.', [
+                    'domain' => $domainName,
+                    'container' => $containerName,
+                    'path' => $path,
+                    'exit_status' => $ssh->getExitStatus(),
+                    'error' => $ssh->getStdError(),
+                ]);
+
+                throw new RuntimeException('Failed to retrieve website directory.');
+            }
+
+            $entries = explode("\0", $output);
+            $files = [];
+
+            for ($i = 0; $i + 1 < count($entries); $i += 2) {
+                $name = $entries[$i];
+                $type = $entries[$i + 1];
+
+                $relativePath = $path === ''
+                    ? $name
+                    : $path . '/' . $name;
+
+                $files[] = [
+                    'name' => $name,
+                    'relative_path' => $relativePath,
+                    'type' => $type === 'd' ? 'directory' : 'file',
+                    'is_open' => false,
+                    'is_active' => false,
+                    'children' => [],
+                ];
+            }
+
+            // Display directories first, followed by files.
+            usort($files, function ($a, $b) {
+                if ($a['type'] !== $b['type']) {
+                    return $a['type'] === 'directory' ? -1 : 1;
+                }
+
+                return strnatcasecmp($a['name'], $b['name']);
+            });
+
+            return $files;
+        });
+    }
 }

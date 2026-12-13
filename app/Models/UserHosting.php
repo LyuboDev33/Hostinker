@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Models\Admin\HostingPlan;
 use App\Models\Admin\VPS;
+use App\Models\Dashboard\UserWebsite;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class UserHosting extends Model
 {
@@ -13,12 +15,14 @@ class UserHosting extends Model
     public const STATUS_DELETED = 'deleted';
     public const STATUS_CANCELLATION_REQUESTED = 'cancellation_requested';
     public const STATUS_CANCELED = 'canceled';
+    public const STATUS_PENDING = 'pending';
 
     public const STATUSES = [
         self::STATUS_ACTIVE,
         self::STATUS_DELETED,
         self::STATUS_CANCELLATION_REQUESTED,
         self::STATUS_CANCELED,
+        self::STATUS_PENDING
     ];
 
     protected $table = 'user_hosting';
@@ -71,5 +75,13 @@ class UserHosting extends Model
     public function vps(): BelongsTo
     {
         return $this->belongsTo(VPS::class, 'vps_id');
+    }
+
+    /**
+     * Get all websites associated with this hosting account.
+     */
+    public function websites(): HasMany
+    {
+        return $this->hasMany(UserWebsite::class, 'user_hosting_id');
     }
 }

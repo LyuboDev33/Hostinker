@@ -88,7 +88,7 @@
                     </p>
 
                     <form
-                        action="{{ route('backend.domain.transfer.epp', $domainTransfer->id) }}"
+                        action="{{ route('backend.domain.transfer.epp.submit', $domainTransfer->id) }}"
                         method="POST"
                         class="backend-domain-transfer__form mt-4"
                     >

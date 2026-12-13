@@ -3,9 +3,11 @@
     @section('SEO')
         <title>Споделен хостинг – бърз и надежден уеб хостинг | HostFox</title>
 
-        <meta name="description" content="Споделен хостинг от HostFox с бързо SSD пространство, безплатен SSL сертификат, безплатна миграция на уебсайт и удобен контролен панел. Изберете подходящ хостинг план за вашия личен или бизнес сайт.">
+        <meta name="description"
+            content="Споделен хостинг от HostFox с бързо SSD пространство, безплатен SSL сертификат, безплатна миграция на уебсайт и удобен контролен панел. Изберете подходящ хостинг план за вашия личен или бизнес сайт.">
 
-        <meta name="keywords" content="HostFox, споделен хостинг, уеб хостинг, хостинг България, SSD хостинг, хостинг за сайт, бизнес хостинг, хостинг услуги, хостинг планове, SSL сертификат, миграция на сайт, web hosting, shared hosting">
+        <meta name="keywords"
+            content="HostFox, споделен хостинг, уеб хостинг, хостинг България, SSD хостинг, хостинг за сайт, бизнес хостинг, хостинг услуги, хостинг планове, SSL сертификат, миграция на сайт, web hosting, shared hosting">
 
         <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
         <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
@@ -17,7 +19,8 @@
         <meta property="og:site_name" content="HostFox">
 
         <meta property="og:title" content="Споделен хостинг – скорост, сигурност и надеждност | HostFox">
-        <meta property="og:description" content="Осигурете надежден дом за вашия уебсайт със споделен хостинг от HostFox. SSD пространство, безплатен SSL сертификат, безплатна миграция и лесно управление.">
+        <meta property="og:description"
+            content="Осигурете надежден дом за вашия уебсайт със споделен хостинг от HostFox. SSD пространство, безплатен SSL сертификат, безплатна миграция и лесно управление.">
 
         <meta property="og:url" content="{{ url()->current() }}">
         <meta property="og:image" content="{{ asset('assets/img/seo/shared-hosting.jpg') }}">
@@ -27,7 +30,8 @@
 
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Споделен хостинг | HostFox">
-        <meta name="twitter:description" content="Открийте подходящия споделен хостинг за вашия уебсайт. Бързо SSD пространство, безплатен SSL сертификат и удобно управление.">
+        <meta name="twitter:description"
+            content="Открийте подходящия споделен хостинг за вашия уебсайт. Бързо SSD пространство, безплатен SSL сертификат и удобно управление.">
 
         <meta name="twitter:image" content="{{ asset('assets/img/seo/shared-hosting.jpg') }}">
         <meta name="twitter:image:alt" content="Споделен хостинг от HostFox">
@@ -37,74 +41,53 @@
         <meta name="theme-color" content="#ffffff">
     @endsection
 
-    <!-- hosting-top-area -->
-    <section class="hosting__top-area hosting__top-bg shared-hosting-hero"
-        data-background="{{ asset('assets/img/bg/hosting_top_bg01.jpg') }}"
-        style="background-image: url('{{ asset('assets/img/bg/hosting_top_bg01.jpg') }}');">
-
+    <link rel="stylesheet" href="{{ asset('assets/css/shared-hosting.css') }}">
+    <div class="hf-sh-page">
+    <section class="hf-sh-hero">
         <div class="container">
-            <div class="row align-items-end justify-content-center">
-
+            <div class="row align-items-center g-4">
                 <div class="col-lg-6">
-                    <div class="hosting__top-content hosting__top-content-four">
-
-                        <h6 class="sub-title">
-                            Споделен хостинг от <span>HostFox</span>
-                        </h6>
-
-                        <h1 class="title">
-                            Бърз и надежден <br>
-                            <span>споделен хостинг</span>
-                        </h1>
-
-                        <p>
-                            Дайте на вашия уебсайт сигурен и надежден дом.
-                            Независимо дали стартирате нов проект или развивате
-                            своя онлайн бизнес, нашите хостинг решения ви осигуряват
-                            бързина, сигурност и лесно управление.
-                        </p>
-
-                        <ul class="list-wrap">
-                            <li>
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle cx="10" cy="10" r="9" fill="currentColor"/>
-                                    <path d="M6 10L9 13L14 7" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                                Безплатна миграция и SSL сертификат
-                            </li>
-
-                            <li>
-                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <circle cx="10" cy="10" r="9" fill="currentColor"/>
-                                    <path d="M6 10L9 13L14 7" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                                </svg>
-                                14-дневна гаранция за връщане на парите
-                            </li>
-                        </ul>
-
-                        <a href="#hosting-plans" class="tg-btn tg-black-btn-two tg-white-btn-two">
-                            Разгледайте хостинг плановете
-                        </a>
-
+                    <div class="hf-sh-eyebrow"><i class="fa-solid fa-server"></i> Споделен хостинг от HostFox</div>
+                    <h1>Бърз и надежден<br>споделен хостинг</h1>
+                    <p class="hf-sh-description">Дайте на вашия уебсайт сигурен и надежден дом. Стартирайте нов проект или развивайте своя онлайн бизнес с бърз хостинг и удобно управление.</p>
+                    <ul class="hf-sh-checklist">
+                        <li><i class="fa-solid fa-circle-check"></i> Безплатна миграция на уебсайт</li>
+                        <li><i class="fa-solid fa-shield-halved"></i> Безплатен SSL сертификат</li>
+                        <li><i class="fa-solid fa-hard-drive"></i> Висока производителност с SSD</li>
+                    </ul>
+                    <div class="hf-sh-buttons">
+                        <a href="#hosting-plans" class="hf-sh-btn hf-sh-primary">Разгледайте плановете <i class="fa-solid fa-arrow-right"></i></a>
+                        <a href="#shared-benefits" class="hf-sh-btn hf-sh-light">Научете повече</a>
+                    </div>
+                    <div class="hf-sh-trust">
+                        <div><i class="fa-solid fa-server"></i><span><strong>99,9% достъпност</strong>Надеждна инфраструктура</span></div>
+                        <div><i class="fa-regular fa-clock"></i><span><strong>14-дневна гаранция</strong>За връщане на парите</span></div>
+                        <div><i class="fa-solid fa-headset"></i><span><strong>24/7 поддръжка</strong>Винаги до вас</span></div>
                     </div>
                 </div>
-
-                <div class="col-lg-6 col-md-9">
-                    <div class="hosting__top-images hosting__top-images-five">
-                        <img src="{{ asset('assets/img/images/hosting_top-img03.png') }}"
-                            alt="Бърз и надежден споделен хостинг от HostFox"
-                            data-aos="fade-up" data-aos-delay="200" class="aos-init aos-animate">
+                <div class="col-lg-6">
+                    <div class="hf-sh-visual">
+                        <div class="hf-sh-image-label"><i class="fa-solid fa-server"></i> Споделен хостинг</div>
+                        <img src="{{ asset('/assets/img/hosting/b1afd86a-c26d-43e5-8f93-93d39067d30c.png') }}" alt="Споделен хостинг – сървъри и свързани уебсайтове" width="1200" height="800" fetchpriority="high">
                     </div>
                 </div>
-
             </div>
         </div>
     </section>
-    <!-- hosting-top-area-end -->
-
+    <section class="hf-sh-benefits" id="shared-benefits">
+        <div class="container">
+            <div class="hf-sh-heading"><h2>Защо да изберете споделен хостинг от HostFox?</h2><p>Всичко, от което се нуждае вашият уебсайт, на едно място.</p></div>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6"><div class="hf-sh-card"><i class="fa-solid fa-gauge-high"></i><h4>Висока скорост</h4><p>Бързо SSD пространство за вашите файлове и бази данни.</p></div></div>
+                <div class="col-lg-3 col-md-6"><div class="hf-sh-card"><i class="fa-solid fa-shield-halved"></i><h4>Повишена сигурност</h4><p>Безплатен SSL сертификат за сигурна връзка.</p></div></div>
+                <div class="col-lg-3 col-md-6"><div class="hf-sh-card"><i class="fa-solid fa-sliders"></i><h4>Лесно управление</h4><p>Управлявайте сайтове и домейни от удобен контролен панел.</p></div></div>
+                <div class="col-lg-3 col-md-6"><div class="hf-sh-card"><i class="fa-solid fa-cloud-arrow-up"></i><h4>Резервни копия</h4><p>Допълнителна защита на файловете и базите данни.</p></div></div>
+            </div>
+        </div>
+    </section>
 
     <!-- pricing-area -->
-    <section class="pricing__area section-pt-120" id="hosting-plans">
+    <section class="pricing__area hf-sh-pricing" id="hosting-plans">
         <div class="container">
 
             <div class="row">
@@ -125,20 +108,21 @@
                 </div>
             </div>
 
-            <div class="pricing__item-wrap">
+            <div class="pricing__item-wrap mt-5">
 
                 <div class="row justify-content-center">
 
                     @foreach ($hostingPlans as $hostingPlan)
                         <div class="col-lg-4 col-md-6">
 
-                            <div class="pricing__box pricing__box-two">
+                            <div class="pricing__box pricing__box-two hf-sh-plan">
 
                                 <div class="pricing__loading">
                                     <img src="/assets/img/loading symbol GIF.gif" alt="Зареждане...">
                                     <p>Моля, изчакайте...</p>
                                 </div>
 
+                                <div class="hf-sh-plan-icon"><i class="fa-solid fa-server"></i></div>
                                 <div class="pricing__plan">
 
                                     <h4 class="title">
@@ -186,7 +170,8 @@
                                             <svg width="21" height="20" viewBox="0 0 21 20" fill="none"
                                                 xmlns="http://www.w3.org/2000/svg">
                                                 <path d="M9.66797 7.5L12.168 10L9.66797 12.5" stroke="currentColor"
-                                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                                                    stroke-width="1.5" stroke-linecap="round"
+                                                    stroke-linejoin="round" />
 
                                                 <path
                                                     d="M3 10C3 10.9849 3.19399 11.9602 3.5709 12.8701C3.94781 13.7801 4.50026 14.6069 5.1967 15.3033C5.89314 15.9997 6.71993 16.5522 7.62987 16.9291C8.53982 17.306 9.51509 17.5 10.5 17.5C11.4849 17.5 12.4602 17.306 13.3701 16.9291C14.2801 16.5522 15.1069 15.9997 15.8033 15.3033C16.4997 14.6069 17.0522 13.7801 17.4291 12.8701C17.806 11.9602 18 10.9849 18 10C18 8.01088 17.2098 6.10322 15.8033 4.6967C14.3968 3.29018 12.4891 2.5 10.5 2.5C8.51088 2.5 6.60322 3.29018 5.1967 4.6967C3.79018 6.10322 3 8.01088 3 10Z"
@@ -209,8 +194,8 @@
 
                                             <div class="icon">
 
-                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg">
+                                                <svg width="15" height="12" viewBox="0 0 15 12"
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
 
                                                     <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335"
                                                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -238,8 +223,8 @@
 
                                             <div class="icon">
 
-                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg">
+                                                <svg width="15" height="12" viewBox="0 0 15 12"
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
 
                                                     <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335"
                                                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -265,8 +250,8 @@
 
                                             <div class="icon">
 
-                                                <svg width="15" height="12" viewBox="0 0 15 12" fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg">
+                                                <svg width="15" height="12" viewBox="0 0 15 12"
+                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
 
                                                     <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335"
                                                         stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -651,8 +636,8 @@
                     <div class="col-lg-5 order-0 order-lg-2">
                         <div class="support__thumb support__thumb-two">
                             <img src="{{ asset('assets/img/images/suport_img02.jpg') }}"
-                                alt="Клиентска и техническа поддръжка от HostFox"
-                                data-aos="fade-left" data-aos-delay="200">
+                                alt="Клиентска и техническа поддръжка от HostFox" data-aos="fade-left"
+                                data-aos-delay="200">
                         </div>
                     </div>
 
@@ -672,9 +657,10 @@
                                     <div class="icon">
                                         <svg width="32" height="33" viewBox="0 0 24 24" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M22 16.92V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3.09a2 2 0 0 1 2 1.72l.5 3.1a2 2 0 0 1-.57 2.11L8.7 11.3a16 16 0 0 0 4 4l1.37-1.32a2 2 0 0 1 2.11-.57l3.1.5A2 2 0 0 1 22 16.92Z"
+                                            <path
+                                                d="M22 16.92V20a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3 5.18 2 2 0 0 1 5 3h3.09a2 2 0 0 1 2 1.72l.5 3.1a2 2 0 0 1-.57 2.11L8.7 11.3a16 16 0 0 0 4 4l1.37-1.32a2 2 0 0 1 2.11-.57l3.1.5A2 2 0 0 1 22 16.92Z"
                                                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                                                stroke-linejoin="round"/>
+                                                stroke-linejoin="round" />
                                         </svg>
                                     </div>
 
@@ -693,9 +679,10 @@
                                     <div class="icon">
                                         <svg width="32" height="33" viewBox="0 0 24 24" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3v7H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 1-2ZM21 13h-3v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-1-2ZM18 20c0 2-3 2-6 2"
+                                            <path
+                                                d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3v7H4a2 2 0 0 1-2-2v-3a2 2 0 0 1 1-2ZM21 13h-3v7h2a2 2 0 0 0 2-2v-3a2 2 0 0 0-1-2ZM18 20c0 2-3 2-6 2"
                                                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                                                stroke-linejoin="round"/>
+                                                stroke-linejoin="round" />
                                         </svg>
                                     </div>
 
@@ -714,9 +701,10 @@
                                     <div class="icon">
                                         <svg width="32" height="33" viewBox="0 0 24 24" fill="none"
                                             xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M7 10v11H3V10h4ZM7 19l3 2h8a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 19.5 10H15l1-5a2 2 0 0 0-3.5-1.5L7 10"
+                                            <path
+                                                d="M7 10v11H3V10h4ZM7 19l3 2h8a2 2 0 0 0 2-1.6l1.5-7A2 2 0 0 0 19.5 10H15l1-5a2 2 0 0 0-3.5-1.5L7 10"
                                                 stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
-                                                stroke-linejoin="round"/>
+                                                stroke-linejoin="round" />
                                         </svg>
                                     </div>
 
@@ -757,9 +745,8 @@
 
                 <svg class="shape" width="158" height="24" viewBox="0 0 158 24"
                     xmlns="http://www.w3.org/2000/svg">
-                    <path d="M1 23C30 5 60 0 80 2S60 16 48 18S100 0 108 4S90 14 87 16S130 6 157 7"
-                        fill="none" stroke="currentColor" stroke-width="1.5"
-                        stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M1 23C30 5 60 0 80 2S60 16 48 18S100 0 108 4S90 14 87 16S130 6 157 7" fill="none"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
 
             </div>
@@ -772,8 +759,7 @@
     <section class="features__area-three mt-4 mb-4">
         <div class="container">
 
-            <div class="features__inner-wrap-two"
-                data-background="{{ asset('assets/img/bg/features_bg.jpg') }}">
+            <div class="features__inner-wrap-two" data-background="{{ asset('assets/img/bg/features_bg.jpg') }}">
 
                 <div class="row">
                     <div class="col-lg-12">
@@ -817,7 +803,8 @@
                                         xmlns="http://www.w3.org/2000/svg">
                                         <path d="M8.25 6.75L10.5 9L8.25 11.25" stroke="currentColor"
                                             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                                        <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
+                                        <circle cx="9" cy="9" r="7" stroke="currentColor"
+                                            stroke-width="1.5" />
                                     </svg>
 
                                 </a>
@@ -853,7 +840,8 @@
                                         xmlns="http://www.w3.org/2000/svg">
                                         <path d="M8.25 6.75L10.5 9L8.25 11.25" stroke="currentColor"
                                             stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                                        <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/>
+                                        <circle cx="9" cy="9" r="7" stroke="currentColor"
+                                            stroke-width="1.5" />
                                     </svg>
 
                                 </a>
@@ -874,9 +862,13 @@
     <!-- features-area-end -->
 
 
+    </div>
+
     <div class="hosting__loading-overlay" role="status" aria-live="polite">
-        <img src="/assets/img/fox-preloader.gif" alt="Зареждане...">
-        <p>Моля, изчакайте...</p>
+        <div class="bg-white rounded-circle p-5">
+            <img src="/assets/img/bouncing-fox.gif" alt="Зареждане...">
+            <p>Моля, изчакайте...</p>
+        </div>
     </div>
 
 

@@ -16,13 +16,10 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/initiate', [BackendTransferInternalDomainController::class, 'initiateTransfer'])->middleware('throttle:10,1')->name('backend.domain-transfers.initiate');
 
-        Route::get('/{internalDomainTransfer}', [BackendTransferInternalDomainController::class, 'show'])->whereNumber('internalDomainTransfer')->name('backend.domain-transfers.show');
 
         Route::post('/{internalDomainTransfer}/accept', [BackendTransferInternalDomainController::class, 'acceptTransfer'])->whereNumber('internalDomainTransfer')->name('backend.domain-transfers.accept');
 
         Route::post('/{internalDomainTransfer}/reject', [BackendTransferInternalDomainController::class, 'rejectTransfer'])->whereNumber('internalDomainTransfer')->name('backend.domain-transfers.reject');
-
-        Route::post('/{internalDomainTransfer}/cancel', [BackendTransferInternalDomainController::class, 'cancelTransfer'])->whereNumber('internalDomainTransfer')->name('backend.domain-transfers.cancel');
 
     });
 
@@ -32,6 +29,8 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/transfer', [BackendTransferExternalDomainController::class, 'transfer'])
             ->name('backend.domain.transfer');
+
+        Route::get('/transfer-failed', [BackendTransferExternalDomainController::class, 'transferFailed'])->name('backend.domain.transfer.cancel');
 
         Route::post('/check-pricing', [BackendTransferExternalDomainController::class, 'checkDomainTransferPricing'])
             ->name('backend.domain.transfer.check-pricing');

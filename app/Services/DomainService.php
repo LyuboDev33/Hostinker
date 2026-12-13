@@ -4,6 +4,7 @@ namespace App\Services;
 
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
+use Illuminate\Support\Facades\Log;
 
 class DomainService
 {
@@ -440,18 +441,17 @@ class DomainService
 
         foreach ($responses as $year => $response) {
             $statusCode = $response->getStatusCode();
-
             $data = json_decode((string) $response->getBody(), true);
 
-            if (
-                $statusCode < 200 ||
-                $statusCode >= 300 ||
-                !is_array($data) ||
-                !array_key_exists('purchasePrice', $data)
-            ) {
-                throw new \Exception(
-                    "Възникна грешка при зареждането на цената за {$domainName}."
-                );
+            if ($statusCode < 200 || $statusCode >= 300 || !is_array($data) || !array_key_exists('purchasePrice', $data)) {
+                Log::info('Failed to retrieve domain pricing.', [
+                    'domain' => $domainName,
+                    'years' => $year,
+                    'status' => $statusCode,
+                    'response' => $data,
+                ]);
+
+                continue;
             }
 
             $prices[$year] = [

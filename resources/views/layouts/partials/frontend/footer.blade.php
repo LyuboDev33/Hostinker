@@ -6,7 +6,7 @@
 
     <div class="container">
 
-  
+
 
         <div class="footer__top footer__top-three">
             <div class="footer__top-inner-three">
@@ -16,9 +16,7 @@
                     <div class="col-lg-4 col-md-6">
                         <div class="footer__widget">
                             <div class="footer__logo mb-15">
-                                <a href="{{ url('/') }}">
-                                    <img src="{{ asset('assets/img/logo/hostfox-purple.png') }}" alt="HostFox">
-                                </a>
+                                <x-logo-white width="300" />
                             </div>
 
                             <div class="footer__content footer__content-three">

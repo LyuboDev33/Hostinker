@@ -29,7 +29,6 @@
             </div>
 
             @if (session('transferError'))
-
                 <div class="domain-transfer-alert domain-transfer-alert--error">
 
                     <i class="fa-solid fa-circle-exclamation"></i>
@@ -37,11 +36,9 @@
                     <span>{{ session('transferError') }}</span>
 
                 </div>
-
             @endif
 
             @if (session('success'))
-
                 <div class="domain-transfer-alert domain-transfer-alert--success">
 
                     <i class="fa-solid fa-circle-check"></i>
@@ -49,7 +46,6 @@
                     <span>{{ session('success') }}</span>
 
                 </div>
-
             @endif
 
             <div class="backend-domain-transfer__card">
@@ -60,11 +56,8 @@
 
                     <h2>Трансферирайте домейна си при нас</h2>
 
-                    <form
-                        method="POST"
-                        action="{{ route('backend.domain.transfer.check-pricing') }}"
-                        class="backend-domain-transfer__form"
-                    >
+                    <form method="POST" action="{{ route('backend.domain.transfer.check-pricing') }}"
+                        class="backend-domain-transfer__form">
 
                         @csrf
 
@@ -72,34 +65,21 @@
 
                             <div class="backend-domain-transfer__input-wrapper">
 
-                                <input
-                                    type="text"
-                                    name="domainName"
-                                    id="domain"
+                                <input type="text" name="domainName" id="domain"
                                     class="backend-domain-transfer__input"
                                     placeholder="Въведете домейна, който искате да трансферирате"
-                                    value="{{ old('domainName', $domainTransfer?->domain_name) }}"
-                                    autocomplete="off"
-                                    autocapitalize="none"
-                                    spellcheck="false"
-                                    aria-label="Домейн за трансфер"
-                                    required
-                                >
+                                    value="{{ old('domainName', $domainTransfer?->domain_name) }}" autocomplete="off"
+                                    autocapitalize="none" spellcheck="false" aria-label="Домейн за трансфер" required>
 
                                 @error('domainName')
-
                                     <span class="backend-domain-transfer__error" id="domain-error">
                                         {{ $message }}
                                     </span>
-
                                 @enderror
 
                             </div>
 
-                            <button
-                                type="submit"
-                                class="tg-btn tg-btn-two backend-domain-transfer__submit"
-                            >
+                            <button type="submit" class="tg-btn tg-btn-two backend-domain-transfer__submit">
                                 Трансфер
                             </button>
 
@@ -121,14 +101,12 @@
             </div>
 
             @if ($domainTransfer && !$domainTransfer->is_paid)
-
-                <form
-                    action="{{ route('backend.domain.transfer.payment', $domainTransfer->id) }}"
-                    method="POST"
-                    class="domain-result domain-result--success mt-4 js-domain-transfer-payment"
-                >
+                <form action="{{ route('backend.domain.transfer.payment', $domainTransfer->id) }}" method="POST"
+                    class="domain-result domain-result--success mt-4 js-domain-transfer-payment">
 
                     @csrf
+
+                    <input type="hidden" name="domain_name" value="{{ $domainTransfer->domain_name }}">
 
                     <div class="domain-result__content">
 
@@ -201,7 +179,6 @@
                     </p>
 
                 </form>
-
             @endif
 
             @if ($pendingTransfers->isNotEmpty())
@@ -230,7 +207,6 @@
                     <div class="domain-transfer-history__list">
 
                         @foreach ($pendingTransfers as $transfer)
-
                             <div class="domain-transfer-history__item">
 
                                 <div class="domain-transfer-history__icon">
@@ -258,7 +234,6 @@
                                 <div class="domain-transfer-history__status">
 
                                     @if ($transfer->is_paid)
-
                                         <span class="domain-transfer-status domain-transfer-status--paid">
 
                                             <i class="fa-solid fa-circle-check"></i>
@@ -266,9 +241,7 @@
                                             Платен
 
                                         </span>
-
                                     @else
-
                                         <span class="domain-transfer-status domain-transfer-status--pending">
 
                                             <i class="fa-solid fa-clock"></i>
@@ -276,7 +249,6 @@
                                             Очаква плащане
 
                                         </span>
-
                                     @endif
 
                                 </div>
@@ -284,27 +256,24 @@
                                 <div class="domain-transfer-history__actions">
 
                                     @if ($transfer->is_paid)
-
-                                        <a
-                                            href="{{ route('backend.domain.transfer.epp', $transfer->id) }}"
-                                            class="domain-transfer-history__button"
-                                        >
+                                        <a href="{{ route('backend.domain.transfer.epp', $transfer->id) }}"
+                                            class="domain-transfer-history__button">
 
                                             Въведи EPP код
 
                                             <i class="fa-solid fa-arrow-right"></i>
 
                                         </a>
-
                                     @else
-
-                                        <form
-                                            method="POST"
+                                        <form method="POST"
                                             action="{{ route('backend.domain.transfer.payment', $transfer->id) }}"
-                                            class="js-domain-transfer-payment"
-                                        >
+                                            class="js-domain-transfer-payment">
 
                                             @csrf
+
+                                            <input type="hidden" name="domain_name"
+                                                value="{{ $transfer->domain_name }}">
+
 
                                             <button type="submit" class="domain-transfer-history__button">
 
@@ -315,13 +284,11 @@
                                             </button>
 
                                         </form>
-
                                     @endif
 
                                 </div>
 
                             </div>
-
                         @endforeach
 
                     </div>
@@ -335,12 +302,12 @@
     </section>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             initDomainTransferPayment();
         });
 
         function initDomainTransferPayment() {
-            $('.js-domain-transfer-payment').on('submit', function () {
+            $('.js-domain-transfer-payment').on('submit', function() {
                 const button = $(this).find('button[type="submit"]');
 
                 button.prop('disabled', true).html(

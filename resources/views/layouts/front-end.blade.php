@@ -10,25 +10,38 @@
 
     @yield('SEO')
 
-    <link rel="shortcut icon" type="image/x-icon" href="/assets/img/favicon.png">
+    <link rel="shortcut icon" type="image/webp"
+        href="/assets/img/favicon-fox.webp?v={{ filemtime(public_path('assets/img/favicon-fox.webp')) }}">
 
     <!-- CSS here -->
-    <link rel="stylesheet" href="{{ asset('assets/css/bootstrap.min.css') }}?v={{ filemtime(public_path('assets/css/bootstrap.min.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/animate.min.css') }}?v={{ filemtime(public_path('assets/css/animate.min.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/magnific-popup.css') }}?v={{ filemtime(public_path('assets/css/magnific-popup.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/fontawesome-all.min.css') }}?v={{ filemtime(public_path('assets/css/fontawesome-all.min.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/aos.css') }}?v={{ filemtime(public_path('assets/css/aos.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/main.css') }}?v={{ filemtime(public_path('assets/css/main.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/bootstrap.min.css') }}?v={{ filemtime(public_path('assets/css/bootstrap.min.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/animate.min.css') }}?v={{ filemtime(public_path('assets/css/animate.min.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/magnific-popup.css') }}?v={{ filemtime(public_path('assets/css/magnific-popup.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/fontawesome-all.min.css') }}?v={{ filemtime(public_path('assets/css/fontawesome-all.min.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/aos.css') }}?v={{ filemtime(public_path('assets/css/aos.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/main.css') }}?v={{ filemtime(public_path('assets/css/main.css')) }}">
+    <link rel="stylesheet"
+        href="{{ asset('assets/css/custom.css') }}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
+    
+
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css"
-    integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+        integrity="sha512-QeR2VH+lsBE5LSAe1Q5EnTBbe7XTBubt8dG93Y7gidSgdMCr8nVqKcfKAMyN96SV8KDbZVTDXChatu5G2KQGzg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-       <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
 
     <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
 
-    <script src="{{ asset('assets/js/vendor/jquery-3.6.0.min.js') }}?v={{ filemtime(public_path('assets/js/vendor/jquery-3.6.0.min.js')) }}"></script>
+    <script
+        src="{{ asset('assets/js/vendor/jquery-3.6.0.min.js') }}?v={{ filemtime(public_path('assets/js/vendor/jquery-3.6.0.min.js')) }}">
+    </script>
 
 
 </head>
@@ -62,17 +75,47 @@
 
 
     <!-- JS here -->
-    <script src="{{ asset('assets/js/bootstrap.min.js') }}?v={{ filemtime(public_path('assets/js/bootstrap.min.js')) }}"></script>
+    <script src="{{ asset('assets/js/bootstrap.min.js') }}?v={{ filemtime(public_path('assets/js/bootstrap.min.js')) }}">
+    </script>
     <script src="{{ asset('assets/js/wow.min.js') }}?v={{ filemtime(public_path('assets/js/wow.min.js')) }}"></script>
     <script src="{{ asset('assets/js/aos.js') }}?v={{ filemtime(public_path('assets/js/aos.js')) }}"></script>
     <script src="{{ asset('assets/js/main.js') }}?v={{ filemtime(public_path('assets/js/main.js')) }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-           initializeFancybox();
+            initializeFancybox();
             initializeLenis();
             initializeTestimonialSplide();
+            mobileNavigation();
         });
+
+        function mobileNavigation() {
+
+            $('.hf-mobile-toggler').on('click', function() {
+                $('.hf-mobile-menu, .hf-mobile-backdrop').addClass('active');
+                $('body').addClass('hf-mobile-open');
+                $(this).attr('aria-expanded', 'true');
+            });
+
+            $('.hf-mobile-close, .hf-mobile-backdrop').on('click', function() {
+                $('.hf-mobile-menu, .hf-mobile-backdrop').removeClass('active');
+                $('body').removeClass('hf-mobile-open');
+                $('.hf-mobile-toggler').attr('aria-expanded', 'false');
+            });
+
+            $('.hf-mobile-dropdown').on('click', function() {
+                $(this).toggleClass('active');
+                $(this).attr('aria-expanded', $(this).hasClass('active'));
+                $(this).next('.hf-mobile-submenu').stop(true, true).slideToggle(200);
+            });
+
+            $(window).on('resize', function() {
+                if (window.innerWidth >= 992) {
+                    $('.hf-mobile-close').trigger('click');
+                }
+            });
+        }
+
 
         function initializeLenis() {
 
@@ -92,7 +135,7 @@
             requestAnimationFrame(lenisAnimationFrame);
         }
 
-          function initializeTestimonialSplide() {
+        function initializeTestimonialSplide() {
             const testimonialSplide = document.getElementById('testimonialSplide');
 
             if (!testimonialSplide) {
@@ -118,7 +161,7 @@
             }).mount();
         }
 
-               function initializeFancybox() {
+        function initializeFancybox() {
             if (typeof Fancybox === 'undefined') {
                 return;
             }
@@ -131,8 +174,6 @@
 
             Fancybox.bind('[data-fancybox]', {});
         }
-
-
     </script>
 </body>
 

@@ -1,6 +1,8 @@
-<!-- header-area -->
+<!-- Header area -->
 <header class="transparent-header">
+
     <div id="header-fixed-height"></div>
+
     <div id="sticky-header" class="tg-header__area tg-header__area-two">
         <div class="container-md p-0 m-0 px-sm-3 mx-sm-auto">
             <div class="row">
@@ -9,17 +11,25 @@
                         <nav class="tgmenu__nav">
 
                             <div class="tgmenu__navbar-wrap tgmenu__main-menu">
+
                                 <div class="logo d-flex align-items-center">
-                                    <x-logo  width="250" mobileWidth="200" />
+                                    <x-logo width="250" mobileWidth="200" />
                                 </div>
+
                                 <ul class="navigation d-none d-lg-flex">
-                                    <li><a href="/">Начало</a> </li>
-                                    <li class="menu-item-has-children tg-mega-menu-has-children"><a
-                                            href="#">Хостинг</a>
+
+                                    <li><a href="/">Начало</a></li>
+
+                                    <li class="menu-item-has-children tg-mega-menu-has-children">
+                                        <a href="">Хостинг</a>
+
                                         <div class="tg-mega-menu-wrap tg-mega-menu-wrap-two">
                                             <div class="tg-mega-menu-left-side">
-                                                <h5 class="mega-menu-title mega-menu-title-two">НАДЕЖДЕН ХОСТИНГ ПЛАН
+
+                                                <h5 class="mega-menu-title mega-menu-title-two">
+                                                    НАДЕЖДЕН ХОСТИНГ ПЛАН
                                                 </h5>
+
                                                 <div class="row gutter-y-24 flex-column">
 
                                                     <div class="col-lg-12">
@@ -27,46 +37,54 @@
                                                             <a href="{{ route('hosting.shared') }}">
                                                                 <div class="icon">
                                                                     <img src="/assets/img/icon/hosting_icon04.svg"
-                                                                        alt="icon">
+                                                                        alt="Хостинг планове">
                                                                 </div>
+
                                                                 <div class="content">
-                                                                    <strong class="title">Споделен хостинг</strong>
-                                                                    <span>Доставчиците на споделен хостинг предлагат
-                                                                        достъпен, надежден и сигурен хостинг</span>
+                                                                    <strong class="title">Хостинг планове</strong>
+
+                                                                    <span>Открийте бърз, надежден и сигурен хостинг,
+                                                                        съобразен с нуждите на вашия уебсайт.</span>
+
+                                                                    <span class="mega-menu-hosting-btn">
+                                                                        Разгледай плановете
+                                                                        <i class="fa-solid fa-arrow-right"></i>
+                                                                    </span>
                                                                 </div>
                                                             </a>
                                                         </div>
                                                     </div>
 
-                                                    <div class="col-lg-12">
+                                                    {{-- <div class="col-lg-12">
                                                         <div class="mega-menu-item-two">
-                                                            <a href="hosting-2.html">
+                                                            <a href="{{ route('hosting.wordpress') }}">
                                                                 <div class="icon">
-                                                                    <img src="/assets/img/icon/hosting_icon02.svg"
-                                                                        alt="icon">
+                                                                    <img src="/assets/img/icon/hosting_icon02.svg" alt="icon">
                                                                 </div>
                                                                 <div class="content">
                                                                     <strong class="title">WordPress хостинг</strong>
-                                                                    <span>Доставчиците на WordPress хостинг предлагат
-                                                                        оптимизиран, сигурен и високопроизводителен
-                                                                        хостинг</span>
+                                                                    <span>Доставчиците на WordPress хостинг предлагат оптимизиран, сигурен и високопроизводителен хостинг</span>
                                                                 </div>
                                                             </a>
                                                         </div>
-                                                    </div>
+                                                    </div> --}}
+
                                                 </div>
                                             </div>
-                                            {{-- <div class="tg-mega-menu-right-side">
-                                                <img src="/assets/img/menu-images/mega_menu-img.jpg" alt="img">
-                                            </div> --}}
                                         </div>
                                     </li>
-                                    <li class="menu-item-has-children tg-mega-menu-has-children"><a
-                                            href="#">Домейн</a>
+
+                                    <li class="menu-item-has-children tg-mega-menu-has-children">
+                                        <a href="#">Домейн</a>
+
                                         <div class="tg-mega-menu-wrap tg-mega-menu-wrap-three">
+
                                             <div class="tg-mega-menu-left-side-two">
+
                                                 <h5 class="mega-menu-title mega-menu-title-two">ДОМЕЙН</h5>
+
                                                 <div class="mega-menu-item-wrap">
+
                                                     <div class="mega-menu-item-two mega-menu-item-three">
                                                         <a href="{{ route('domain') }}">
                                                             <div class="icon">
@@ -80,8 +98,9 @@
                                                             </div>
                                                         </a>
                                                     </div>
+
                                                     <div class="mega-menu-item-two mega-menu-item-three">
-                                                        <a href="domain-2.html">
+                                                        <a href="{{ route('domain.transfer') }}">
                                                             <div class="icon">
                                                                 <img src="/assets/img/icon/domain_icon02.svg"
                                                                     alt="icon">
@@ -89,133 +108,103 @@
                                                             <div class="content">
                                                                 <strong class="title">Трансфер на домейн</strong>
                                                                 <span>Вече имате домейн? Прехвърлете го към
-                                                                    xHosting</span>
+                                                                    HostFox</span>
                                                             </div>
                                                         </a>
                                                     </div>
+
                                                     <div class="mega-menu-item-two mega-menu-item-three">
-                                                        <a href="domain-3.html">
+                                                        <a href="{{ route('domain.migration') }}">
                                                             <div class="icon">
                                                                 <img src="/assets/img/icon/domain_icon03.svg"
                                                                     alt="icon">
                                                             </div>
                                                             <div class="content">
-                                                                <strong class="title">Мигрирайте вашия
-                                                                    уебсайт</strong>
+                                                                <strong class="title">Мигрирайте вашия уебсайт</strong>
                                                                 <span>Доставчиците на VPS хостинг предлагат мащабируеми,
                                                                     сигурни и високопроизводителни решения</span>
                                                             </div>
                                                         </a>
                                                     </div>
+
                                                 </div>
                                             </div>
-                                            <div class="tg-mega-menu-right-side-two">
-                                                <h5 class="mega-menu-title mega-menu-title-two">ОФЕРТА ЗА WORDPRESS
-                                                    ХОСТИНГ</h5>
+
+                                            {{-- <div class="tg-mega-menu-right-side-two">
+
+                                                <h5 class="mega-menu-title mega-menu-title-two">
+                                                    ОФЕРТА ЗА WORDPRESS ХОСТИНГ
+                                                </h5>
+
                                                 <div class="reliable__box">
                                                     <h2 class="title">Надежден управляван WordPress хостинг</h2>
-                                                    <p>Надеждна, бърза и винаги отзивчива, тази хостинг компания промени
-                                                        вашия бизнес с отлична наличност,</p>
-                                                    <a href="hosting.html" class="tg-btn tg-border-btn-four">Вижте
-                                                        цените
-                                                        <svg width="20" height="20" viewBox="0 0 20 20"
-                                                            fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                            <path d="M9.16797 7.5L11.668 10L9.16797 12.5"
-                                                                stroke="currentColor" stroke-width="1.5"
-                                                                stroke-linecap="round" stroke-linejoin="round" />
-                                                            <path
-                                                                d="M2.5 10C2.5 10.9849 2.69399 11.9602 3.0709 12.8701C3.44781 13.7801 4.00026 14.6069 4.6967 15.3033C5.39314 15.9997 6.21993 16.5522 7.12987 16.9291C8.03982 17.306 9.01509 17.5 10 17.5C10.9849 17.5 11.9602 17.306 12.8701 16.9291C13.7801 16.5522 14.6069 15.9997 15.3033 15.3033C15.9997 14.6069 16.5522 13.7801 16.9291 12.8701C17.306 11.9602 17.5 10.9849 17.5 10C17.5 8.01088 16.7098 6.10322 15.3033 4.6967C13.8968 3.29018 11.9891 2.5 10 2.5C8.01088 2.5 6.10322 3.29018 4.6967 4.6967C3.29018 6.10322 2.5 8.01088 2.5 10Z"
-                                                                stroke="currentColor" stroke-width="1.5"
-                                                                stroke-linecap="round" stroke-linejoin="round" />
-                                                        </svg>
+
+                                                    <p>Надеждна, бърза и винаги отзивчива, тази хостинг компания промени вашия бизнес с отлична наличност,</p>
+
+                                                    <a href="{{ route('hosting.wordpress') }}" class="tg-btn tg-border-btn-four">
+                                                        Вижте цените
+                                                        <i class="fa-solid fa-arrow-right"></i>
                                                     </a>
-                                                    <img src="/assets/img/images/reliable_shape.svg" alt="shape"
-                                                        class="shape">
+
+                                                    <img src="/assets/img/images/reliable_shape.svg" alt="shape" class="shape">
                                                 </div>
-                                            </div>
+
+                                            </div> --}}
                                         </div>
                                     </li>
+
                                     <li><a href="{{ route('contact') }}">Контакти</a></li>
+
                                 </ul>
+
                             </div>
-                            <div class="tgmenu__action tgmenu__action-two">
+
+                            <!-- Desktop authentication -->
+                            <div class="tgmenu__action tgmenu__action-two d-none d-lg-block">
 
                                 <ul class="list-wrap">
 
-                                    @if (Auth::check())
+                                    @auth
                                         <li class="header-btn">
                                             <a href="{{ route('dashboard') }}" class="tg-btn tg-btn-two">
-                                                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                                                    xmlns="http://www.w3.org/2000/svg">
-                                                    <path
-                                                        d="M6 5.33333V4C6 3.64638 6.14048 3.30724 6.39052 3.05719C6.64057 2.80714 6.97971 2.66667 7.33333 2.66667H12C12.3536 2.66667 12.6928 2.80714 12.9428 3.05719C13.1929 3.30724 13.3333 3.64638 13.3333 4V12C13.3333 12.3536 13.1929 12.6928 12.9428 12.9428C12.6928 13.1929 12.3536 13.3333 12 13.3333H7.33333C6.97971 13.3333 6.64057 13.1929 6.39052 12.9428C6.14048 12.6928 6 12.3536 6 12V10.6667"
-                                                        stroke="currentColor" stroke-width="1.2"
-                                                        stroke-linecap="round" stroke-linejoin="round" />
-                                                    <path d="M2 8H10.6667L8.66667 6" stroke="currentColor"
-                                                        stroke-width="1.2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                    <path d="M8.66797 10L10.668 8" stroke="currentColor"
-                                                        stroke-width="1.2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                </svg>
-                                                Админ панел
+                                                <i class="fa-solid fa-right-to-bracket"></i>
+                                                Акаунт
                                             </a>
                                         </li>
                                     @else
                                         <li class="header-btn">
                                             <a href="{{ route('login') }}" class="tg-btn tg-btn-two">
-                                                <svg width="16" height="16" viewBox="0 0 16 16"
-                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path
-                                                        d="M6 5.33333V4C6 3.64638 6.14048 3.30724 6.39052 3.05719C6.64057 2.80714 6.97971 2.66667 7.33333 2.66667H12C12.3536 2.66667 12.6928 2.80714 12.9428 3.05719C13.1929 3.30724 13.3333 3.64638 13.3333 4V12C13.3333 12.3536 13.1929 12.6928 12.9428 12.9428C12.6928 13.1929 12.3536 13.3333 12 13.3333H7.33333C6.97971 13.3333 6.64057 13.1929 6.39052 12.9428C6.14048 12.6928 6 12.3536 6 12V10.6667"
-                                                        stroke="currentColor" stroke-width="1.2"
-                                                        stroke-linecap="round" stroke-linejoin="round" />
-                                                    <path d="M2 8H10.6667L8.66667 6" stroke="currentColor"
-                                                        stroke-width="1.2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                    <path d="M8.66797 10L10.668 8" stroke="currentColor"
-                                                        stroke-width="1.2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                </svg>
+                                                <i class="fa-solid fa-right-to-bracket"></i>
                                                 Вход
                                             </a>
                                         </li>
 
                                         <li class="header-btn">
                                             <a href="{{ route('register') }}" class="tg-btn tg-btn-two">
-                                                <svg width="16" height="16" viewBox="0 0 16 16"
-                                                    fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                    <path
-                                                        d="M6 5.33333V4C6 3.64638 6.14048 3.30724 6.39052 3.05719C6.64057 2.80714 6.97971 2.66667 7.33333 2.66667H12C12.3536 2.66667 12.6928 2.80714 12.9428 3.05719C13.1929 3.30724 13.3333 3.64638 13.3333 4V12C13.3333 12.3536 13.1929 12.6928 12.9428 12.9428C12.6928 13.1929 12.3536 13.3333 12 13.3333H7.33333C6.97971 13.3333 6.64057 13.1929 6.39052 12.9428C6.14048 12.6928 6 12.3536 6 12V10.6667"
-                                                        stroke="currentColor" stroke-width="1.2"
-                                                        stroke-linecap="round" stroke-linejoin="round" />
-                                                    <path d="M2 8H10.6667L8.66667 6" stroke="currentColor"
-                                                        stroke-width="1.2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                    <path d="M8.66797 10L10.668 8" stroke="currentColor"
-                                                        stroke-width="1.2" stroke-linecap="round"
-                                                        stroke-linejoin="round" />
-                                                </svg>
+                                                <i class="fa-solid fa-right-to-bracket"></i>
                                                 Регистрация
                                             </a>
                                         </li>
-                                    @endif
-
+                                    @endauth
 
                                 </ul>
+
                             </div>
+
+                            <!-- Shopping cart -->
                             <a href="{{ route('domain.cart') }}" class="header-cart">
-
                                 <i class="fa-solid fa-basket-shopping header-cart__icon"></i>
-
                                 <span class="header-cart__count">
                                     {{ session()->has('cart.domain') ? 1 : 0 }}
                                 </span>
-
                             </a>
-                            <div class="mobile-nav-toggler">
+
+                            <!-- Mobile hamburger -->
+                            <button type="button" class="hf-mobile-toggler" aria-label="Отвори менюто"
+                                aria-expanded="false">
                                 <i class="fa-solid fa-bars"></i>
-                            </div>
+                            </button>
+
                         </nav>
                     </div>
                 </div>
@@ -223,37 +212,91 @@
         </div>
     </div>
 
-    <!-- Mobile Menu  -->
-    <div class="tgmobile__menu">
-        <nav class="tgmobile__menu-box">
-            <div class="close-btn">
-                <i class="fa-solid fa-circle-xmark"></i>
-            </div>
-            <div class="nav-logo">
-                <a href="/"><img src="/assets/img/logo/logo.svg" alt="Logo"></a>
-            </div>
-            <div class="tgmobile__search">
-                <form action="#">
-                    <input type="text" placeholder="Търсете тук...">
-                    <button><i class="fas fa-search"></i></button>
-                </form>
-            </div>
-            <div class="tgmobile__menu-outer">
-                <!--Тук менюто ще се появи автоматично чрез Javascript / Същото меню като в хедъра-->
-            </div>
-            <div class="social-links">
-                <ul class="list-wrap">
-                    <li><a href="#"><i class="fab fa-facebook-f"></i></a></li>
-                    <li><a href="#"><i class="fab fa-twitter"></i></a></li>
-                    <li><a href="#"><i class="fab fa-instagram"></i></a></li>
-                    <li><a href="#"><i class="fab fa-linkedin-in"></i></a></li>
-                    <li><a href="#"><i class="fab fa-youtube"></i></a></li>
-                </ul>
-            </div>
+    <!-- Mobile Menu -->
+    <div class="hf-mobile-menu">
+
+        <div class="hf-mobile-header">
+            <x-logo width="200" mobileWidth="180" />
+
+            <button type="button" class="hf-mobile-close" aria-label="Затвори менюто">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <nav>
+            <ul class="hf-mobile-navigation">
+
+                <li>
+                    <a href="/">Начало</a>
+                </li>
+
+                <li>
+                    <button type="button" class="hf-mobile-dropdown" aria-expanded="false">
+                        Хостинг
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+
+                    <ul class="hf-mobile-submenu">
+                        <li>
+                            <a href="{{ route('hosting.shared') }}">Хостинг планове</a>
+                        </li>
+                        {{-- <li>
+                            <a href="{{ route('hosting.wordpress') }}">WordPress хостинг</a>
+                        </li> --}}
+                    </ul>
+                </li>
+
+                <li>
+                    <button type="button" class="hf-mobile-dropdown" aria-expanded="false">
+                        Домейн
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+
+                    <ul class="hf-mobile-submenu">
+                        <li>
+                            <a href="{{ route('domain') }}">Търсене на домейн</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('domain.transfer') }}">Трансфер на домейн</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('domain.migration') }}">Мигрирайте вашия уебсайт</a>
+                        </li>
+                    </ul>
+                </li>
+
+                <li>
+                    <a href="{{ route('contact') }}">Контакти</a>
+                </li>
+
+            </ul>
         </nav>
+
+        <div class="hf-mobile-actions">
+
+            @auth
+                <a href="{{ route('dashboard') }}" class="tg-btn tg-btn-two">
+                    <i class="fa-solid fa-user"></i>
+                    Табло за управление
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="tg-btn tg-btn-two">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Вход
+                </a>
+
+                <a href="{{ route('register') }}" class="tg-btn tg-btn-two">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Регистрация
+                </a>
+            @endauth
+
+        </div>
+
     </div>
-    <div class="tgmobile__menu-backdrop"></div>
+
+    <div class="hf-mobile-backdrop"></div>
     <!-- End Mobile Menu -->
 
 </header>
-<!-- header-area-end -->
+<!-- Header area end -->

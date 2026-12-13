@@ -3,25 +3,59 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\ConfigureWebsite;
+use App\Models\Dashboard\UserWebsite;
 use App\Models\Domain;
 use App\Models\UserHosting;
 use App\Services\Admin\SSHService;
+use App\Services\DNSService;
 use App\Services\HostingService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class BackendWebsitesController extends Controller
 {
     public function __construct(
         private SSHService $sshService,
-        private HostingService $hostingService
+        private HostingService $hostingService,
+        private DNSService $domainService
     ) {}
 
 
-    /** Show the create view
-     *
-     */
-    public function createWebsiteView() {
-        return view('Backend.websites.create-website');
+    public function createWebsiteView(UserHosting $userHosting)
+    {
+        abort_unless($userHosting->user_id === Auth::id(), 403);
+        abort_unless($userHosting->status === UserHosting::STATUS_ACTIVE, 403);
+
+        $availableDomains = Domain::where([
+            'user_id' => Auth::id(),
+            'status' => Domain::STATUSES['active'],
+            'is_used' => false,
+        ])->get();
+
+        return view('Backend.websites.create-website', [
+            'availableDomains' => $availableDomains,
+            'userHosting' => $userHosting,
+        ]);
+    }
+
+    public function createWordPressView(UserHosting $userHosting)
+    {
+        abort_unless($userHosting->user_id === Auth::id(), 403);
+        abort_unless($userHosting->status === UserHosting::STATUS_ACTIVE, 403);
+
+        $availableDomains = Domain::where([
+            'user_id' => Auth::id(),
+            'status' => Domain::STATUSES['active'],
+            'is_used' => false,
+        ])->get();
+
+        return view('Backend.websites.create-website', [
+            'availableDomains' => $availableDomains,
+            'userHosting' => $userHosting,
+        ]);
     }
 
     /*
@@ -33,14 +67,15 @@ class BackendWebsitesController extends Controller
      */
     public function index()
     {
-        $websites = Domain::where('user_id', Auth::id())
-            // ->with('userHosting.hostingPlan')
+        $hostings = UserHosting::with(['hostingPlan', 'websites.domain'])
+            ->where('user_id', Auth::id())
+            ->latest()
             ->get();
 
         $hasHosting = $this->hostingService->userHasHosting();
 
         return view('Backend.websites.Index', [
-            'websites' => $websites,
+            'hostings' => $hostings,
             'hasHosting' => $hasHosting,
         ]);
     }
@@ -61,42 +96,92 @@ class BackendWebsitesController extends Controller
         ]);
     }
 
+
+   /**
+ * Show the website file manager.
+ *
+ * @param string $domainName
+ */
+public function showFileManager(string $domainName)
+{
+    $website = UserWebsite::with(['domain', 'userHosting.vps'])
+        ->where('user_id', Auth::id())
+        ->whereHas('domain', function ($query) use ($domainName) {
+            $query->where('domain_name', $domainName)
+                ->where('user_id', Auth::id());
+        })
+        ->whereHas('userHosting', function ($query) {
+            $query->where('user_id', Auth::id())
+                ->where('status', 'active');
+        })
+        ->firstOrFail();
+
+    $rootPath = "/home/domains/{$website->domain->domain_name}/public_html";
+
+    $files = $this->sshService->getDirectoryContents($website);
+
+    return view('Backend.websites.files', [
+        'website' => $website,
+        'domain' => $website->domain,
+        'files' => $files,
+        'rootPath' => $rootPath,
+        'fileContent' => null,
+        'currentPath' => null,
+    ]);
+}
+
     /**
-     * Show the databases
-     *
-     * @param string $website
+     * Connect an available domain to an empty website.
      */
-    public function database(string $website)
+    public function connectEmptyWebsite(Request $request, UserHosting $userHosting): RedirectResponse
     {
-        return view('Backend.websites.databases');
+        abort_unless($userHosting->user_id === Auth::id(), 403);
+        abort_unless($userHosting->status === UserHosting::STATUS_ACTIVE, 403);
+
+        $request->validate([
+            'domain' => ['required', 'integer']
+        ]);
+
+        $domain = Domain::where([
+            'id' => $request->domain,
+            'user_id' => Auth::id(),
+            'status' => Domain::STATUSES['active']
+        ])->firstOrFail();
+
+        if ($domain->is_used) {
+            return back()->with('error', 'Този домейн вече е свързан с уебсайт.');
+        }
+
+        $domain->domain_name = strtolower(preg_replace('/\s+/', '', $domain->domain_name));
+
+        if (!filter_var($domain->domain_name, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            return back()->with('error', 'Invalid domain name.');
+        }
+
+        // Configure Apache inside the hosting container.
+        $this->sshService->configureApache($domain->domain_name, $userHosting);
+
+        // Configure Nginx on the VPS.
+        $this->sshService->configureNginx($domain->domain_name, $userHosting);
+
+        // Assign the necessary DNS records.
+        $this->domainService->assignNecessaryDNSRecords($domain->domain_name, $userHosting->vps);
+
+        DB::transaction(function () use ($domain, $userHosting) {
+            UserWebsite::create([
+                'user_id' => Auth::id(),
+                'domain_id' => $domain->id,
+                'user_hosting_id' => $userHosting->id,
+                'type' => UserWebsite::TYPE_CUSTOM,
+                'status' => UserWebsite::STATUS_PENDING,
+            ]);
+
+            $domain->update(['is_used' => true]);
+        });
+
+        // Wait for DNS propagation and generate the SSL certificate.
+        ConfigureWebsite::dispatch($domain->domain_name, $userHosting->vps);
+
+        return back()->with('success', 'Уебсайтът е конфигуриран успешно. Изчаква се активирането на SSL сертификата.');
     }
-
-    /**
-     * Show the file manager coming from the server.
-     *
-     * @param string $domainName
-     * @param string|null $path
-     */
-    // public function showFileManager(string $domainName, ?string $path = null)
-    // {
-    //     $domain = Domain::where('domain_name', $domainName)
-    //         ->where('user_id', Auth::id())
-    //         ->firstOrFail();
-
-    //     $hosting = UserHosting::where('user_id', Auth::id())
-    //         ->where('is_active', true)
-    //         ->firstOrFail();
-
-    //     $rootPath = '/home/' . $hosting->linux_user . '/domains/' . $domain->domain_name . '/public_html';
-
-    //     $fileManager = $this->sshService->getFileManager($rootPath, $path);
-
-    //     return view('Backend.websites.files', [
-    //         'domain' => $domain,
-    //         'files' => $fileManager['files'],
-    //         'rootPath' => $rootPath,
-    //         'fileContent' => $fileManager['fileContent'],
-    //         'currentPath' => $fileManager['currentPath'],
-    //     ]);
-    // }
 }

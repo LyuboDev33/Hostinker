@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Models\DomainDnsServer;
+use App\Models\Admin\VPS;
 use App\Services\Admin\SSHService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -13,46 +13,38 @@ class ConfigureWebsite implements ShouldQueue
 {
     use Queueable;
 
+    public int $tries = 0;
+
     public function __construct(
-        public int $domainDnsServerId
+        public string $domainName,
+        public VPS $vps
     ) {}
 
     public function handle(SSHService $sshService): void
     {
-        $domainDnsServer = DomainDnsServer::findOrFail($this->domainDnsServerId);
+        if (!$sshService->checkIsDomainDnsReady($this->domainName, $this->vps)) {
 
-        # This method is used ot create a user inside /home on the Linux machine
-        $sshService->prepareWebsite($domainDnsServer->domain_name, $domainDnsServer->user_id);
+            Log::info('DNS is not ready for domain: ' . $this->domainName);
 
-        if (!$sshService->isDomainDnsReady($domainDnsServer->domain_name)) {
-
-            Log::info('DNS is not ready for domain: ' . $domainDnsServer->domain_name);
-
-            $this->release(300);
+          $this->release(300);
 
             return;
         }
 
-        Log::info('DNS is ready for domain: ' . $domainDnsServer->domain_name);
+        Log::info('DNS is ready for domain: ' . $this->domainName);
 
-        /** This method is used  to create the HTTPS SSL certificate */
-        $sshService->createSSLCertificate($domainDnsServer->domain_name, $domainDnsServer->user_id);
-
-        $domainDnsServer->update([
-            'status' => 'completed',
-        ]);
+        // Generate the SSL certificate here once the dns is propagated.
+        $sshService->createSSLCertificate($this->domainName, $this->vps);
     }
 
     /**
      * Handle a job failure.
-     *
-     * @param Throwable|null $exception
-     * @return void
      */
     public function failed(?Throwable $exception): void
     {
         Log::error('ConfigureWebsite job failed', [
-            'domain_dns_server_id' => $this->domainDnsServerId,
+            'domain' => $this->domainName,
+            'vps_id' => $this->vps->id,
             'error' => $exception?->getMessage(),
             'file' => $exception?->getFile(),
             'line' => $exception?->getLine(),

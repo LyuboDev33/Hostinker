@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DNSRecordRequest;
+use App\Models\Dashboard\InternalDomainTransfer;
 use App\Models\Domain;
 use App\Services\Dashboard\Domains\ExternalDomainTransferService;
 use App\Services\DNSService;
@@ -26,17 +27,39 @@ class BackendDomainController extends Controller
     /** Return all the domains */
     public function index()
     {
-        $domains = Domain::where('user_id', Auth::id())
+        $userId = Auth::id();
+
+        $domains = Domain::where('user_id', $userId)
             ->orderBy('created_at', 'desc')
             ->get();
 
+        $incomingTransfers = InternalDomainTransfer::with(['domain', 'sender'])
+            ->where('recipient_id', $userId)
+            ->where('status', InternalDomainTransfer::STATUS_PENDING)
+            ->latest()
+            ->get();
+
+        $outgoingTransfers = InternalDomainTransfer::with(['recipient'])
+            ->where('sender_id', $userId)
+            ->where('status', InternalDomainTransfer::STATUS_PENDING)
+            ->latest()
+            ->get()
+            ->keyBy('domain_id');
+
         return view('Backend.domains.Index', [
-            'domains' => $domains
+            'domains' => $domains,
+            'incomingTransfers' => $incomingTransfers,
+            'outgoingTransfers' => $outgoingTransfers,
         ]);
     }
 
-
-    public function renewDomain()
+    /**
+     * Renew a subscription for a domain manually
+     *
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function renewDomainManually(Request $request): JsonResponse
     {
         dd($this->domainService->listDomains());
         try {
@@ -118,7 +141,6 @@ class BackendDomainController extends Controller
      */
     public function getDomainAuthCode(string $domainName): RedirectResponse
     {
-        dd($this->domainService->retrieveDomainData($domainName));
         try {
             $domain = Domain::where('domain_name', $domainName)
                 ->where('user_id', Auth::id())
@@ -139,7 +161,6 @@ class BackendDomainController extends Controller
                 'success' => 'Кодът за трансфер беше извлечен успешно.',
                 'auth_code' => $result['authCode'],
             ]);
-
         } catch (\Exception $exception) {
             return back()->with('error', 'Неуспешно извличане на кода за трансфер.');
         }
@@ -323,5 +344,4 @@ class BackendDomainController extends Controller
 
         return back()->with('success', 'DNS записът беше изтрит успешно.');
     }
-
 }

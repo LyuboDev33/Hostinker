@@ -1,31 +1,79 @@
 <x-frontend>
 
     @section('SEO')
-        <title>Провалено плащане </title>
+        <title>Неуспешно плащане | HostFox</title>
+        <meta name="robots" content="noindex, nofollow">
     @endsection
 
-    <div class="section-business mb-5 mt-5 ">
+    <section class="hf-domain-hero hf-payment-status">
+
         <div class="container">
-            <div class="row align-items-end">
-                <div class="col-lg-6 align-self-start">
-                    <div class="heading two">
-                        <h2>Провалено плащане!</h2>
+
+            <div class="hf-payment-card">
+
+                <div class="hf-payment-icon hf-payment-icon--failed">
+                    <i class="fa-solid fa-credit-card"></i>
+
+                    <span class="hf-payment-icon__indicator">
+                        <i class="fa-solid fa-xmark"></i>
+                    </span>
+                </div>
+
+                <span class="hf-payment-eyebrow">
+                    Неуспешна транзакция
+                </span>
+
+                <h1>Плащането е неуспешно</h1>
+
+                <p class="hf-payment-description">
+                    За съжаление, не успяхме да обработим вашето плащане.
+                    Моля, опитайте отново или се свържете с нашия екип за съдействие.
+                </p>
+
+                <div class="hf-payment-information">
+
+                    <h6>Какво можете да направите?</h6>
+
+                    <div class="hf-payment-information__item">
+                        <i class="fa-regular fa-circle-check"></i>
+                        <span>Проверете данните на вашата карта.</span>
                     </div>
-                    <div class="better-business">
-                        <p>Опитът за плащането е неуспешен!</p>
-                        <p>Моля свържете с нас за допълнителна информация!</p>
-                        <a href="{{ route('contact') }}" class="btn">
-                        Контакти
+
+                    <div class="hf-payment-information__item">
+                        <i class="fa-regular fa-circle-check"></i>
+                        <span>Уверете се, че имате достатъчно средства.</span>
+                    </div>
+
+                    <div class="hf-payment-information__item">
+                        <i class="fa-regular fa-circle-check"></i>
+                        <span>Опитайте с друг метод на плащане.</span>
+                    </div>
+
+                </div>
+
+                <div class="hf-payment-actions">
+
+                    <a href="{{ route('contact') }}" class="hf-payment-btn hf-payment-btn--primary">
+                        <i class="fa-solid fa-headset"></i>
+                        Свържете се с нас
                     </a>
-                    </div>
+
+                    <a href="{{ url('/') }}" class="hf-payment-btn hf-payment-btn--secondary">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Към началната страница
+                    </a>
+
                 </div>
-                <div class="col-lg-6">
-                    <div class="business-img">
-                        <img src="/assets/img/failed-payment.png" alt="Провалено плащане">
-                    </div>
+
+                <div class="hf-payment-footer">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Сигурни и защитени плащания</span>
                 </div>
+
             </div>
+
         </div>
-    </div>
+
+    </section>
 
 </x-frontend>

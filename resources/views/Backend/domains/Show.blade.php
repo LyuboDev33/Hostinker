@@ -314,7 +314,7 @@
 
                 </div>
 
-                <span id="recipient-email-feedback" class="domain-transfer-modal__feedback"
+                <span id="recipient-email-feedback" class="domain-transfer-modal__feedback alert"
                     aria-live="polite"></span>
 
                 <p class="domain-auth-modal__warning" id="internal-transfer-warning">
@@ -354,6 +354,15 @@
 
     <script>
         $(document).ready(function() {
+            findTransferRecipient();
+            confirmInternalTransfer();
+            changeTransferRecipient();
+            resetInternalTransferModal();
+        });
+
+
+        /** Find the transfer recipient */
+        function findTransferRecipient() {
 
             const form = $('#internal-transfer-form');
 
@@ -361,7 +370,6 @@
 
             const feedback = $('#recipient-email-feedback');
 
-            // Find the recipient
             form.on('submit', function(e) {
 
                 e.preventDefault();
@@ -371,10 +379,10 @@
 
                 if (button.prop('hidden') || button.prop('disabled')) return;
 
-                feedback.removeClass('is-success is-error').text('');
+                feedback.removeClass('is-success alert-danger').text('');
 
                 if (!email.val().trim() || !email[0].checkValidity()) {
-                    feedback.addClass('is-error').text('Моля, въведете валиден имейл адрес.');
+                    feedback.addClass('alert-warning').text('Моля, въведете валиден имейл адрес.');
                     return;
                 }
 
@@ -397,35 +405,43 @@
                         $('#recipient-email-display').text(response.recipient.email);
                         $('#transfer-domain-name').text(response.domain_name);
 
-                        $('#recipient-email-field, #find-recipient-button').prop('hidden',
-                        true);
+                        $('#recipient-email-field, #find-recipient-button').prop('hidden', true);
                         $('#recipient-confirmation, #internal-transfer-submit, #change-recipient-button')
                             .prop('hidden', false);
                     },
 
                     error: function(xhr) {
                         email.prop('readonly', false);
-                        feedback.addClass('is-error').text(xhr.responseJSON?.message ||
+                        feedback.addClass('alert-danger').text(xhr.responseJSON?.message ||
                             'Възникна грешка при търсенето.');
                     },
 
                     complete: function() {
                         button.prop('disabled', false).html(
-                            '<i class="fa-solid fa-magnifying-glass"></i> Намери потребител'
-                            );
+                            '<i class="fa-solid fa-magnifying-glass"></i> Намери потребител');
                     }
                 });
 
             });
+        }
 
-            // Confirm and initiate the transfer
+
+        /** Confirm and initiate the internal transfer */
+        function confirmInternalTransfer() {
+
+            const form = $('#internal-transfer-form');
+
+            if (!form.length) return;
+
+            const feedback = $('#recipient-email-feedback');
+
             $('#internal-transfer-submit').on('click', function() {
 
                 const button = $(this);
 
                 if (button.prop('disabled')) return;
 
-                feedback.removeClass('is-success is-error').text('');
+                feedback.removeClass('is-success alert-info').text('');
 
                 $.ajax({
                     url: form.attr('action'),
@@ -435,14 +451,12 @@
 
                     beforeSend: function() {
                         button.prop('disabled', true).html(
-                            '<i class="fa-solid fa-spinner fa-spin"></i> Обработваме трансфера...'
-                            );
-                        $('#change-recipient-button, #close-transfer-modal').prop('disabled',
-                            true);
+                            '<i class="fa-solid fa-spinner fa-spin"></i> Обработваме трансфера...');
+                        $('#change-recipient-button, #close-transfer-modal').prop('disabled', true);
                     },
 
                     success: function(response) {
-                        feedback.addClass('is-success').text(response.message);
+                        feedback.addClass('alert-success').text(response.message);
 
                         $('#recipient-confirmation, #internal-transfer-submit, #change-recipient-button, #internal-transfer-warning')
                             .prop('hidden', true);
@@ -451,37 +465,48 @@
                     },
 
                     error: function(xhr) {
-                        feedback.addClass('is-error').text(xhr.responseJSON?.message ||
+                        feedback.addClass('alert-danger').text(xhr.responseJSON?.message ||
                             'Възникна грешка при трансфера.');
                     },
 
                     complete: function() {
                         button.prop('disabled', false).html(
                             '<i class="fa-solid fa-right-left"></i> Потвърди трансфера');
-                        $('#change-recipient-button, #close-transfer-modal').prop('disabled',
-                            false);
+                        $('#change-recipient-button, #close-transfer-modal').prop('disabled', false);
                     }
                 });
 
             });
+        }
 
-            // Change the recipient
+
+        /** Change the selected recipient */
+        function changeTransferRecipient() {
+
             $('#change-recipient-button').on('click', function() {
 
                 $('#recipient_id').val('');
                 $('#recipient_email').prop('readonly', false);
 
-                feedback.removeClass('is-success is-error').text('');
+                $('#recipient-email-feedback').removeClass('is-success is-error').text('');
 
-                $('#recipient-confirmation, #internal-transfer-submit, #change-recipient-button').prop(
-                    'hidden', true);
+                $('#recipient-confirmation, #internal-transfer-submit, #change-recipient-button').prop('hidden',
+                    true);
                 $('#recipient-email-field, #find-recipient-button').prop('hidden', false);
 
                 $('#recipient_email').trigger('focus');
 
             });
+        }
 
-            // Reset the modal when closed
+
+        /** Reset the internal transfer modal when closed */
+        function resetInternalTransferModal() {
+
+            const form = $('#internal-transfer-form');
+
+            if (!form.length) return;
+
             $('#hostfox-transfer-modal').on('close', function() {
 
                 form[0].reset();
@@ -489,18 +514,17 @@
                 $('#recipient_id').val('');
                 $('#recipient_email').prop('readonly', false);
 
-                feedback.removeClass('is-success is-error').text('');
+                $('#recipient-email-feedback').removeClass('is-success is-error').text('');
 
-                $('#recipient-confirmation, #internal-transfer-submit, #change-recipient-button').prop(
-                    'hidden', true);
-                $('#recipient-email-field, #find-recipient-button, #internal-transfer-warning').prop(
-                    'hidden', false);
+                $('#recipient-confirmation, #internal-transfer-submit, #change-recipient-button').prop('hidden',
+                    true);
+                $('#recipient-email-field, #find-recipient-button, #internal-transfer-warning').prop('hidden',
+                    false);
 
                 $('#close-transfer-modal').text('Отказ');
 
             });
-
-        });
+        }
     </script>
 
 </x-backend>

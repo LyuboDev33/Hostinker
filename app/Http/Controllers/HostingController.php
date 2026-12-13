@@ -14,6 +14,12 @@ class HostingController extends Controller
         ]);
     }
 
+    /** Show the wordpress hosting page */
+    public function wordpress (){
+        return view('Frontend.hosting.Wordpress', [
+            'hostingPlans' => HostingPlan::get()
+        ]);
+    }
 
 
 }

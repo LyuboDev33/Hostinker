@@ -75,7 +75,7 @@
     @endif
 
     <x-slot:image>
-        <div class="login__img" data-background="{{ asset('assets/img/images/login_img.jpg') }}"></div>
+        <div class="login__img" data-background="{{ asset('/assets/img/auth-login.jpg') }}"></div>
     </x-slot:image>
 
 </x-auth>
