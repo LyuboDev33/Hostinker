@@ -5,11 +5,9 @@ namespace App\Services\Admin;
 use App\Models\Admin\VPS;
 use App\Models\Dashboard\UserWebsite;
 use App\Models\UserHosting;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Request;
 use phpseclib4\Net\SSH2;
+use Illuminate\Support\Facades\Process;
 use RuntimeException;
 
 class SSHService
@@ -31,6 +29,60 @@ class SSHService
         }
 
         return $ssh;
+    }
+
+    /**
+     * Execute a command using a persistent SSH connection.
+     *
+     * @param VPS $vps
+     * @param string $command
+     * @return string
+     */
+    public function persistentSSH(VPS $vps, string $command): string
+    {
+        $socketDirectory = '/tmp/hostfox-ssh-' . posix_geteuid();
+
+        if (!is_dir($socketDirectory)) {
+            if (!mkdir($socketDirectory, 0700, true) && !is_dir($socketDirectory)) {
+                throw new RuntimeException('Unable to create SSH socket directory.');
+            }
+        }
+
+        if (is_link($socketDirectory) || fileowner($socketDirectory) !== posix_geteuid() || (fileperms($socketDirectory) & 0777) !== 0700) {
+            throw new RuntimeException('Unsafe SSH socket directory.');
+        }
+
+        $result = Process::timeout(30)->run([
+            'ssh',
+            '-i',
+            '/Users/user/.ssh/hostfox_key',
+            '-o',
+            'IdentitiesOnly=yes',
+            '-S',
+            "{$socketDirectory}/%C",
+            '-o',
+            'ControlMaster=auto',
+            '-o',
+            'ControlPersist=10m',
+            '-o',
+            'BatchMode=yes',
+            '-o',
+            'StrictHostKeyChecking=yes',
+            '-o',
+            'ConnectTimeout=10',
+            '-p',
+            (string) $vps->port,
+            '-l',
+            $vps->username,
+            $vps->host,
+            $command,
+        ]);
+
+        if ($result->failed()) {
+            throw new RuntimeException('Persistent SSH command failed: ' . $result->errorOutput());
+        }
+
+        return $result->output();
     }
 
     /**
@@ -306,110 +358,95 @@ class SSHService
     }
 
     /**
-     * Retrieve and cache the immediate contents of a website directory.
+     * Retrieve and group the contents of a website directory.
+     *
+     * @param UserWebsite $website
+     * @return array
      */
-    public function getDirectoryContents(
-        UserWebsite $website,
-        ?string $path = null,
-        bool $refresh = false
-    ): array {
-
+    public function getDirectoryContents(UserWebsite $website): array
+    {
         $hosting = $website->userHosting;
         $domainName = $this->validateDomain($website->domain->domain_name);
+        $containerName = $hosting->container_name;
 
         $rootPath = "/home/domains/{$domainName}/public_html";
 
-        $cacheKey = "file-manager:{$website->id}:{$hosting->id}:"
-            . hash('sha256', $path);
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
-        if ($refresh) {
-            Cache::forget($cacheKey);
+        $command = $prefix . 'find ' . escapeshellarg($rootPath) . ' -mindepth 1 -printf "%y|%P\n"';
+
+        $output = $this->persistentSSH($hosting->vps, $command);
+
+        $lines = explode("\n", trim($output));
+
+        $files = [];
+
+        foreach ($lines as $line) {
+            if ($line === '') {
+                continue;
+            }
+
+            [$type, $relativePath] = explode('|', $line, 2);
+
+            $files[] = [
+                'name' => basename($relativePath),
+                'relative_path' => $relativePath,
+                'type' => $type === 'd' ? 'directory' : 'file',
+            ];
         }
 
-        return Cache::remember($cacheKey, now()->addMinutes(5), function () use ($hosting, $rootPath, $path, $domainName) {
+        $groupedFiles = [];
 
-            $containerName = $hosting->container_name;
+        foreach ($files as $file) {
+            $parent = dirname($file['relative_path']);
 
-            if (empty($containerName)) {
-                throw new RuntimeException('Hosting container name is missing.');
-            }
+            $groupedFiles[$parent][] = $file;
+        }
 
-            $ssh = $this->ssh($hosting->vps);
+        return $groupedFiles;
+    }
 
-            $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+    /**
+     * Retrieve the content of a website file.
+     *
+     * @param UserWebsite $website
+     * @param string $path
+     * @return string
+     */
+    public function getFileContent(UserWebsite $website, string $path): string
+    {
+        $hosting = $website->userHosting;
+        $domainName = $this->validateDomain($website->domain->domain_name);
+        $containerName = $hosting->container_name;
 
-            $directoryPath = $path === ''
-                ? $rootPath
-                : $rootPath . '/' . $path;
+        $rootPath = "/home/domains/{$domainName}/public_html";
 
-            // Resolve and validate the requested directory.
-            $script = <<<'BASH'
-        set -eu
+        abort_if(
+            str_starts_with($path, '/') ||
+                in_array('..', explode('/', $path), true) ||
+                str_contains($path, "\0"),
+            403
+        );
 
-        root=$(realpath -e -- "$1")
-        target=$(realpath -e -- "$2")
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
-        case "$target" in
-            "$root"|"$root"/*) ;;
-            *) exit 403 ;;
-        esac
+        $filePath = $rootPath . '/' . $path;
 
-        test -d "$target"
+        $resolvedPath = trim($this->persistentSSH(
+            $hosting->vps,
+            $prefix . 'realpath -e -- ' . escapeshellarg($filePath)
+        ));
 
-        find "$target" -mindepth 1 -maxdepth 1 \
-            \( -type d -o -type f \) \
-            -printf '%f\0%y\0'
-        BASH;
+        abort_unless(
+            str_starts_with($resolvedPath, $rootPath . '/'),
+            403
+        );
 
-            $command = $prefix . 'bash -c ' . escapeshellarg($script)
-                . ' -- ' . escapeshellarg($rootPath)
-                . ' ' . escapeshellarg($directoryPath);
+        $content = $this->persistentSSH(
+            $hosting->vps,
+            $prefix . 'cat -- ' . escapeshellarg($resolvedPath)
+        );
 
-            $output = $ssh->exec($command);
-
-            if ($ssh->getExitStatus() !== 0 || !is_string($output)) {
-                Log::error('Failed to retrieve website directory.', [
-                    'domain' => $domainName,
-                    'container' => $containerName,
-                    'path' => $path,
-                    'exit_status' => $ssh->getExitStatus(),
-                    'error' => $ssh->getStdError(),
-                ]);
-
-                throw new RuntimeException('Failed to retrieve website directory.');
-            }
-
-            $entries = explode("\0", $output);
-            $files = [];
-
-            for ($i = 0; $i + 1 < count($entries); $i += 2) {
-                $name = $entries[$i];
-                $type = $entries[$i + 1];
-
-                $relativePath = $path === ''
-                    ? $name
-                    : $path . '/' . $name;
-
-                $files[] = [
-                    'name' => $name,
-                    'relative_path' => $relativePath,
-                    'type' => $type === 'd' ? 'directory' : 'file',
-                    'is_open' => false,
-                    'is_active' => false,
-                    'children' => [],
-                ];
-            }
-
-            // Display directories first, followed by files.
-            usort($files, function ($a, $b) {
-                if ($a['type'] !== $b['type']) {
-                    return $a['type'] === 'directory' ? -1 : 1;
-                }
-
-                return strnatcasecmp($a['name'], $b['name']);
-            });
-
-            return $files;
-        });
+        return $content;
     }
 }

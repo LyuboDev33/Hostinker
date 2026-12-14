@@ -13,6 +13,7 @@ use App\Services\HostingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class BackendWebsitesController extends Controller
@@ -96,39 +97,66 @@ class BackendWebsitesController extends Controller
         ]);
     }
 
+    /**
+     * Show the website file manager.
+     *
+     * @param string $domainName
+     * @param string|null $path
+     */
+    public function showFileManager(string $domainName, ?string $path = null)
+    {
+        $website = UserWebsite::with(['domain', 'userHosting.vps'])
+            ->where('user_id', Auth::id())
+            ->whereHas('domain', function ($query) use ($domainName) {
+                $query->where('domain_name', $domainName)
+                    ->where('user_id', Auth::id());
+            })
+            ->whereHas('userHosting', function ($query) {
+                $query->where('user_id', Auth::id())
+                    ->where('status', 'active');
+            })
+            ->firstOrFail();
 
-   /**
- * Show the website file manager.
- *
- * @param string $domainName
- */
-public function showFileManager(string $domainName)
-{
-    $website = UserWebsite::with(['domain', 'userHosting.vps'])
-        ->where('user_id', Auth::id())
-        ->whereHas('domain', function ($query) use ($domainName) {
-            $query->where('domain_name', $domainName)
-                ->where('user_id', Auth::id());
-        })
-        ->whereHas('userHosting', function ($query) {
-            $query->where('user_id', Auth::id())
-                ->where('status', 'active');
-        })
-        ->firstOrFail();
+        $rootPath = "/home/domains/{$website->domain->domain_name}/public_html";
 
-    $rootPath = "/home/domains/{$website->domain->domain_name}/public_html";
+        $cacheKey = "file-manager:{$website->id}:{$website->user_hosting_id}:directories";
 
-    $files = $this->sshService->getDirectoryContents($website);
+        $files = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($website) {
+            return $this->sshService->getDirectoryContents($website);
+        });
 
-    return view('Backend.websites.files', [
-        'website' => $website,
-        'domain' => $website->domain,
-        'files' => $files,
-        'rootPath' => $rootPath,
-        'fileContent' => null,
-        'currentPath' => null,
-    ]);
-}
+        foreach ($files as &$group) {
+            foreach ($group as &$item) {
+                $item['is_open'] = $item['type'] === 'directory'
+                    && $path !== null
+                    && str_starts_with($path, $item['relative_path'] . '/');
+
+                $item['is_active'] = $item['type'] === 'file'
+                    && $item['relative_path'] === $path;
+            }
+
+            unset($item);
+        }
+
+        unset($group);
+
+        $fileContent = null;
+
+        if ($path !== null) {
+            $fileContent = $this->sshService->getFileContent($website, $path);
+        }
+
+        return view('Backend.websites.files', [
+            'website' => $website,
+            'domain' => $website->domain,
+            'files' => $files,
+            'rootPath' => $rootPath,
+            'fileContent' => $fileContent,
+            'currentPath' => $path,
+        ]);
+    }
+
+
 
     /**
      * Connect an available domain to an empty website.

@@ -25,10 +25,11 @@
 
         <div class="file-tree-children">
 
-            @foreach ($item['children'] ?? [] as $child)
+            @foreach ($files[$item['relative_path']] ?? [] as $child)
 
                 @include('Backend.websites.partials.file-tree', [
                     'item' => $child,
+                    'files' => $files,
                     'level' => $level + 1,
                     'domain' => $domain,
                 ])

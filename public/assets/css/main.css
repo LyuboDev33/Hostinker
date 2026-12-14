@@ -3896,23 +3896,7 @@ textarea {
     }
 }
 
-.banner__area-two::before {
-    content: "";
-    position: absolute;
-    right: 20%;
-    top: -260px;
-    width: 344px;
-    height: 344px;
-    background: linear-gradient(180deg, #6243ff 0%, #ff2828 100%);
-    filter: blur(180px);
-    opacity: 0.6;
-    -webkit-border-radius: 50%;
-    -moz-border-radius: 50%;
-    -o-border-radius: 50%;
-    -ms-border-radius: 50%;
-    border-radius: 50%;
-    z-index: -1;
-}
+
 
 .banner__area-three {
     position: relative;
@@ -14636,30 +14620,7 @@ textarea {
 /* Hero section */
 
 
-.banner__area-two::after {
-    content: "";
-    position: absolute;
-    bottom: -100px;
-    left: 10%;
-    width: 80%;
-    height: 160px;
-    background: rgba(139, 112, 235, 0.16);
-    filter: blur(80px);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: -1;
-}
 
-/* .banner__area-two {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    padding: 100px 0 110px;
-    background:
-        radial-gradient(ellipse at 85% 40%, rgba(111, 86, 218, 0.15), transparent 45%),
-        radial-gradient(ellipse at 0% 100%, rgba(111, 86, 218, 0.07), transparent 40%),
-        linear-gradient(180deg, #f8f6ff 0%, #ffffff 100%);
-} */
 
 .banner__area-two::before {
     content: "";

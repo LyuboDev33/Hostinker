@@ -73,10 +73,11 @@
 
                             <div class="file-tree-children">
 
-                                @foreach ($files as $file)
+                                @foreach ($files['.'] ?? [] as $file)
 
                                     @include('Backend.websites.partials.file-tree', [
                                         'item' => $file,
+                                        'files' => $files,
                                         'level' => 1,
                                         'rootPath' => $rootPath,
                                         'domain' => $domain,
@@ -92,7 +93,6 @@
 
                 </aside>
 
-
                 {{-- MAIN EDITOR AREA --}}
                 <main class="file-manager__main">
 
@@ -101,7 +101,7 @@
                         <div class="file-manager__empty-tab">
 
                             @if ($currentPath)
-                                {{ basename($currentPath) }}
+                                {{ $currentPath }}
                             @else
                                 Няма отворен файл
                             @endif
@@ -109,7 +109,6 @@
                         </div>
 
                     </div>
-
 
                     <div class="file-manager__editor">
 
@@ -150,7 +149,6 @@
 
     </section>
 
-
     {{-- MONACO --}}
     @if ($fileContent !== null)
 
@@ -184,7 +182,6 @@
         </script>
 
     @endif
-
 
     {{-- FOLDER OPEN / CLOSE --}}
     <script>
@@ -220,12 +217,10 @@
                     'fa-chevron-right'
                 );
 
-                if (folderIcon) {
-                    folderIcon.classList.replace(
-                        'fa-folder-open',
-                        'fa-folder'
-                    );
-                }
+                folderIcon?.classList.replace(
+                    'fa-folder-open',
+                    'fa-folder'
+                );
 
             } else {
 
@@ -234,12 +229,10 @@
                     'fa-chevron-down'
                 );
 
-                if (folderIcon) {
-                    folderIcon.classList.replace(
-                        'fa-folder',
-                        'fa-folder-open'
-                    );
-                }
+                folderIcon?.classList.replace(
+                    'fa-folder',
+                    'fa-folder-open'
+                );
 
             }
 
