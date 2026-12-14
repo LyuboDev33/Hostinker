@@ -5,7 +5,7 @@
 
     <div id="sticky-header" class="tg-header__area tg-header__area-two">
         <div class="container-md p-0 m-0 px-sm-3 mx-sm-auto">
-            <div class="row">
+            <div class="d-flex">
                 <div class="col-12">
                     <div class="tgmenu__wrap">
                         <nav class="tgmenu__nav">
