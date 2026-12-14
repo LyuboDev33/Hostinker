@@ -1,0 +1,176 @@
+<?php
+
+namespace App\Services\Dashboard;
+
+use App\Models\Dashboard\UserWebsite;
+use App\Services\Admin\SSHService;
+use RuntimeException;
+
+class FilesService
+{
+    public function __construct(
+        private readonly SSHService $sshservice
+    ) {}
+
+    /**
+     * Create a new empty file.
+     */
+    public function createFile(UserWebsite $website, string $directory, string $name): void
+    {
+        $hosting = $website->userHosting;
+        $vps = $hosting->vps;
+        $containerName = $hosting->container_name;
+        $domainName = $website->domain->domain_name;
+
+        $rootPath = "/home/domains/{$domainName}/public_html";
+
+        if (!$vps || !$containerName) {
+            throw new RuntimeException('Hosting container is unavailable.');
+        }
+
+        if (!filter_var($domainName, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new RuntimeException('Invalid domain name.');
+        }
+
+        if ($directory !== '.') {
+            $this->validatePath($directory);
+        }
+
+        $this->validatePath($name);
+
+        if (str_contains($name, '/') || strlen($name) > 255) {
+            throw new RuntimeException('Invalid file name.');
+        }
+
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+
+        $parentPath = $directory === '.'
+            ? $rootPath
+            : $rootPath . '/' . $directory;
+
+        $resolvedPath = rtrim($this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'realpath -e -- ' . escapeshellarg($parentPath)
+        ), "\n");
+
+        if ($resolvedPath !== $parentPath) {
+            throw new RuntimeException('Invalid directory path.');
+        }
+
+        $filePath = $resolvedPath . '/' . $name;
+
+        $command = $prefix . 'sh -c ' . escapeshellarg(
+            'set -C; : > "$1"'
+        ) . ' sh ' . escapeshellarg($filePath);
+
+        $this->sshservice->persistentSSH($vps, $command);
+    }
+
+    /**
+     * Save the content of an existing file.
+     */
+    public function saveFile(UserWebsite $website, string $path, string $content): void
+    {
+        $hosting = $website->userHosting;
+        $vps = $hosting->vps;
+        $containerName = $hosting->container_name;
+        $domainName = $website->domain->domain_name;
+
+        $rootPath = "/home/domains/{$domainName}/public_html";
+
+        if (!$vps || !$containerName) {
+            throw new RuntimeException('Hosting container is unavailable.');
+        }
+
+        if (!filter_var($domainName, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new RuntimeException('Invalid domain name.');
+        }
+
+        $this->validatePath($path);
+
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+
+        $filePath = $rootPath . '/' . $path;
+
+        $resolvedPath = rtrim($this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'realpath -e -- ' . escapeshellarg($filePath)
+        ), "\n");
+
+        if ($resolvedPath !== $filePath) {
+            throw new RuntimeException('Invalid file path.');
+        }
+
+        $this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'test -f ' . escapeshellarg($filePath)
+        );
+
+        $encodedContent = base64_encode($content);
+
+        $command = $prefix . 'bash -o pipefail -c ' . escapeshellarg(
+            'printf %s "$1" | base64 -d | tee -- "$2" > /dev/null'
+        ) . ' bash ' . escapeshellarg($encodedContent) . ' ' . escapeshellarg($filePath);
+
+        $this->sshservice->persistentSSH($vps, $command);
+    }
+
+    /**
+     * Delete an existing file.
+     */
+    public function deleteFile(UserWebsite $website, string $path): void
+    {
+        $hosting = $website->userHosting;
+        $vps = $hosting->vps;
+        $containerName = $hosting->container_name;
+        $domainName = $website->domain->domain_name;
+
+        $rootPath = "/home/domains/{$domainName}/public_html";
+
+        if (!$vps || !$containerName) {
+            throw new RuntimeException('Hosting container is unavailable.');
+        }
+
+        if (!filter_var($domainName, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new RuntimeException('Invalid domain name.');
+        }
+
+        $this->validatePath($path);
+
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+
+        $filePath = $rootPath . '/' . $path;
+
+        $resolvedPath = rtrim($this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'realpath -e -- ' . escapeshellarg($filePath)
+        ), "\n");
+
+        if ($resolvedPath !== $filePath) {
+            throw new RuntimeException('Invalid file path.');
+        }
+
+        $this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'test -f ' . escapeshellarg($filePath)
+        );
+
+        $command = $prefix . 'rm -- ' . escapeshellarg($filePath);
+
+        $this->sshservice->persistentSSH($vps, $command);
+    }
+
+    /**
+     * Validate a relative filesystem path.
+     */
+    private function validatePath(string $path): void
+    {
+        if (
+            $path === '' ||
+            preg_match('/[\x00-\x1F\x7F]/', $path) ||
+            array_intersect(explode('/', $path), ['', '.', '..'])
+        ) {
+            throw new RuntimeException('Invalid filesystem path.');
+        }
+    }
+}

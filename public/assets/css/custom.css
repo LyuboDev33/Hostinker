@@ -1280,7 +1280,6 @@ input:-webkit-autofill:active {
 .file-manager {
     padding: 15px 0 60px;
     background: #f6f7f9;
-    min-height: 100vh;
 }
 
 .file-manager__header {

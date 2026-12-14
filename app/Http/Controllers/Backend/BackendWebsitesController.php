@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
 
 class BackendWebsitesController extends Controller
 {
@@ -101,7 +103,6 @@ class BackendWebsitesController extends Controller
      * Show the website file manager.
      *
      * @param string $domainName
-     * @param string|null $path
      */
     public function showFileManager(string $domainName, ?string $path = null)
     {
@@ -125,14 +126,23 @@ class BackendWebsitesController extends Controller
             return $this->sshService->getDirectoryContents($website);
         });
 
+        if ($path !== null) {
+            $path = trim($path, '/');
+
+            $directoryExists = collect($files[dirname($path)] ?? [])
+                ->contains(function ($item) use ($path) {
+                    return $item['type'] === 'directory'
+                        && $item['relative_path'] === $path;
+                });
+
+            abort_unless($directoryExists, 404);
+        }
+
         foreach ($files as &$group) {
             foreach ($group as &$item) {
                 $item['is_open'] = $item['type'] === 'directory'
                     && $path !== null
-                    && str_starts_with($path, $item['relative_path'] . '/');
-
-                $item['is_active'] = $item['type'] === 'file'
-                    && $item['relative_path'] === $path;
+                    && ($path === $item['relative_path'] || str_starts_with($path, $item['relative_path'] . '/'));
             }
 
             unset($item);
@@ -140,23 +150,60 @@ class BackendWebsitesController extends Controller
 
         unset($group);
 
-        $fileContent = null;
-
-        if ($path !== null) {
-            $fileContent = $this->sshService->getFileContent($website, $path);
-        }
-
         return view('Backend.websites.files', [
             'website' => $website,
             'domain' => $website->domain,
             'files' => $files,
             'rootPath' => $rootPath,
-            'fileContent' => $fileContent,
-            'currentPath' => $path,
         ]);
     }
 
+    /**
+     * Show the content of a website file.
+     *
+     * @param string $domainName
+     * @param string $path
+     */
+    public function showFileContent(string $domainName, string $path)
+    {
+        $website = UserWebsite::with(['domain', 'userHosting.vps'])
+            ->where('user_id', Auth::id())
+            ->whereHas('domain', function ($query) use ($domainName) {
+                $query->where('domain_name', $domainName)
+                    ->where('user_id', Auth::id());
+            })
+            ->whereHas('userHosting', function ($query) {
+                $query->where('user_id', Auth::id())
+                    ->where('status', 'active');
+            })
+            ->firstOrFail();
 
+        $fileContent = $this->sshService->getFileContent($website, $path);
+
+        $segments = explode('/', $path);
+        $fileName = array_pop($segments);
+
+        $breadcrumbs = [];
+        $directoryPath = '';
+
+        foreach ($segments as $segment) {
+            $directoryPath = ltrim($directoryPath . '/' . $segment, '/');
+
+            $breadcrumbs[] = [
+                'name' => $segment,
+                'path' => $directoryPath,
+            ];
+        }
+
+        return view('Backend.websites.file-content', [
+            'website' => $website,
+            'domain' => $website->domain,
+            'fileContent' => $fileContent,
+            'currentPath' => $path,
+            'breadcrumbs' => $breadcrumbs,
+            'fileName' => $fileName,
+        ]);
+    }
 
     /**
      * Connect an available domain to an empty website.

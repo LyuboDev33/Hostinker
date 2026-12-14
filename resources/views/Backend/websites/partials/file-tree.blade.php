@@ -1,20 +1,16 @@
 @if ($item['type'] === 'directory')
 
-    <div class="file-tree-node {{ $item['is_open'] ? '' : 'is-collapsed' }}">
+    <div class="file-tree-node {{ $item['is_open'] ?? false ? '' : 'is-collapsed' }}">
 
-        <button
-            type="button"
-            class="file-tree-item file-tree-item--folder"
-            data-folder-toggle
-            style="--tree-level: {{ $level }}"
-        >
+        <button type="button" class="file-tree-item file-tree-item--folder" data-folder-toggle
+            data-directory-path="{{ $item['relative_path'] }}" style="--tree-level: {{ $level }}">
 
             <span class="file-tree-arrow">
-                <i class="fa-solid {{ $item['is_open'] ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
+                <i class="fa-solid {{ $item['is_open'] ?? false ? 'fa-chevron-down' : 'fa-chevron-right' }}"></i>
             </span>
 
             <span class="file-tree-icon">
-                <i class="fa-solid {{ $item['is_open'] ? 'fa-folder-open' : 'fa-folder' }}"></i>
+                <i class="fa-solid {{ $item['is_open'] ?? false ? 'fa-folder-open' : 'fa-folder' }}"></i>
             </span>
 
             <span class="file-tree-name">
@@ -26,66 +22,60 @@
         <div class="file-tree-children">
 
             @foreach ($files[$item['relative_path']] ?? [] as $child)
-
                 @include('Backend.websites.partials.file-tree', [
                     'item' => $child,
                     'files' => $files,
                     'level' => $level + 1,
                     'domain' => $domain,
                 ])
-
             @endforeach
 
         </div>
 
     </div>
-
 @else
-
-    <a
-        href="{{ route('backend.files.show', [
-            'domainName' => $domain->domain_name,
-            'path' => $item['relative_path'],
-        ]) }}"
-        class="file-tree-item file-tree-item--file {{ $item['is_active'] ? 'file-tree-item--active' : '' }}"
-        style="--tree-level: {{ $level }}"
-    >
+    <a href="{{ route('backend.files.content', [
+        'domainName' => $domain->domain_name,
+        'path' => $item['relative_path'],
+    ]) }}"
+        class="file-tree-item file-tree-item--file {{ $item['is_active'] ?? false ? 'file-tree-item--active' : '' }}"
+        data-file-path="{{ $item['relative_path'] }}" style="--tree-level: {{ $level }}">
 
         <span class="file-tree-arrow file-tree-arrow--empty"></span>
 
         <span class="file-tree-icon">
 
             @switch(strtolower(pathinfo($item['name'], PATHINFO_EXTENSION)))
-
                 @case('php')
                     <i class="fa-brands fa-php"></i>
-                    @break
+                @break
 
                 @case('js')
                     <i class="fa-brands fa-js"></i>
-                    @break
+                @break
 
                 @case('css')
                     <i class="fa-brands fa-css3-alt"></i>
-                    @break
+                @break
 
                 @case('html')
                 @case('htm')
                     <i class="fa-brands fa-html5"></i>
-                    @break
+                @break
 
                 @case('png')
                 @case('jpg')
+
                 @case('jpeg')
                 @case('gif')
+
                 @case('webp')
                 @case('svg')
                     <i class="fa-regular fa-image"></i>
-                    @break
+                @break
 
                 @default
                     <i class="fa-regular fa-file-lines"></i>
-
             @endswitch
 
         </span>

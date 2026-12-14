@@ -79,7 +79,7 @@ class SSHService
         ]);
 
         if ($result->failed()) {
-            throw new RuntimeException('Persistent SSH command failed: ' . $result->errorOutput());
+            Log::info($result->errorOutput());
         }
 
         return $result->output();
@@ -395,6 +395,15 @@ class SSHService
             ];
         }
 
+        // Sort directories first, then alphabetically.
+        usort($files, function ($a, $b) {
+            if ($a['type'] !== $b['type']) {
+                return $a['type'] === 'directory' ? -1 : 1;
+            }
+
+            return strcasecmp($a['name'], $b['name']);
+        });
+
         $groupedFiles = [];
 
         foreach ($files as $file) {
@@ -403,9 +412,9 @@ class SSHService
             $groupedFiles[$parent][] = $file;
         }
 
+
         return $groupedFiles;
     }
-
     /**
      * Retrieve the content of a website file.
      *
@@ -449,4 +458,5 @@ class SSHService
 
         return $content;
     }
+
 }

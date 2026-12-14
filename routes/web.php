@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Backend\BackendDirectoriesController;
 use App\Http\Controllers\Backend\BackendDomainController;
+use App\Http\Controllers\Backend\BackendFilesController;
 use App\Http\Controllers\Backend\BackendHostingController;
 use App\Http\Controllers\Backend\BackendWebsitesController;
 use App\Http\Controllers\DomainController;
@@ -8,7 +10,6 @@ use App\Http\Controllers\FrontEndController;
 use App\Http\Controllers\HostingController;
 use App\Http\Controllers\Payments\HostingPaymentController;
 use App\Http\Controllers\ProfileController;
-
 use Illuminate\Support\Facades\Route;
 
 Route::fallback(function () {
@@ -117,8 +118,34 @@ Route::middleware('auth')->group(function () {
             Route::post('/connect-empty-website', [BackendWebsitesController::class, 'connectEmptyWebsite'])->name('backend.websites.connect-empty-website');
 
             Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
-            Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])->where('path', '.*')->name('backend.files.show');
+
+            Route::get('/files/{domainName}/content/{path}', [BackendWebsitesController::class, 'showFileContent'])
+                ->where('path', '.*')
+                ->name('backend.files.content');
+
+            Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])
+                ->where('path', '.*')
+                ->name('backend.files.show');
+
             Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
+
+            /** Handle the directories and files related to the website */
+            /** ------------------------------------------------------- */
+
+            Route::post('/files/{domainName}/create-directory', [BackendDirectoriesController::class, 'createDirectory'])
+                ->name('backend.files.create-directory');
+
+            Route::delete('/files/{domainName}/delete-directory', [BackendDirectoriesController::class, 'deleteDirectory'])
+                ->name('backend.files.delete-directory');
+
+            Route::post('/files/{domainName}/create-file', [BackendFilesController::class, 'createFile'])
+                ->name('backend.files.create-file');
+
+            Route::delete('/files/{domainName}/delete-file', [BackendFilesController::class, 'deleteFile'])
+                ->name('backend.files.delete-file');
+
+            Route::put('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])
+                ->name('backend.files.save-file');
         });
     });
 
