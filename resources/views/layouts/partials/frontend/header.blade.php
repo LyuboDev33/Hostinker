@@ -160,7 +160,7 @@
                             </div>
 
                             <!-- Desktop authentication -->
-                            <div class="tgmenu__action tgmenu__action-two d-none d-lg-block">
+                            <div class="tgmenu__action tgmenu__action-two d-none d-xl-block">
 
                                 <ul class="list-wrap">
 

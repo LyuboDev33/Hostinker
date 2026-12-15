@@ -7,7 +7,8 @@
     <section class="file-manager"
         data-delete-directory-url="{{ route('backend.files.delete-directory', ['domainName' => $domain->domain_name]) }}"
         data-delete-file-url="{{ route('backend.files.delete-file', ['domainName' => $domain->domain_name]) }}"
-        data-create-file-url="{{ route('backend.files.create-file', ['domainName' => $domain->domain_name]) }}">
+        data-create-file-url="{{ route('backend.files.create-file', ['domainName' => $domain->domain_name]) }}"
+        data-upload-file-url="{{ route('backend.files.upload-file', ['domainName' => $domain->domain_name]) }}">
 
         <div class="container">
 
@@ -132,11 +133,33 @@
 
     </section>
 
+    <div class="file-upload-preloader" id="file-upload-preloader">
+
+    <div class="file-upload-preloader__content">
+
+        <div class="file-upload-preloader__spinner"></div>
+
+        <h5>Uploading files...</h5>
+
+        <p>Please wait, your files are being uploaded.</p>
+
+        <span>Please do not close this page.</span>
+
+    </div>
+
+</div>
+
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.contextMenu.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.contextMenu.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.ui.position.js"></script>
 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
 
     {{-- FOLDER OPEN / CLOSE --}}
     <script src="/assets/js/dashboard/files.js"></script>

@@ -43,6 +43,8 @@ class StripeEventListener
             return;
         }
 
+        Log::info($payload['type']);
+
         switch ($payload['type']) {
 
             case 'customer.subscription.deleted':
@@ -102,14 +104,12 @@ class StripeEventListener
 
         try {
 
-            $output = $ssh->exec(
-                'lxc stop ' . escapeshellarg($hosting->container_name)
-            );
+            $output = $ssh->exec('lxc stop ' . escapeshellarg($hosting->container_name));
 
             if ($ssh->getExitStatus() !== 0) {
-                throw new RuntimeException(
-                    "Failed to stop container: {$output}"
-                );
+                Log::info('Failed to stop the container.', [
+                    'error' => $output,
+                ]);
             }
 
             Log::info('Hosting container stopped successfully', [

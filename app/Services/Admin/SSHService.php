@@ -6,8 +6,9 @@ use App\Models\Admin\VPS;
 use App\Models\Dashboard\UserWebsite;
 use App\Models\UserHosting;
 use Illuminate\Support\Facades\Log;
-use phpseclib4\Net\SSH2;
 use Illuminate\Support\Facades\Process;
+use phpseclib4\Net\SFTP;
+use phpseclib4\Net\SSH2;
 use RuntimeException;
 
 class SSHService
@@ -459,4 +460,20 @@ class SSHService
         return $content;
     }
 
+    /**
+     * Establish an SFTP connection to the VPS.
+     *
+     * @param VPS $vps
+     * @return SFTP
+     */
+    public function sftp(VPS $vps): SFTP
+    {
+        $sftp = new SFTP($vps->host, (int) $vps->port, 60);
+
+        if (!$sftp->login($vps->username, $vps->password)) {
+            throw new RuntimeException("SFTP authentication failed for VPS #{$vps->id}.");
+        }
+
+        return $sftp;
+    }
 }

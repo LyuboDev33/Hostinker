@@ -164,4 +164,52 @@ class BackendFilesController extends Controller
             })
             ->firstOrFail();
     }
+
+    /**
+     * Upload a file to the selected directory.
+     *
+     * @param Request $request
+     * @param string $domainName
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function uploadFile(Request $request, string $domainName)
+    {
+        $validated = $request->validate([
+            'directory' => ['required', 'string', 'max:4096'],
+            'file' => ['required', 'file', 'max:102400'],
+        ]);
+
+        $website = $this->getWebsite($domainName);
+
+        try {
+
+            $this->filesService->uploadFile(
+                $website,
+                $validated['directory'],
+                $request->file('file')
+            );
+
+            Cache::forget("file-manager:{$website->id}:{$website->user_hosting_id}:directories");
+
+            return response()->json([
+                'success' => true,
+                'message' => 'File uploaded successfully.',
+            ]);
+        } catch (\Throwable $e) {
+
+            Log::error('File upload failed.', [
+                'website_id' => $website->id,
+                'directory' => $validated['directory'],
+                'error' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Unable to upload the file.',
+                'debug' => config('app.debug') ? $e->getMessage() : null,
+            ], 500);
+        }
+    }
 }

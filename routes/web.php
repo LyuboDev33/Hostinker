@@ -146,6 +146,9 @@ Route::middleware('auth')->group(function () {
 
             Route::put('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])
                 ->name('backend.files.save-file');
+
+            Route::post('/files/{domainName}/upload-file', [BackendFilesController::class, 'uploadFile'])
+                ->name('backend.files.upload-file');
         });
     });
 

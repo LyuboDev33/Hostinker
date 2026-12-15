@@ -4,6 +4,10 @@ namespace App\Services\Dashboard;
 
 use App\Models\Dashboard\UserWebsite;
 use App\Services\Admin\SSHService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use phpseclib4\Net\SFTP;
 use RuntimeException;
 
 class FilesService
@@ -171,6 +175,90 @@ class FilesService
             array_intersect(explode('/', $path), ['', '.', '..'])
         ) {
             throw new RuntimeException('Invalid filesystem path.');
+        }
+    }
+
+
+    /**
+     * Upload a file to a directory inside the website container.
+     *
+     * @param UserWebsite $website
+     * @param string $directory
+     * @param UploadedFile $file
+     * @return void
+     */
+    public function uploadFile(UserWebsite $website, string $directory, UploadedFile $file): void
+    {
+        $hosting = $website->userHosting;
+        $vps = $hosting->vps;
+        $containerName = $hosting->container_name;
+        $domainName = $website->domain->domain_name;
+
+        if (!$vps || !$containerName) {
+            throw new RuntimeException('Missing VPS or container.');
+        }
+
+        if (!filter_var($domainName, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            throw new RuntimeException('Invalid domain name.');
+        }
+
+        if ($directory !== '.') {
+            $this->validatePath($directory);
+        }
+
+        $fileName = $file->getClientOriginalName();
+
+        $this->validatePath($fileName);
+
+        if (str_contains($fileName, '/') || str_contains($fileName, '\\') || strlen($fileName) > 255) {
+            throw new RuntimeException('Invalid file name.');
+        }
+
+        $rootPath = "/home/domains/{$domainName}/public_html";
+
+        $directoryPath = $directory === '.'
+            ? $rootPath
+            : "{$rootPath}/{$directory}";
+
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+
+        $resolvedPath = trim($this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'realpath -e -- ' . escapeshellarg($directoryPath)
+        ));
+
+        if ($resolvedPath !== $directoryPath) {
+            throw new RuntimeException('Invalid destination directory.');
+        }
+
+        $this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'test -d ' . escapeshellarg($directoryPath)
+        );
+
+        $destination = "{$directoryPath}/{$fileName}";
+        $temporaryPath = '/tmp/hostfox-upload-' . Str::uuid();
+
+        $sftp = $this->sshservice->sftp($vps);
+
+        try {
+
+            $sftp->put($temporaryPath, $file->getRealPath(), SFTP::SOURCE_LOCAL_FILE);
+
+            $this->sshservice->persistentSSH(
+                $vps,
+                $prefix . 'sh -c ' . escapeshellarg('test ! -e "$1" && test ! -L "$1"') . ' sh ' . escapeshellarg($destination)
+            );
+
+            $command = 'sudo -n lxc file push '
+                . escapeshellarg($temporaryPath) . ' '
+                . escapeshellarg($containerName . $destination);
+
+            $this->sshservice->persistentSSH($vps, $command);
+        } finally {
+
+            $sftp->delete($temporaryPath);
+            $sftp->disconnect();
         }
     }
 }

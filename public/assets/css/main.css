@@ -3271,7 +3271,7 @@ textarea {
 }
 
 .tg-mega-menu-wrap-three {
-    width: 885px;
+    width: 500px;
     padding: 25px 25px;
     display: flex;
 }
@@ -15664,6 +15664,7 @@ textarea {
     box-shadow:
         0 4px 12px rgba(30, 20, 60, 0.04),
         0 20px 50px rgba(30, 20, 60, 0.12);
+    width: 500px;
 }
 
 .transparent-header .mega-menu-title-two {

@@ -2,7 +2,8 @@ jQuery(document).ready(function ($) {
 
     initializeFolderToggle($);
     initializeCreateFolder($);
-    initializeContextMenu($)
+    initializeContextMenu($);
+    initializeDropzone($);
 });
 
 function initializeContextMenu($) {
@@ -580,4 +581,151 @@ function createFile($) {
 
     });
 
+}
+
+function initializeDropzone($) {
+
+    const tree = $('.file-manager__tree');
+
+    if (!tree.length) {
+        return;
+    }
+
+    Dropzone.autoDiscover = false;
+
+    toastr.options = {
+        closeButton: true,
+        progressBar: true,
+        positionClass: 'toast-top-right',
+        timeOut: 3000,
+        escapeHtml: true
+    };
+
+    const url = $('.file-manager').attr('data-upload-file-url');
+
+    function getDestination(target) {
+
+        const item = $(target).closest('.file-tree-item');
+
+        if (item.hasClass('file-tree-item--folder')) {
+            return item;
+        }
+
+        if (item.hasClass('file-tree-item--file')) {
+            return item.closest('.file-tree-children')
+                .parent()
+                .children('[data-directory-path]')
+                .first();
+        }
+
+        const selected = tree.find('[data-directory-path].is-selected').first();
+
+        return selected.length
+            ? selected
+            : tree.find('.file-tree-root__button').first();
+    }
+
+    let destination = '.';
+    let hasSuccessfulUpload = false;
+    let reloadTimer = null;
+
+    new Dropzone(tree[0], {
+        url: url,
+        clickable: false,
+        disablePreviews: true,
+        maxFilesize: 100,
+        parallelUploads: 3,
+
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+
+        init: function () {
+
+            this.on('dragover', function (e) {
+
+                const folder = getDestination(e.target);
+
+                tree.find('.is-dragover').removeClass('is-dragover');
+
+                folder.addClass('is-dragover');
+                tree.addClass('is-upload-dragover');
+
+            });
+
+            this.on('dragleave', function (e) {
+
+                if (e.relatedTarget && tree[0].contains(e.relatedTarget)) {
+                    return;
+                }
+
+                tree.find('.is-dragover').removeClass('is-dragover');
+                tree.removeClass('is-upload-dragover');
+
+            });
+
+            this.on('drop', function (e) {
+
+                const folder = getDestination(e.target);
+
+                destination = folder.attr('data-directory-path') || '.';
+
+                tree.find('.is-dragover').removeClass('is-dragover');
+                tree.removeClass('is-upload-dragover');
+
+            });
+
+            this.on('addedfile', function (file) {
+
+                clearTimeout(reloadTimer);
+
+                file.destinationDirectory = destination;
+
+            });
+
+            this.on('sending', function (file, xhr, formData) {
+
+                $('#file-upload-preloader').addClass('is-active');
+
+                formData.append('directory', file.destinationDirectory);
+
+            });
+
+            this.on('success', function (file, response) {
+
+                hasSuccessfulUpload = true;
+
+                toastr.success(
+                    response.message || 'File uploaded successfully.',
+                    file.name
+                );
+
+            });
+
+            this.on('error', function (file, error) {
+
+                const message = typeof error === 'string'
+                    ? error
+                    : error?.message || 'Unable to upload the file.';
+
+                toastr.error(message, file.name);
+
+                console.error('Upload failed:', error);
+
+            });
+
+            this.on('queuecomplete', function () {
+
+                $('#file-upload-preloader').removeClass('is-active');
+
+                if (!hasSuccessfulUpload) {
+                    return;
+                }
+
+                window.location.reload();
+
+            });
+
+        }
+    });
 }
