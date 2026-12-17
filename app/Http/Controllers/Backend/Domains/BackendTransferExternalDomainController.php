@@ -13,11 +13,12 @@ use Illuminate\Validation\ValidationException;
 
 
 
-class BackendTransferExternalDomainController {
+class BackendTransferExternalDomainController
+{
 
 
 
-     public function __construct(
+    public function __construct(
         private readonly DomainService $domainService,
         private readonly TransferDomainPaymentService $transferDomainPaymentService
     ) {}
@@ -45,7 +46,7 @@ class BackendTransferExternalDomainController {
 
 
     /**
-     * Check the domain transfer price and create the transfer record.
+     * Check the domain transfer price.
      */
     public function checkDomainTransferPricing(Request $request): RedirectResponse
     {
@@ -55,34 +56,21 @@ class BackendTransferExternalDomainController {
 
         $domainName = Str::lower(trim($request->domainName));
 
-        $domainTransfer = $request->user()->domainTransfers()->where('domain_name', $domainName)->first();
+        $prices = $this->domainService->checkDomainPrice($domainName, [1]);
 
-        if (!$domainTransfer) {
-            $prices = $this->domainService->checkDomainPrice($domainName, [1]);
-            $transferPrice = $prices[1]['transfer_price'] ?? null;
+        $transferPrice = $prices[1]['transfer_price'] ?? null;
 
-            if (!is_numeric($transferPrice) || $transferPrice <= 0) {
-                throw ValidationException::withMessages([
-                    'domainName' => 'Трансферът на този домейн не е наличен.',
-                ]);
-            }
-
-            $domainTransfer = $request->user()->domainTransfers()->firstOrCreate(
-                ['domain_name' => $domainName],
-                [
-                    'price' => round($transferPrice, 2),
-                    'currency' => 'eur',
-                    'is_paid' => false,
-                    'status' => DomainTransfer::STATUS_PENDING_PAYMENT,
-                ]
-            );
+        if (!is_numeric($transferPrice) || $transferPrice <= 0) {
+            throw ValidationException::withMessages([
+                'domainName' => 'Трансферът на този домейн не е наличен.',
+            ]);
         }
 
-        if ($domainTransfer->is_paid) {
-            return redirect()->route('backend.domain.transfer.epp', $domainTransfer->id);
-        }
-
-        return redirect()->route('backend.domain.transfer')->with('domainTransferId', $domainTransfer->id);
+        return redirect()->route('backend.domain.transfer')->with('domainTransfer', [
+            'domain_name' => $domainName,
+            'price' => round($transferPrice, 2),
+            'currency' => 'eur',
+        ]);
     }
 
     /**
@@ -146,9 +134,8 @@ class BackendTransferExternalDomainController {
         return redirect()->route('backend.domain.index')->with('success', 'Трансферът на домейна беше стартиран успешно.');
     }
 
-    public function transferFailed () {
+    public function transferFailed()
+    {
         Log::info("fucking failed bro");
     }
-
-
 }

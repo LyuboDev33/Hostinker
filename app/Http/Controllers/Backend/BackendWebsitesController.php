@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
 
 class BackendWebsitesController extends Controller
 {
@@ -29,8 +28,6 @@ class BackendWebsitesController extends Controller
 
     public function createWebsiteView(UserHosting $userHosting)
     {
-        abort_unless($userHosting->user_id === Auth::id(), 403);
-        abort_unless($userHosting->status === UserHosting::STATUS_ACTIVE, 403);
 
         $availableDomains = Domain::where([
             'user_id' => Auth::id(),
@@ -97,6 +94,69 @@ class BackendWebsitesController extends Controller
         return view('Backend.websites.show', [
             'website' => $domain
         ]);
+    }
+
+    /**
+     * Show the PHP configuration.
+     *
+     * @param string $domainName
+     */
+    public function phpConfig(string $domainName)
+    {
+        $website = UserWebsite::with(['domain', 'userHosting.vps'])
+            ->where('user_id', Auth::id())
+            ->whereHas('domain', fn($query) => $query->where('domain_name', $domainName))
+            ->whereHas('userHosting', fn($query) => $query->where('user_id', Auth::id())->where('status', 'active'))
+            ->firstOrFail();
+
+        $userHosting = $website->userHosting;
+
+        abort_unless($userHosting->vps && $userHosting->container_name, 404);
+
+        $command = 'sudo -n lxc exec ' . escapeshellarg($userHosting->container_name)
+            . ' -- php -r ' . escapeshellarg('echo PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION;');
+
+        $currentVersion = trim($this->sshService->persistentSSH($userHosting->vps, $command));
+
+        return view('Backend.websites.php-configuration', [
+            'website' => $website->domain,
+            'userHosting' => $userHosting,
+            'currentVersion' => $currentVersion,
+        ]);
+    }
+
+
+    /**
+     * Update the PHP configuration of the hosting container.
+     *
+     * @param Request $request
+     * @param UserHosting $userHosting
+     */
+    public function updatePhpConfig(Request $request, UserHosting $userHosting)
+    {
+        $validated = $request->validate([
+            'php_version' => ['required', 'string', 'regex:/^\d+\.\d+$/'],
+        ]);
+
+        $userHosting->load('vps');
+
+
+
+        try {
+            $this->sshService->updatePhpVersion($userHosting, $validated['php_version']);
+
+            return back()->with('success', 'PHP version has been successfully updated to ' . $validated['php_version'] . '.');
+        } catch (\Throwable $e) {
+
+            Log::error('Unable to update PHP version.', [
+                'hosting_id' => $userHosting->id,
+                'container_name' => $userHosting->container_name,
+                'php_version' => $validated['php_version'],
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with('error', 'Unable to update the PHP version. Please contact support.');
+        }
     }
 
     /**

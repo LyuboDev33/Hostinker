@@ -1,5 +1,9 @@
 <x-frontend>
 
+     @section('SEO')
+        <title>Успешно плащане</title>
+    @endsection
+
       <!-- error-area -->
         <section class="error__area">
             <div class="container">

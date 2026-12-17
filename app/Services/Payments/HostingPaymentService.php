@@ -7,7 +7,7 @@ use App\Jobs\CreateHostingContainer;
 use App\Models\Admin\HostingPlan;
 use App\Models\UserHosting;
 use App\Services\Admin\VPSService;
-use App\Services\LXDContainerService;
+use App\Services\Dashboard\DatabaseService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,7 +21,7 @@ class HostingPaymentService
 
     public function __construct(
         private VPSService $vpsService,
-        private LXDContainerService $lxdContainerService
+        private DatabaseService $databaseService
     ) {}
 
     /**
@@ -226,7 +226,8 @@ class HostingPaymentService
             },
         ])->dispatch();
 
-        return redirect()->route('hosting.shared');
+
+        return redirect()->route('backend.websites.index');
     }
 
     /**

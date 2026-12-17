@@ -30,7 +30,7 @@
             </div>
 
 
-          {{-- WEBSITE OVERVIEW --}}
+            {{-- WEBSITE OVERVIEW --}}
             <div class="website-dashboard__website-card">
 
                 <div class="website-dashboard__website-top">
@@ -50,11 +50,7 @@
                                     {{ $website->domain_name }}
                                 </strong>
 
-                                <a
-                                    href="https://{{ $website->domain_name }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                >
+                                <a href="https://{{ $website->domain_name }}" target="_blank" rel="noopener noreferrer">
                                     <i class="fa-solid fa-arrow-up-right-from-square"></i>
                                 </a>
 
@@ -234,26 +230,24 @@
 
 
 
-                            {{-- GIT --}}
+                            {{-- SSH ACCESS --}}
                             <div class="website-dashboard-tool">
 
                                 <div class="website-dashboard-tool__info">
 
                                     <div class="website-dashboard-tool__icon">
-                                        <i class="fa-brands fa-git-alt"></i>
+                                        <i class="fa-solid fa-terminal"></i>
                                     </div>
 
-
                                     <div>
-                                        <h5>Git</h5>
+                                        <h5>SSH Достъп</h5>
 
                                         <p>
-                                            Управлявайте Git repository и deployment
+                                            Управлявайте вашия уебсайт чрез SSH терминал
                                         </p>
                                     </div>
 
                                 </div>
-
 
                                 <a href="#" class="website-outline-btn website-outline-btn--small">
                                     Управление
@@ -264,7 +258,8 @@
 
 
                             {{-- PHP --}}
-                            <div class="website-dashboard-tool">
+                            <a href="{{ route('backend.websites.php-configuration', $website->domain_name) }}"
+                                class="website-dashboard-tool">
 
                                 <div class="website-dashboard-tool__info">
 
@@ -284,11 +279,8 @@
                                 </div>
 
 
-                                <a href="#" class="website-dashboard-tool__arrow">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </a>
-
-                            </div>
+                                <i class="fa-solid fa-chevron-right"></i>
+                            </a>
 
 
 
@@ -322,36 +314,6 @@
 
 
 
-
-
-                            {{-- HOSTING --}}
-                            <div class="website-dashboard-tool">
-
-                                <div class="website-dashboard-tool__info">
-
-                                    <div class="website-dashboard-tool__icon">
-                                        <i class="fa-solid fa-server"></i>
-                                    </div>
-
-
-                                    <div>
-                                        <h5>Хостинг план</h5>
-
-                                        <p>
-                                            Hosthinker Web Hosting
-                                        </p>
-                                    </div>
-
-                                </div>
-
-
-                                <a href="#" class="website-dashboard-tool__arrow">
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </a>
-
-                            </div>
-
-
                         </div>
 
                     </div>
@@ -361,13 +323,8 @@
 
 
                 {{-- RIGHT SIDE --}}
-                <div class="website-dashboard__right">
+                {{-- <div class="website-dashboard__right">
 
-
-
-
-
-                    {{-- RESOURCE USAGE --}}
                     <div class="website-dashboard-card">
 
                         <div class="website-dashboard-card__header website-dashboard-card__header--action">
@@ -494,8 +451,7 @@
 
                     </div>
 
-
-                </div>
+                </div> --}}
             </div>
         </div>
 

@@ -23,7 +23,6 @@
             content="Осигурете надежден дом за вашия уебсайт със споделен хостинг от HostFox. SSD пространство, безплатен SSL сертификат, безплатна миграция и лесно управление.">
 
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ asset('assets/img/seo/shared-hosting.jpg') }}">
         <meta property="og:image:secure_url" content="{{ asset('assets/img/seo/shared-hosting.jpg') }}">
         <meta property="og:image:type" content="image/jpeg">
         <meta property="og:image:alt" content="HostFox – бърз, сигурен и надежден споделен хостинг">

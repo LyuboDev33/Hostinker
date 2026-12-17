@@ -1,20 +1,37 @@
 <x-frontend>
 
     @section('SEO')
-        <title>Безплатна миграция на уебсайт | HostFox</title>
-        <meta name="description" content="Преместете своя уебсайт към HostFox напълно безплатно. Ние ще се погрижим за прехвърлянето на вашите файлове, бази данни и необходимите настройки.">
-        <meta name="keywords" content="миграция на уебсайт, безплатна миграция, прехвърляне на сайт, смяна на хостинг, WordPress миграция, HostFox">
-        <meta name="robots" content="index,follow">
+        <title>Безплатна миграция на уебсайт – Смяна на хостинг | HostFox</title>
+        <meta name="description"
+            content="Преместете своя уебсайт към HostFox без такса за стандартна миграция. Прехвърляне на файлове, бази данни, DNS настройки и техническо съдействие при смяна на хостинг доставчика.">
+        <meta name="keywords"
+            content="HostFox, безплатна миграция на уебсайт, миграция на сайт, прехвърляне на сайт, преместване на уебсайт, смяна на хостинг, смяна на хостинг доставчик, WordPress миграция, Laravel миграция, прехвърляне на онлайн магазин, миграция на бази данни, DNS настройки, уеб хостинг, website migration, hosting migration">
+        <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+        <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
         <link rel="canonical" href="{{ url()->current() }}">
 
         <meta property="og:locale" content="bg_BG">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="HostFox">
-        <meta property="og:title" content="Безплатна миграция на уебсайт | HostFox">
-        <meta property="og:description" content="Вие избирате HostFox. Ние се грижим за преместването на вашия уебсайт. Без допълнителни такси за миграция.">
+        <meta property="og:title" content="Безплатна миграция на уебсайт – Нов дом за вашия сайт | HostFox">
+        <meta property="og:description"
+            content="Сменете своя хостинг доставчик без излишни технически затруднения. HostFox ще се погрижи за прехвърлянето на вашите файлове, бази данни и необходимите настройки без допълнителна такса за стандартна миграция.">
         <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:image:secure_url"
+            content="{{ asset('assets/img/hostfox-seo.png') }}?v={{ filemtime(public_path('assets/img/hostfox-seo.png')) }}">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:alt" content="HostFox – Безплатна миграция на уебсайтове и онлайн магазини">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Безплатна миграция на уебсайт | HostFox">
+        <meta name="twitter:description"
+            content="Плащате за хостинг, не за преместване. Безплатна стандартна миграция на съвместими WordPress, Laravel, PHP и HTML уебсайтове към HostFox.">
+        <meta name="twitter:image"
+            content="{{ asset('assets/img/hostfox-seo.png') }}?v={{ filemtime(public_path('assets/img/hostfox-seo.png')) }}">
+        <meta name="twitter:image:alt" content="Безплатно прехвърляне на уебсайт към HostFox">
 
         <meta name="author" content="HostFox">
+        <meta name="application-name" content="HostFox">
         <meta name="theme-color" content="#ffffff">
     @endsection
 

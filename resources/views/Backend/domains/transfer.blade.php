@@ -57,7 +57,7 @@
                     <h2>Трансферирайте домейна си при нас</h2>
 
                     <form method="POST" action="{{ route('backend.domain.transfer.check-pricing') }}"
-                        class="backend-domain-transfer__form">
+                        class="backend-domain-transfer__form js-domain-transfer-pricing">
 
                         @csrf
 
@@ -67,9 +67,11 @@
 
                                 <input type="text" name="domainName" id="domain"
                                     class="backend-domain-transfer__input"
-                                    placeholder="Въведете домейна, който искате да трансферирате"
-                                    value="{{ old('domainName', $domainTransfer?->domain_name) }}" autocomplete="off"
-                                    autocapitalize="none" spellcheck="false" aria-label="Домейн за трансфер" required>
+                                    placeholder="Например: mydomain.com" maxlength="253"
+                                    value="{{ old('domainName', session('domainTransfer.domain_name')) }}" autocomplete="off"
+                                    autocapitalize="none" spellcheck="false" aria-label="Домейн за трансфер"
+                                    @error('domainName') aria-invalid="true" aria-describedby="domain-error" @enderror
+                                    required>
 
                                 @error('domainName')
                                     <span class="backend-domain-transfer__error" id="domain-error">
@@ -80,7 +82,8 @@
                             </div>
 
                             <button type="submit" class="tg-btn tg-btn-two backend-domain-transfer__submit">
-                                Трансфер
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                Провери цена
                             </button>
 
                         </div>
@@ -90,8 +93,8 @@
                     <div class="backend-domain-transfer__pricing">
 
                         <p>
-                            <strong>Трансфер на домейн.</strong>
-                            Цената зависи от домейн разширението и регистратора.
+                            <strong>Проверете цената за трансфер.</strong>
+                            Ще видите сумата преди да преминете към плащане.
                         </p>
 
                     </div>
@@ -100,13 +103,13 @@
 
             </div>
 
-            @if ($domainTransfer && !$domainTransfer->is_paid)
-                <form action="{{ route('backend.domain.transfer.payment', $domainTransfer->id) }}" method="POST"
+            @if (session('domainTransfer'))
+                <form action="{{ route('backend.domain.transfer.payment') }}" method="POST"
                     class="domain-result domain-result--success mt-4 js-domain-transfer-payment">
 
                     @csrf
 
-                    <input type="hidden" name="domain_name" value="{{ $domainTransfer->domain_name }}">
+                    <input type="hidden" name="domain_name" value="{{ session('domainTransfer.domain_name') }}">
 
                     <div class="domain-result__content">
 
@@ -116,12 +119,12 @@
 
                                 <i class="fa-solid fa-circle-check"></i>
 
-                                Цената за трансфер е налична!
+                                Цена за трансфер
 
                             </span>
 
                             <h3 class="domain-result__domain">
-                                {{ $domainTransfer->domain_name }}
+                                {{ session('domainTransfer.domain_name') }}
                             </h3>
 
                             <button type="submit" class="tg-btn tg-btn-two mt-3">
@@ -141,7 +144,7 @@
                                 <span>Цена за трансфер</span>
 
                                 <strong>
-                                    {{ number_format($domainTransfer->price, 2) }} €
+                                    {{ number_format(session('domainTransfer.price'), 2) }} €
                                 </strong>
 
                             </div>
@@ -192,8 +195,8 @@
                             <h3>Незавършени трансфери</h3>
 
                             <p>
-                                Продължете започнат трансфер, без да се налага
-                                да заплащате повторно.
+                                Продължете започнатите си трансфери. Ако вече сте платили,
+                                можете директно да въведете EPP кода.
                             </p>
 
                         </div>
@@ -266,7 +269,7 @@
                                         </a>
                                     @else
                                         <form method="POST"
-                                            action="{{ route('backend.domain.transfer.payment', $transfer->id) }}"
+                                            action="{{ route('backend.domain.transfer.payment') }}"
                                             class="js-domain-transfer-payment">
 
                                             @csrf
@@ -302,19 +305,36 @@
     </section>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            initDomainTransferPayment();
-        });
+        document.addEventListener('DOMContentLoaded', function () {
+            const forms = document.querySelectorAll(
+                '.js-domain-transfer-payment, .js-domain-transfer-pricing'
+            );
 
-        function initDomainTransferPayment() {
-            $('.js-domain-transfer-payment').on('submit', function() {
-                const button = $(this).find('button[type="submit"]');
+            forms.forEach(function (form) {
+                const button = form.querySelector('button[type="submit"]');
 
-                button.prop('disabled', true).html(
-                    '<i class="fa-solid fa-spinner fa-spin"></i> Моля, изчакайте...'
-                );
+                if (!button) return;
+
+                const initialContent = button.innerHTML;
+
+                form.addEventListener('submit', function (event) {
+                    if (button.disabled) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    button.disabled = true;
+                    button.setAttribute('aria-busy', 'true');
+                    button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Моля, изчакайте...';
+                });
+
+                window.addEventListener('pageshow', function () {
+                    button.disabled = false;
+                    button.removeAttribute('aria-busy');
+                    button.innerHTML = initialContent;
+                });
             });
-        }
+        });
     </script>
 
 </x-backend>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Backend\BackendDatabaseController;
 use App\Http\Controllers\Backend\BackendDirectoriesController;
 use App\Http\Controllers\Backend\BackendDomainController;
 use App\Http\Controllers\Backend\BackendFilesController;
@@ -107,18 +108,83 @@ Route::middleware('auth')->group(function () {
         /** Routes that require active hosting */
         Route::middleware(['active.hosting'])->group(function () {
 
-            // Custom websites
-            Route::get('/create-website/{userHosting}', [BackendWebsitesController::class, 'createWebsiteView'])->name('backend.websites.create-website');
-            Route::post('/connect-empty-website/{userHosting}', [BackendWebsitesController::class, 'connectEmptyWebsite'])->name('backend.websites.connect-empty-website');
+            // Website types
+            Route::prefix('website-type')->group(function () {
 
-            // WordPress websites
-            Route::get('/create-wordpress/{userHosting}', [BackendWebsitesController::class, 'createWordPressView'])->name('backend.websites.create-wordpress');
-            Route::post('/connect-wordpress/{userHosting}', [BackendWebsitesController::class, 'connectWordPressWebsite'])->name('backend.websites.connect-wordpress');
+                // Custom websites
+                Route::get('/create-website/{userHosting}', [BackendWebsitesController::class, 'createWebsiteView'])
+                    ->name('backend.websites.create-website');
 
-            Route::post('/connect-empty-website', [BackendWebsitesController::class, 'connectEmptyWebsite'])->name('backend.websites.connect-empty-website');
+                Route::post('/connect-empty-website/{userHosting}', [BackendWebsitesController::class, 'connectEmptyWebsite'])
+                    ->name('backend.websites.connect-empty-website');
 
-            Route::get('/databases/{website}', [BackendWebsitesController::class, 'database'])->name('backend.websites.database');
+                // WordPress websites
+                Route::get('/create-wordpress/{userHosting}', [BackendWebsitesController::class, 'createWordPressView'])
+                    ->name('backend.websites.create-wordpress');
 
+                Route::post('/connect-wordpress/{userHosting}', [BackendWebsitesController::class, 'connectWordPressWebsite'])
+                    ->name('backend.websites.connect-wordpress');
+            });
+
+
+            // Directory management
+            Route::prefix('directory-change')->group(function () {
+
+                Route::post('/files/{domainName}/create-directory', [BackendDirectoriesController::class, 'createDirectory'])
+                    ->name('backend.files.create-directory');
+
+                Route::delete('/files/{domainName}/delete-directory', [BackendDirectoriesController::class, 'deleteDirectory'])
+                    ->name('backend.files.delete-directory');
+            });
+
+
+            // File management
+            Route::prefix('file-change')->group(function () {
+
+                Route::post('/files/{domainName}/create-file', [BackendFilesController::class, 'createFile'])
+                    ->name('backend.files.create-file');
+
+                Route::delete('/files/{domainName}/delete-file', [BackendFilesController::class, 'deleteFile'])
+                    ->name('backend.files.delete-file');
+
+                Route::put('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])
+                    ->name('backend.files.save-file');
+
+                Route::post('/files/{domainName}/upload-file', [BackendFilesController::class, 'uploadFile'])
+                    ->name('backend.files.upload-file');
+            });
+
+            Route::get('/php-configuration/{domainName}', [BackendWebsitesController::class, 'phpConfig'])
+                ->name('backend.websites.php-configuration');
+
+            Route::post('/php-configuration/{userHosting}', [BackendWebsitesController::class, 'updatePhpConfig'])
+                ->name('backend.websites.update-php-configuration');
+
+
+
+            Route::prefix('/databases')->group(function () {
+
+                // Database management
+                Route::get('/{domainName}', [BackendDatabaseController::class, 'database'])
+                    ->name('backend.websites.database');
+
+                Route::post('/{domainName}/create-database', [BackendDatabaseController::class, 'createDatabase'])
+                    ->name('backend.databases.create');
+
+                Route::put('/{domainName}/update-database/{database}', [BackendDatabaseController::class, 'updateDatabase'])
+                    ->name('backend.databases.update');
+
+                Route::delete('/{domainName}/delete-database/{database}', [BackendDatabaseController::class, 'deleteDatabase'])
+                    ->name('backend.databases.delete');
+
+                Route::post('/{domainName}/phpmyadmin/{database}', [BackendDatabaseController::class, 'phpMyAdmin'])
+                    ->name('backend.databases.phpmyadmin');
+                
+                
+                });
+
+
+            // File manager
             Route::get('/files/{domainName}/content/{path}', [BackendWebsitesController::class, 'showFileContent'])
                 ->where('path', '.*')
                 ->name('backend.files.content');
@@ -127,28 +193,10 @@ Route::middleware('auth')->group(function () {
                 ->where('path', '.*')
                 ->name('backend.files.show');
 
-            Route::get('/{website}', [BackendWebsitesController::class, 'show'])->name('backend.websites.show');
 
-            /** Handle the directories and files related to the website */
-            /** ------------------------------------------------------- */
-
-            Route::post('/files/{domainName}/create-directory', [BackendDirectoriesController::class, 'createDirectory'])
-                ->name('backend.files.create-directory');
-
-            Route::delete('/files/{domainName}/delete-directory', [BackendDirectoriesController::class, 'deleteDirectory'])
-                ->name('backend.files.delete-directory');
-
-            Route::post('/files/{domainName}/create-file', [BackendFilesController::class, 'createFile'])
-                ->name('backend.files.create-file');
-
-            Route::delete('/files/{domainName}/delete-file', [BackendFilesController::class, 'deleteFile'])
-                ->name('backend.files.delete-file');
-
-            Route::put('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])
-                ->name('backend.files.save-file');
-
-            Route::post('/files/{domainName}/upload-file', [BackendFilesController::class, 'uploadFile'])
-                ->name('backend.files.upload-file');
+            // Website overview
+            Route::get('/{website}', [BackendWebsitesController::class, 'show'])
+                ->name('backend.websites.show');
         });
     });
 

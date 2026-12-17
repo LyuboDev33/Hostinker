@@ -87,6 +87,68 @@ class SSHService
     }
 
     /**
+     * Execute a phpMyAdmin authentication command using a persistent SSH connection.
+     *
+     * Passes the authentication payload securely through stdin
+     * without exposing database credentials in command-line arguments.
+     *
+     * @param VPS $vps
+     * @param string $command
+     * @param string $input
+     * @return string
+     *
+     * @throws RuntimeException
+     */
+    public function persistentPhpMyAdminSSH(VPS $vps, string $command, string $input): string
+    {
+        $socketDirectory = '/tmp/hostfox-ssh-' . posix_geteuid();
+
+        if (!is_dir($socketDirectory)) {
+            if (!mkdir($socketDirectory, 0700, true) && !is_dir($socketDirectory)) {
+                throw new RuntimeException('Unable to create SSH socket directory.');
+            }
+        }
+
+        if (is_link($socketDirectory) || fileowner($socketDirectory) !== posix_geteuid() || (fileperms($socketDirectory) & 0777) !== 0700) {
+            throw new RuntimeException('Unsafe SSH socket directory.');
+        }
+
+        $result = Process::timeout(30)->input($input)->run([
+            'ssh',
+            '-i',
+            '/Users/user/.ssh/hostfox_key',
+            '-o',
+            'IdentitiesOnly=yes',
+            '-S',
+            "{$socketDirectory}/%C",
+            '-o',
+            'ControlMaster=auto',
+            '-o',
+            'ControlPersist=10m',
+            '-o',
+            'BatchMode=yes',
+            '-o',
+            'StrictHostKeyChecking=yes',
+            '-o',
+            'ConnectTimeout=10',
+            '-p',
+            (string) $vps->port,
+            '-l',
+            $vps->username,
+            $vps->host,
+            $command,
+        ]);
+
+        if ($result->failed()) {
+            Log::error($result->errorOutput());
+
+            throw new RuntimeException('phpMyAdmin SSH command failed.');
+        }
+
+        return $result->output();
+    }
+
+    /**
      * Validate a domain before using it in paths or commands.
      */
     private function validateDomain(string $domainName): string
@@ -475,5 +537,21 @@ class SSHService
         }
 
         return $sftp;
+    }
+
+    /**
+     *  This method is userd to update the php version on a container
+     * 
+     * @param UserHosting $userHosting
+     * @param string $version 
+     * 
+     * @return void
+     */
+    public function updatePhpVersion(UserHosting $userHosting, string $version): void
+    {
+        $command = 'sudo -n lxc exec ' . escapeshellarg($userHosting->container_name)
+            . ' -- update-alternatives --set php ' . escapeshellarg('/usr/bin/php' . $version);
+
+        $this->persistentSSH($userHosting->vps, $command);
     }
 }

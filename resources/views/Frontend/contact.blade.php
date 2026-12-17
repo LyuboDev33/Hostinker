@@ -113,11 +113,11 @@
                         </div>
 
                         <!-- Replace the href with your calendar link -->
-                        <a href="#" class="hostfox-contact__button hostfox-contact__button-white">
+                        {{-- <a href="#" class="hostfox-contact__button hostfox-contact__button-white">
                             <i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
                             Запази час за консултация
                             <i class="fa-solid fa-arrow-right hostfox-contact__button-arrow" aria-hidden="true"></i>
-                        </a>
+                        </a> --}}
 
                     </div>
 

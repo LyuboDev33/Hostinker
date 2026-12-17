@@ -102,12 +102,6 @@
                             <div class="footer__link">
                                 <ul class="list-wrap">
                                     <li>
-                                        <a href="{{ route('legal.conditions') }}">Общи условия</a>
-                                    </li>
-                                    <li>
-                                        <a href="{{ route('legal.privacy') }}">Политика за поверителност</a>
-                                    </li>
-                                    <li>
                                         <a href="{{ url('/contact') }}">Контакти и съдействие</a>
                                     </li>
                                     <li>

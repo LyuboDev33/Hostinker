@@ -13,7 +13,7 @@
                             <div class="tgmenu__navbar-wrap tgmenu__main-menu">
 
                                 <div class="logo d-flex align-items-center">
-                                    <x-logo width="250" mobileWidth="200" />
+                                    <x-logo width="180" mobileWidth="200" />
                                 </div>
 
                                 <ul class="navigation d-none d-lg-flex">
@@ -21,7 +21,7 @@
                                     <li><a href="/">Начало</a></li>
 
                                     <li class="menu-item-has-children tg-mega-menu-has-children">
-                                        <a href="">Хостинг</a>
+                                        <a>Хостинг</a>
 
                                         <div class="tg-mega-menu-wrap tg-mega-menu-wrap-two">
                                             <div class="tg-mega-menu-left-side">
@@ -75,7 +75,7 @@
                                     </li>
 
                                     <li class="menu-item-has-children tg-mega-menu-has-children">
-                                        <a href="#">Домейн</a>
+                                        <a>Домейн</a>
 
                                         <div class="tg-mega-menu-wrap tg-mega-menu-wrap-three">
 
@@ -154,6 +154,7 @@
                                     </li>
 
                                     <li><a href="{{ route('contact') }}">Контакти</a></li>
+                                    <li><a href="{{ route('about') }}">За нас</a></li>
 
                                 </ul>
 
@@ -267,6 +268,10 @@
 
                 <li>
                     <a href="{{ route('contact') }}">Контакти</a>
+                </li>
+
+                <li>
+                    <a href="{{ route('about') }}">За нас</a>
                 </li>
 
             </ul>

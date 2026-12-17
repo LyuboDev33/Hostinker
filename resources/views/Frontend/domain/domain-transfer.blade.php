@@ -1,23 +1,33 @@
 <x-frontend>
 
-    @section('SEO')
-        <title>Трансфер на домейн – Прехвърлете своя домейн | HostFox</title>
-        <meta name="description" content="Прехвърлете своя домейн към HostFox, към друг доставчик или между потребителски акаунти в HostFox. Лесно, сигурно и с пълен контрол.">
-        <meta name="keywords" content="трансфер на домейн, прехвърляне на домейн, HostFox, EPP код, вътрешен трансфер, domain transfer">
-        <meta name="robots" content="index,follow">
-        <link rel="canonical" href="{{ url()->current() }}">
+   @section('SEO')
+    <title>Трансфер на домейн – Прехвърляне на домейни | HostFox</title>
+    <meta name="description" content="Прехвърлете своя домейн към HostFox, към друг доставчик или между потребителски акаунти. Сигурен трансфер чрез EPP код, прозрачни цени и безплатни вътрешни трансфери.">
+    <meta name="keywords" content="HostFox, трансфер на домейн, прехвърляне на домейн, трансфер на домейни, смяна на регистратор, EPP код, Auth Code, безплатен трансфер на домейн, вътрешен трансфер, външен трансфер, отключване на домейн, управление на домейни, цена за трансфер на домейн, domain transfer">
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <meta name="googlebot" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+    <link rel="canonical" href="{{ url()->current() }}">
 
-        <meta property="og:locale" content="bg_BG">
-        <meta property="og:type" content="website">
-        <meta property="og:site_name" content="HostFox">
-        <meta property="og:title" content="Вашият домейн. Вашият избор. | HostFox">
-        <meta property="og:description" content="Прехвърляйте своите домейни свободно между доставчици и потребителски акаунти.">
-        <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="og:image" content="{{ asset('assets/img/images/domain_img.jpg') }}">
+    <meta property="og:locale" content="bg_BG">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="HostFox">
+    <meta property="og:title" content="Трансфер на домейн – Вашият домейн. Вашият избор. | HostFox">
+    <meta property="og:description" content="Прехвърлете своя домейн към HostFox или друг регистратор. Възползвайте се от безплатни вътрешни трансфери между HostFox акаунти, прозрачни условия и пълен контрол върху домейните си.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image:secure_url" content="{{ asset('assets/img/hostfox-seo.png') }}?v={{ filemtime(public_path('assets/img/hostfox-seo.png')) }}">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:alt" content="HostFox – Сигурен трансфер и управление на домейни">
 
-        <meta name="author" content="HostFox">
-        <meta name="theme-color" content="#ffffff">
-    @endsection
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Трансфер и прехвърляне на домейни | HostFox">
+    <meta name="twitter:description" content="Прехвърлете домейна си лесно и сигурно с HostFox. Безплатни вътрешни трансфери, управление на EPP кодове и свобода при избора на регистратор.">
+    <meta name="twitter:image" content="{{ asset('assets/img/hostfox-seo.png') }}?v={{ filemtime(public_path('assets/img/hostfox-seo.png')) }}">
+    <meta name="twitter:image:alt" content="Външен и безплатен вътрешен трансфер на домейни с HostFox">
+
+    <meta name="author" content="HostFox">
+    <meta name="application-name" content="HostFox">
+    <meta name="theme-color" content="#ffffff">
+@endsection
 
     <div class="hf-transfer-page">
 

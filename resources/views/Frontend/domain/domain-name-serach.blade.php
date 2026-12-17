@@ -14,7 +14,6 @@
         <meta property="og:title" content="Регистрирайте своя домейн | HostFox">
         <meta property="og:description" content="Всяка страхотна идея започва с подходящия домейн. Проверете наличността и регистрирайте своето домейн име.">
         <meta property="og:url" content="{{ route('domain') }}">
-        <meta property="og:image" content="{{ asset('assets/img/images/domain_img.jpg') }}">
         <meta property="og:image:secure_url" content="{{ asset('assets/img/images/domain_img.jpg') }}">
         <meta property="og:image:type" content="image/jpeg">
         <meta property="og:image:alt" content="Регистрация и управление на домейни с HostFox">
@@ -308,7 +307,7 @@
                     </div>
 
                     <div class="hf-domain-panel-image">
-                        <img src="{{ asset('assets/img/images/domain_img.jpg') }}" alt="Трансфер на домейн към HostFox" loading="lazy">
+                        <img src="{{ asset('/assets/img/domain/foxy.jpg') }}" alt="Трансфер на домейн към HostFox" loading="lazy">
                     </div>
 
                 </div>

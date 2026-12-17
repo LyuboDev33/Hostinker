@@ -2,11 +2,14 @@
 
 namespace App\Models\Dashboard;
 
+use App\Models\Dashboard\UserDatabase;
 use App\Models\Domain;
 use App\Models\User;
 use App\Models\UserHosting;
+use id;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class UserWebsite extends Model
 {
@@ -42,5 +45,10 @@ class UserWebsite extends Model
     {
         return $this->belongsTo(UserHosting::class);
     }
+
+    public function databases(): HasMany
+{
+    return $this->hasMany(UserDatabase::class, 'user_website_id');
+}
 
 }

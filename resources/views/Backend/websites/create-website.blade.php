@@ -11,7 +11,7 @@
 
         <div class="domain-setup">
 
-            <main class="domain-setup__main">
+            <div class="domain-setup__main">
 
                 <div class="domain-setup__container">
 
@@ -94,7 +94,7 @@
 
                 </div>
 
-            </main>
+            </div>
 
             <footer class="domain-setup__footer">
 

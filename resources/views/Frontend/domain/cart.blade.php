@@ -1,7 +1,30 @@
 <x-frontend>
 
     @section('SEO')
-        <title>Количка | Hostinker</title>
+        <title>Количка – Регистрация на домейн | HostFox</title>
+        <meta name="description"
+            content="Прегледайте избрания домейн, изберете период за регистрация, проверете цената за регистрация и подновяване и продължете към завършване на поръчката в HostFox.">
+        <meta name="robots" content="noindex,nofollow">
+        <meta name="googlebot" content="noindex,nofollow">
+
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        <meta property="og:locale" content="bg_BG">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="HostFox">
+        <meta property="og:title" content="Вашата количка | HostFox">
+        <meta property="og:description"
+            content="Прегледайте избрания домейн, управлявайте периода за регистрация и завършете своята поръчка лесно и сигурно с HostFox.">
+        <meta property="og:url" content="{{ url()->current() }}">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Количка – Регистрация на домейн | HostFox">
+        <meta name="twitter:description"
+            content="Вашият нов домейн е само на няколко стъпки разстояние. Прегледайте и завършете поръчката си в HostFox.">
+
+        <meta name="author" content="HostFox">
+        <meta name="application-name" content="HostFox">
+        <meta name="theme-color" content="#ffffff">
     @endsection
 
 

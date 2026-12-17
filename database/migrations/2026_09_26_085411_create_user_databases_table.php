@@ -13,7 +13,23 @@ return new class extends Migration
     {
         Schema::create('user_databases', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('user_id')
+                ->constrained('users')
+                ->restrictOnDelete();
+
+            $table->foreignId('user_website_id')
+                ->constrained('user_websites')
+                ->restrictOnDelete();
+
+            $table->string('database_name', 64);
+            $table->string('database_username', 32);
+            $table->text('database_password');
+
             $table->timestamps();
+
+            $table->unique(['user_website_id', 'database_name']);
+            $table->unique(['user_website_id', 'database_username']);
         });
     }
 
