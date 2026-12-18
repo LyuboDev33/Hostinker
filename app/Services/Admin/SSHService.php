@@ -41,30 +41,12 @@ class SSHService
      */
     public function persistentSSH(VPS $vps, string $command): string
     {
-        $socketDirectory = '/tmp/hostfox-ssh-' . posix_geteuid();
-
-        if (!is_dir($socketDirectory)) {
-            if (!mkdir($socketDirectory, 0700, true) && !is_dir($socketDirectory)) {
-                throw new RuntimeException('Unable to create SSH socket directory.');
-            }
-        }
-
-        if (is_link($socketDirectory) || fileowner($socketDirectory) !== posix_geteuid() || (fileperms($socketDirectory) & 0777) !== 0700) {
-            throw new RuntimeException('Unsafe SSH socket directory.');
-        }
-
         $result = Process::timeout(30)->run([
             'ssh',
             '-i',
-            '/Users/user/.ssh/hostfox_key',
+            env('SSH_PRIVATE_KEY'),
             '-o',
             'IdentitiesOnly=yes',
-            '-S',
-            "{$socketDirectory}/%C",
-            '-o',
-            'ControlMaster=auto',
-            '-o',
-            'ControlPersist=10m',
             '-o',
             'BatchMode=yes',
             '-o',
@@ -73,14 +55,12 @@ class SSHService
             'ConnectTimeout=10',
             '-p',
             (string) $vps->port,
-            '-l',
-            $vps->username,
-            $vps->host,
+            "{$vps->username}@{$vps->host}",
             $command,
         ]);
 
         if ($result->failed()) {
-            Log::info($result->errorOutput());
+            throw new RuntimeException($result->errorOutput());
         }
 
         return $result->output();
@@ -99,32 +79,15 @@ class SSHService
      *
      * @throws RuntimeException
      */
+
     public function persistentPhpMyAdminSSH(VPS $vps, string $command, string $input): string
     {
-        $socketDirectory = '/tmp/hostfox-ssh-' . posix_geteuid();
-
-        if (!is_dir($socketDirectory)) {
-            if (!mkdir($socketDirectory, 0700, true) && !is_dir($socketDirectory)) {
-                throw new RuntimeException('Unable to create SSH socket directory.');
-            }
-        }
-
-        if (is_link($socketDirectory) || fileowner($socketDirectory) !== posix_geteuid() || (fileperms($socketDirectory) & 0777) !== 0700) {
-            throw new RuntimeException('Unsafe SSH socket directory.');
-        }
-
         $result = Process::timeout(30)->input($input)->run([
             'ssh',
             '-i',
-            '/Users/user/.ssh/hostfox_key',
+            env('SSH_PRIVATE_KEY'),
             '-o',
             'IdentitiesOnly=yes',
-            '-S',
-            "{$socketDirectory}/%C",
-            '-o',
-            'ControlMaster=auto',
-            '-o',
-            'ControlPersist=10m',
             '-o',
             'BatchMode=yes',
             '-o',
@@ -133,9 +96,7 @@ class SSHService
             'ConnectTimeout=10',
             '-p',
             (string) $vps->port,
-            '-l',
-            $vps->username,
-            $vps->host,
+            "{$vps->username}@{$vps->host}",
             $command,
         ]);
 
@@ -541,10 +502,10 @@ class SSHService
 
     /**
      *  This method is userd to update the php version on a container
-     * 
+     *
      * @param UserHosting $userHosting
-     * @param string $version 
-     * 
+     * @param string $version
+     *
      * @return void
      */
     public function updatePhpVersion(UserHosting $userHosting, string $version): void

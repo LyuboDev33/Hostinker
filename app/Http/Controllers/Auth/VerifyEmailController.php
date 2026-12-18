@@ -34,8 +34,6 @@ class VerifyEmailController extends Controller
 
         if ($user->markEmailAsVerified()) {
             event(new Verified($user));
-
-            // $this->sshService->createLinuxUser($user->id);
         }
 
         return redirect()->intended(

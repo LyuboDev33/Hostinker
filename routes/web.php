@@ -22,7 +22,7 @@ Route::fallback(function () {
 Route::get('/',        [FrontEndController::class, 'welcome'])->name('welcome');
 Route::get('/contact', [FrontEndController::class, 'contact'])->name('contact');
 Route::get('/about',   [FrontEndController::class, 'about'])->name('about');
-Route::get('/pricing', [FrontEndController::class, 'pricing'])->name('pricing');
+// Route::get('/pricing', [FrontEndController::class, 'pricing'])->name('pricing');
 Route::get('/legal/conditions',     [FrontEndController::class, 'conditions'])->name('legal.conditions');
 Route::get('/legal/privacy-policy', [FrontEndController::class, 'privacy'])->name('legal.privacy');
 
@@ -179,8 +179,8 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/{domainName}/phpmyadmin/{database}', [BackendDatabaseController::class, 'phpMyAdmin'])
                     ->name('backend.databases.phpmyadmin');
-                
-                
+
+
                 });
 
 

@@ -84,8 +84,6 @@ class BackendDatabaseController extends Controller
         if ($exists) {
             return back()->with('error', 'Базата данни или потребителят вече съществува.');
         }
-
-
         try {
 
             $created = $this->databaseService->createDatabase(
