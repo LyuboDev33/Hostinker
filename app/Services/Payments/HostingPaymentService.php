@@ -95,6 +95,8 @@ class HostingPaymentService
                 'cancel_url' => route('subscription.fail'),
 
                 'metadata' => [
+                    'type' => 'hosting_subscription',
+                    'category' => 'hosting',
                     'hosting_plan_id' => (string) $hostingPlan->id,
                     'user_id' => (string) $request->user()->id,
                     'subscription_name' => $subscriptionName,

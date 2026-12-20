@@ -2,7 +2,9 @@
 
 namespace App\Services\Payments;
 
+use App\Models\Domain;
 use App\Models\DomainTransfer;
+use App\Services\DomainService;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use Illuminate\Http\RedirectResponse;
@@ -14,6 +16,12 @@ use Stripe\Checkout\Session;
 
 class TransferDomainPaymentService
 {
+
+    public function __construct(
+        private readonly DomainService $domainService
+    ) {}
+
+
     private Client $client;
 
     /**
@@ -154,41 +162,142 @@ class TransferDomainPaymentService
 
         $user = $request->user();
 
-        $domainTransfer = DomainTransfer::where('user_id', $user->id)
-            ->where('domain_name', strtolower(trim($request->domain_name)))
-            ->firstOrFail();
+        $domainName = strtolower(trim($request->domain_name));
 
-        if ($domainTransfer->is_paid) {
-            return redirect()->route('backend.domain.transfer.epp', $domainTransfer->id);
+        /** Check whether the transfer has already been paid. */
+        $domainTransfer = DomainTransfer::where('user_id', $user->id)
+            ->where('domain_name', $domainName)
+            ->first();
+
+        if ($domainTransfer && $domainTransfer->is_paid) {
+            return redirect()->route(
+                'backend.domain.transfer.verify',
+                ['session_id' => $domainTransfer->stripe_checkout_session_id]
+            );
         }
+
+        /** Check whether the domain already exists in our system. */
+        if (Domain::where('domain_name', $domainName)->exists()) {
+            return back()->with(
+                'transferError',
+                'Този домейн вече съществува в системата.'
+            );
+        }
+
+        /** Retrieve the current transfer price from Name.com. */
+        $prices = $this->domainService->checkDomainPrice($domainName, [1]);
+
+        $transferPrice = $prices[1]['transfer_price'] ?? null;
+
+        if (!is_numeric($transferPrice) || $transferPrice <= 0) {
+            return back()->with(
+                'transferError',
+                'Трансферът на този домейн не е наличен.'
+            );
+        }
+
+        $transferPrice = round($transferPrice, 2);
+
+        /** Retrieve or create the domain transfer. */
+        $domainTransfer = DomainTransfer::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'domain_name' => $domainName,
+            ],
+            [
+                'price' => $transferPrice,
+                'currency' => 'eur',
+                'is_paid' => false,
+                'status' => DomainTransfer::STATUS_PENDING_PAYMENT,
+            ]
+        );
+
+        $stripe = $this->stripe();
+
+        /** Reuse an existing Checkout session. */
+        if ($domainTransfer->stripe_checkout_session_id) {
+
+            $existingSession = $stripe->checkout->sessions->retrieve(
+                $domainTransfer->stripe_checkout_session_id
+            );
+
+            if ($existingSession->payment_status === 'paid') {
+                return redirect()->route(
+                    'backend.domain.transfer.verify',
+                    ['session_id' => $existingSession->id]
+                );
+            }
+
+            if ($existingSession->status === 'open') {
+
+                if ($existingSession->amount_total === (int) round($transferPrice * 100)) {
+                    return redirect()->away($existingSession->url);
+                }
+
+                $stripe->checkout->sessions->expire($existingSession->id);
+            }
+
+            if ($existingSession->status === 'complete') {
+                return back()->with(
+                    'transferError',
+                    'Плащането все още се обработва.'
+                );
+            }
+        }
+
+        $domainTransfer->update([
+            'price' => $transferPrice,
+        ]);
 
         $customer = $user->createOrGetStripeCustomer();
 
-        $session = $this->stripe()->checkout->sessions->create([
+        /** Domain transfer metadata. */
+        $metadata = [
+            'type' => 'domain_transfer',
+            'category' => 'domain',
+            'domain_transfer_id' => (string) $domainTransfer->id,
+            'user_id' => (string) $user->id,
+            'domain_name' => $domainName,
+        ];
+
+        /** Create the Stripe Checkout session. */
+        $session = $stripe->checkout->sessions->create([
+
             'mode' => 'payment',
+
             'customer' => $customer->id,
+
             'payment_method_types' => ['card'],
+
             'line_items' => [
                 [
                     'price_data' => [
-                        'currency' => $domainTransfer->currency,
-                        'unit_amount' => (int) round((float) $domainTransfer->price * 100),
+                        'currency' => 'eur',
+                        'unit_amount' => (int) round($transferPrice * 100),
                         'product_data' => [
-                            'name' => 'Трансфер на домейн: ' . $domainTransfer->domain_name,
+                            'name' => 'Трансфер на домейн: ' . $domainName,
                         ],
                     ],
                     'quantity' => 1,
                 ],
             ],
-            'success_url' => route('backend.domain.transfer.verify') . '?session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('backend.domain.transfer.cancel', $domainTransfer->id),
+
+            'success_url' => route('backend.domain.transfer.verify')
+                . '?session_id={CHECKOUT_SESSION_ID}',
+
+            'cancel_url' => route(
+                'backend.domain.transfer.cancel',
+                $domainTransfer->id
+            ),
+
             'client_reference_id' => (string) $domainTransfer->id,
-            'metadata' => [
-                'type' => 'domain_transfer',
-                'domain_transfer_id' => (string) $domainTransfer->id,
-                'user_id' => (string) $user->id,
-                'domain_name' => $domainTransfer->domain_name,
+
+            'metadata' => $metadata,
+
+            'payment_intent_data' => [
+                'metadata' => $metadata,
             ],
+
         ]);
 
         $domainTransfer->update([
@@ -201,52 +310,73 @@ class TransferDomainPaymentService
 
 
     /**
-     * Verify the Stripe Checkout session after payment.
+     * Verify the Stripe Checkout session after payment
+     * and create the domain record in our system.
      *
      * @param Request $request
      * @return RedirectResponse
      */
+
     public function verifyPayment(Request $request): RedirectResponse
     {
-        $request->validate([
-            'session_id' => 'required|string|max:255',
-        ]);
+        $user = $request->user();
 
-        $domainTransfer = DomainTransfer::where('stripe_checkout_session_id', $request->session_id)
-            ->where('user_id', $request->user()->id)
-            ->firstOrFail();
+        /** Retrieve the Stripe Checkout session. */
+        $session = $this->stripe()->checkout->sessions->retrieve(
+            $request->session_id
+        );
 
-        if ($domainTransfer->is_paid) {
-            return redirect()->route('backend.domain.transfer.epp', $domainTransfer->id);
-        }
-
-        $session = $this->stripe()->checkout->sessions->retrieve($domainTransfer->stripe_checkout_session_id);
-
+        /** Check whether the payment was successful. */
         if ($session->payment_status !== 'paid') {
+
             return redirect()->route('backend.domain.transfer')
-                ->with('domainTransferId', $domainTransfer->id)
-                ->with('transferError', 'Плащането все още не е потвърдено.');
+                ->with(
+                    'transferError',
+                    'Плащането все още не е потвърдено.'
+                );
         }
 
-        if (
-            $session->mode !== 'payment' ||
-            ($session->metadata->type ?? null) !== 'domain_transfer' ||
-            (string) $session->metadata->domain_transfer_id !== (string) $domainTransfer->id ||
-            (int) $session->amount_total !== (int) round((float) $domainTransfer->price * 100) ||
-            strtolower($session->currency) !== strtolower($domainTransfer->currency) ||
-            !$session->payment_intent
-        ) {
-            abort(403, 'Invalid domain transfer payment.');
-        }
+        /** Create the domain in our system. */
+        Domain::firstOrCreate(
+            [
+                'user_id' => $user->id,
+                'domain_name' => $session->metadata->domain_name,
+            ],
+            [
+                'status' => Domain::STATUSES['expecting_transfer'],
+                'price' => $session->amount_total / 100,
+                'period_in_years' => 1,
+                'is_domain_locked' => true,
+                'is_used' => false,
+                'registered_at' => null,
+                'expires_at' => null,
+            ]
+        );
 
-        $domainTransfer->update([
-            'is_paid' => true,
-            'stripe_payment_intent_id' => $session->payment_intent,
-            'paid_at' => now(),
-            'status' => DomainTransfer::STATUS_AWAITING_EPP,
-        ]);
+        /** Retrieve the transfer from Stripe metadata. */
+        $domainTransfer = DomainTransfer::where('user_id', $user->id)
+            ->where('domain_name', $session->metadata->domain_name)
+            ->findOrFail($session->metadata->domain_transfer_id);
 
-        return redirect()->route('backend.domain.transfer.epp', $domainTransfer->id)
+        DB::transaction(function () use ($domainTransfer, $session, $user) {
+
+            /** Update the domain transfer. */
+            $domainTransfer = DomainTransfer::lockForUpdate()
+                ->findOrFail($domainTransfer->id);
+
+            if (!$domainTransfer->is_paid) {
+
+                $domainTransfer->update([
+                    'is_paid' => true,
+                    'stripe_payment_intent_id' => $session->payment_intent,
+                    'paid_at' => now(),
+                    'status' => DomainTransfer::STATUS_AWAITING_EPP,
+                ]);
+            }
+        });
+
+        return redirect()
+            ->route('backend.domain.transfer.epp', $domainTransfer->id)
             ->with('success', 'Плащането беше извършено успешно.');
     }
 }

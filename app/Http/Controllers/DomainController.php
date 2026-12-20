@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Domain;
 use App\Services\DomainService;
+use App\Services\Payments\DomainPaymentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,17 +14,8 @@ class DomainController extends Controller
 
     public function __construct(
         private DomainService $domainService,
+        private DomainPaymentService $domainPaymentService,
     ) {}
-
-
-    /**
-     * Extend the stripe class that will be used across all methods (where needed)
-     * @return \Stripe\StripeClient
-     */
-    private function stripe(): \Stripe\StripeClient
-    {
-        return new \Stripe\StripeClient(env('STRIPE_SECRET_DOMAIN_ACCOUNT'));
-    }
 
 
     /**
@@ -40,6 +32,7 @@ class DomainController extends Controller
         ]);
 
         try {
+
             $sessionDomain = session('cart.domain');
 
             if (!$sessionDomain) {
@@ -94,42 +87,17 @@ class DomainController extends Controller
                 );
             }
 
-            $stripe = $this->stripe();
-
-            $stripeSession = $stripe->checkout->sessions->create([
-                'line_items' => [
-                    [
-                        'price_data' => [
-                            'currency' => 'eur',
-                            'product_data' => [
-                                'name' => 'Регистрация на домейн ' . $availableDomain['domainName'],
-                            ],
-                            'unit_amount' => (int) round($apiPrice * 100),
-                        ],
-                        'quantity' => 1,
-                    ],
-                ],
-
-                'mode' => 'payment',
-
-                'client_reference_id' => (string) Auth::id(),
-
-                'metadata' => [
-                    'user_id' => (string) Auth::id(),
-                    'domain_name' => $availableDomain['domainName'],
-                    'years' => (string) $years,
-                    'price' => (string) $apiPrice,
-                ],
-
-                'success_url' => route('completeDomainPayment')
-                    . '?session_id={CHECKOUT_SESSION_ID}',
-
-                'cancel_url' => route('failPayment'),
-            ]);
+            /** Create the Stripe Checkout session. */
+            $stripeSession = $this->domainPaymentService->createPayment(
+                $request,
+                $availableDomain['domainName'],
+                $years,
+                $apiPrice
+            );
 
             return redirect()->away($stripeSession->url);
-
         } catch (\Exception $exception) {
+
             return back()->with('error', $exception->getMessage());
         }
     }
@@ -144,19 +112,21 @@ class DomainController extends Controller
     public function completeDomainPayment(Request $request): RedirectResponse
     {
         try {
+
             $sessionId = $request->input('session_id');
 
             if (!$sessionId) {
                 return redirect()->route('failPayment');
             }
 
-            $stripe = $this->stripe();
+            /** Verify the Stripe payment. */
+            $payment = $this->domainPaymentService->verifyPayment($request);
 
-            $stripeSession = $stripe->checkout->sessions->retrieve($sessionId);
-
-            if ($stripeSession->payment_status !== 'paid') {
+            if (!$payment) {
                 return redirect()->route('failPayment');
             }
+
+            $stripeSession = $payment['session'];
 
             $domainName = $stripeSession->metadata->domain_name;
             $years = (int) $stripeSession->metadata->years;
@@ -179,7 +149,7 @@ class DomainController extends Controller
             $registeredDomain = $result['response']['domain'];
 
             /** Disable automatic renewal through Name.com. */
-            /** Automatic renewal is disabled because of how the name.com API works (manual update)  */
+            /** Automatic renewal is disabled because of how the name.com API works (manual update) */
             $this->domainService->updateDomain($registeredDomain['domainName'], false);
 
             /** Save the registered domain in our database. */
@@ -190,6 +160,12 @@ class DomainController extends Controller
                 'period_in_years' => $years,
                 'registered_at' => $registeredDomain['createDate'] ?? null,
                 'expires_at' => $registeredDomain['expireDate'] ?? null,
+
+                /** Automatic renewal information. */
+                'stripe_payment_method_id' => $payment['payment_method_id'],
+                'auto_renew' => true,
+                'auto_renew_consented_at' => $stripeSession->metadata->auto_renew_consented_at ?? null,
+                'renewal_payment_intent_id' => null,
             ]);
 
             session()->forget('cart.domain');
@@ -197,8 +173,8 @@ class DomainController extends Controller
             return redirect()
                 ->route('successPayment')
                 ->with('success', "Домейнът {$domainName} беше регистриран успешно.");
-
         } catch (\Exception $exception) {
+
             return redirect()
                 ->route('failPayment')
                 ->with('error', $exception->getMessage());
@@ -237,14 +213,15 @@ class DomainController extends Controller
             'domainName.regex'    => 'Домейнът може да съдържа само латински букви, цифри, тире и точка.',
         ]);
 
-
         try {
+
             $domain = $this->domainService->checkDomainAvailability($request->domainName);
 
             return back()
                 ->withInput()
                 ->with('domainAvailable', $domain);
         } catch (\Exception $exception) {
+
             return back()
                 ->withInput()
                 ->with('error', $exception->getMessage());
@@ -261,6 +238,7 @@ class DomainController extends Controller
     public function addDomainToCart(string $domainName): RedirectResponse
     {
         try {
+
             $domain = $this->domainService->checkDomainAvailability($domainName);
 
             $prices = $this->domainService->checkDomainPrice($domain['domainName']);
@@ -275,12 +253,14 @@ class DomainController extends Controller
                 "Домейнът {$domain['domainName']} беше добавен в количката."
             );
         } catch (\Exception $exception) {
+
             return back()->with(
                 'error',
                 $exception->getMessage()
             );
         }
     }
+
 
     /**
      * Show cart.
@@ -294,16 +274,19 @@ class DomainController extends Controller
         ]);
     }
 
+
     /** Show the view of the domain transfer */
-    public function transfer (){
+    public function transfer()
+    {
         return view('Frontend.domain.domain-transfer');
     }
 
-     /** Show the view of the domain transfer */
-    public function migration (){
+
+    /** Show the view of the domain transfer */
+    public function migration()
+    {
         return view('Frontend.domain.website-migration');
     }
-
 
 
     /**
@@ -320,8 +303,9 @@ class DomainController extends Controller
             ->with('success', 'Домейнът беше премахнат от количката.');
     }
 
+
     /** Return all TLD pricing */
-    public function  getTldPricing()
+    public function getTldPricing()
     {
         dd($this->domainService->getTldPricing());
     }
@@ -339,6 +323,7 @@ class DomainController extends Controller
     {
         return view('Frontend.payments.failPayment');
     }
+
 
     /** Return the fail page */
     public function successfullPayment()

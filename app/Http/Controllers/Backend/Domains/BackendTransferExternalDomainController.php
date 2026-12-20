@@ -117,9 +117,6 @@ class BackendTransferExternalDomainController
      */
     public function applyEppCode(Request $request, DomainTransfer $domainTransfer): RedirectResponse
     {
-        abort_unless($domainTransfer->user_id === $request->user()->id, 403);
-        abort_unless($domainTransfer->is_paid, 403);
-        abort_unless($domainTransfer->status === DomainTransfer::STATUS_AWAITING_EPP, 403);
 
         $request->validate([
             'epp_code' => 'required|string|max:255',
@@ -127,6 +124,7 @@ class BackendTransferExternalDomainController
 
         try {
             $response = $this->transferDomainPaymentService->createExternalTransfer($domainTransfer->domain_name, $request->epp_code);
+            
         } catch (\RuntimeException $exception) {
             return back()->with('transferError', $exception->getMessage());
         }

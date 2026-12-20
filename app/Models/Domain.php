@@ -15,6 +15,7 @@ class Domain extends Model
         'expired' => 'Изтекъл',
         'pending' => 'В процес',
         'neutral' => 'Очаква информация',
+        'expecting_transfer' => 'Очаква трансфер'
     ];
 
     protected $fillable = [
@@ -26,6 +27,12 @@ class Domain extends Model
         'period_in_years',
         'registered_at',
         'expires_at',
+
+        /** Automatic renewal fields. */
+        'stripe_payment_method_id',
+        'auto_renew',
+        'auto_renew_consented_at',
+        'renewal_payment_intent_id',
     ];
 
     protected $casts = [
