@@ -21,6 +21,13 @@
                         <h1>Изберете домейн, който да свържете с вашия уебсайт</h1>
                     </div>
 
+                    @if (session('errorConfig'))
+                        <div class="alert alert-danger" role="alert">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            {{ session('errorConfig') }}
+                        </div>
+                    @endif
+
                     <div id="website-error" class="domain-setup__error" style="display: none;"></div>
 
                     <div class="domain-setup__browser">

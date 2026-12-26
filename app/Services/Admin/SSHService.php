@@ -210,9 +210,10 @@ class SSHService
      *
      * @param string $domainName
      * @param UserHosting $userHosting
-     * @return void
+     * @return bool
+     * @throws \RuntimeException
      */
-    public function configureApache(string $domainName, UserHosting $userHosting): void
+    public function configureApache(string $domainName, UserHosting $userHosting): bool
     {
         $domainName = $this->validateDomain($domainName);
 
@@ -228,87 +229,138 @@ class SSHService
         ];
 
         if (empty($containerName)) {
-            Log::error('Hosting container name is missing.', $context);
-            return;
+            throw new \RuntimeException(
+                "Hosting container name is missing for hosting ID: {$userHosting->id}"
+            );
         }
 
         $documentRoot = "/home/domains/{$domainName}/public_html";
         $configPath = "/etc/apache2/sites-available/{$domainName}.conf";
 
         $apacheConfig = <<<APACHE
-            <VirtualHost *:80>
-                ServerName {$domainName}
-                ServerAlias www.{$domainName}
+        <VirtualHost *:80>
+            ServerName {$domainName}
+            ServerAlias www.{$domainName}
 
-                DocumentRoot {$documentRoot}
+            DocumentRoot {$documentRoot}
 
-                <Directory {$documentRoot}>
-                    Options FollowSymLinks
-                    AllowOverride All
-                    Require all granted
-                </Directory>
+            <Directory {$documentRoot}>
+                Options FollowSymLinks
+                AllowOverride All
+                Require all granted
+            </Directory>
 
-                ErrorLog \${APACHE_LOG_DIR}/{$domainName}_error.log
-                CustomLog \${APACHE_LOG_DIR}/{$domainName}_access.log combined
-            </VirtualHost>
-            APACHE;
+            ErrorLog \${APACHE_LOG_DIR}/{$domainName}_error.log
+            CustomLog \${APACHE_LOG_DIR}/{$domainName}_access.log combined
+        </VirtualHost>
+        APACHE;
 
         $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
         // Create the website directory.
-        $output = $ssh->exec($prefix . 'mkdir -p ' . escapeshellarg($documentRoot));
+        $output = $ssh->exec(
+            $prefix . 'mkdir -p ' . escapeshellarg($documentRoot)
+        );
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::error('Failed to create website directory.', array_merge($context, ['output' => $output]));
-            return;
+            throw new \RuntimeException(
+                "Failed to create website directory for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
 
         // Create the Apache configuration inside the container.
-        $output = $ssh->exec('printf %s ' . escapeshellarg($apacheConfig) . ' | ' . $prefix . 'tee ' . escapeshellarg($configPath) . ' > /dev/null');
+        $output = $ssh->exec(
+            'printf %s ' . escapeshellarg($apacheConfig)
+                . ' | ' . $prefix . 'tee '
+                . escapeshellarg($configPath) . ' > /dev/null'
+        );
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::error('Failed to create Apache configuration.', array_merge($context, ['output' => $output]));
-            return;
+            throw new \RuntimeException(
+                "Failed to create Apache configuration for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
 
         // Enable the Apache virtual host.
-        $output = $ssh->exec($prefix . 'a2ensite ' . escapeshellarg("{$domainName}.conf"));
+        $output = $ssh->exec(
+            $prefix . 'a2ensite ' . escapeshellarg("{$domainName}.conf")
+        );
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::error('Failed to enable Apache configuration.', array_merge($context, ['output' => $output]));
-            return;
+            throw new \RuntimeException(
+                "Failed to enable Apache configuration for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
 
         // Validate the Apache configuration.
         $output = $ssh->exec($prefix . 'apache2ctl configtest');
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::error('Invalid Apache configuration.', array_merge($context, ['output' => $output]));
 
-            $ssh->exec($prefix . 'a2dissite ' . escapeshellarg("{$domainName}.conf"));
+            $exitStatus = $ssh->getExitStatus();
+            $errorOutput = $ssh->getStdError();
+
+            // Disable the invalid Apache configuration.
+            $rollbackOutput = $ssh->exec(
+                $prefix . 'a2dissite ' . escapeshellarg("{$domainName}.conf")
+            );
 
             if ($ssh->getExitStatus() !== 0) {
-                Log::error('Failed to disable invalid Apache configuration.', $context);
+                throw new \RuntimeException(
+                    "Invalid Apache configuration for {$domainName} "
+                        . "and failed to disable it."
+                        . "\nConfiguration exit status: " . $exitStatus
+                        . "\nConfiguration output: " . $output
+                        . "\nConfiguration error: " . $errorOutput
+                        . "\nRollback exit status: " . $ssh->getExitStatus()
+                        . "\nRollback output: " . $rollbackOutput
+                        . "\nRollback error: " . $ssh->getStdError()
+                );
             }
 
-            return;
+            throw new \RuntimeException(
+                "Invalid Apache configuration for {$domainName}."
+                    . "\nExit status: " . $exitStatus
+                    . "\nOutput: " . $output
+                    . "\nError: " . $errorOutput
+            );
         }
 
         // Reload Apache inside the container.
         $output = $ssh->exec($prefix . 'systemctl reload apache2');
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::error('Failed to reload Apache.', array_merge($context, ['output' => $output]));
-            return;
+            throw new \RuntimeException(
+                "Failed to reload Apache for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
 
         Log::info('Apache configuration completed successfully.', $context);
+
+        return true;
     }
 
     /**
      * Configure Nginx on the VPS for the selected hosting container.
+     *
+     * @param string $domainName
+     * @param UserHosting $userHosting
+     * @return bool
+     * @throws RuntimeException
      */
-    public function configureNginx(string $domainName, UserHosting $userHosting): void
+    public function configureNginx(string $domainName, UserHosting $userHosting): bool
     {
         $domainName = $this->validateDomain($domainName);
 
@@ -317,38 +369,39 @@ class SSHService
         $containerName = $userHosting->container_name;
 
         if (empty($containerName)) {
-            throw new RuntimeException('Hosting container name is missing.');
+            throw new RuntimeException(
+                "Hosting container name is missing for {$domainName}."
+            );
         }
 
         // Retrieve the container's IPv4 address.
-        $command = 'sudo -n lxc list ' . escapeshellarg($containerName) . ' -c 4 --format csv';
+        $command = 'sudo -n lxc list '
+            . escapeshellarg($containerName)
+            . ' -c 4 --format csv';
 
         $output = $ssh->exec($command);
 
         if ($ssh->getExitStatus() !== 0) {
-            throw new RuntimeException('Failed to retrieve container IP address.');
+            throw new RuntimeException(
+                "Failed to retrieve container IP address for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
-
 
         $containerIp = preg_split('/\s+/', trim($output))[0];
 
-
         if (!filter_var($containerIp, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
-            throw new RuntimeException('Invalid container IPv4 address.');
+            throw new RuntimeException(
+                "Invalid container IPv4 address for {$domainName}."
+                    . "\nContainer: " . $containerName
+                    . "\nIP address: " . $containerIp
+                    . "\nOutput: " . $output
+            );
         }
 
         $configPath = "/etc/nginx/sites-enabled/{$domainName}.conf";
-
-        // Check whether the configuration already exists.
-        $ssh->exec('test -e ' . escapeshellarg($configPath) . ' || test -L ' . escapeshellarg($configPath));
-
-        if ($ssh->getExitStatus() === 0) {
-            Log::info('An Nginx configuration already exists for this domain: ' . $domainName);
-        }
-
-        if ($ssh->getExitStatus() !== 1) {
-            Log::info('Unable to check the Nginx configuration: ' . $domainName);
-        }
 
         // Generate the Nginx configuration.
         $nginxConfig = <<<NGINX
@@ -370,30 +423,93 @@ class SSHService
         }
         NGINX;
 
-        // Create the Nginx configuration without overwriting an existing file.
-        $command = 'printf %s ' . escapeshellarg($nginxConfig) . ' > ' . escapeshellarg($configPath);
-
-        $ssh->exec('set -C; ' . $command);
+        // Remove any existing Nginx configuration.
+        $output = $ssh->exec(
+            'sudo -n rm -f -- ' . escapeshellarg($configPath)
+        );
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::info('Failed to create Nginx configuration: ' . $domainName);
+            throw new RuntimeException(
+                "Failed to remove existing Nginx configuration for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
+        }
+
+        // Create the new Nginx configuration.
+        $output = $ssh->exec(
+            'printf %s ' . escapeshellarg($nginxConfig)
+                . ' | sudo -n tee '
+                . escapeshellarg($configPath)
+                . ' > /dev/null'
+        );
+
+        if ($ssh->getExitStatus() !== 0) {
+            throw new RuntimeException(
+                "Failed to create Nginx configuration for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
 
         // Validate the Nginx configuration.
         $output = $ssh->exec('sudo -n nginx -t 2>&1');
 
         if ($ssh->getExitStatus() !== 0) {
-            $ssh->exec('rm -- ' . escapeshellarg($configPath));
 
-            Log::info('Invalid Nginx configuration: ' . $domainName);
+            $exitStatus = $ssh->getExitStatus();
+            $errorOutput = $ssh->getStdError();
+
+            // Remove the invalid Nginx configuration.
+            $rollbackOutput = $ssh->exec(
+                'sudo -n rm -f -- ' . escapeshellarg($configPath)
+            );
+
+            if ($ssh->getExitStatus() !== 0) {
+                throw new RuntimeException(
+                    "Invalid Nginx configuration for {$domainName} "
+                        . "and failed to remove it."
+                        . "\nConfiguration exit status: " . $exitStatus
+                        . "\nConfiguration output: " . $output
+                        . "\nConfiguration error: " . $errorOutput
+                        . "\nCleanup exit status: " . $ssh->getExitStatus()
+                        . "\nCleanup output: " . $rollbackOutput
+                        . "\nCleanup error: " . $ssh->getStdError()
+                );
+            }
+
+            throw new RuntimeException(
+                "Invalid Nginx configuration for {$domainName}."
+                    . "\nExit status: " . $exitStatus
+                    . "\nOutput: " . $output
+                    . "\nError: " . $errorOutput
+            );
         }
 
         // Reload Nginx.
-        $ssh->exec('sudo -n systemctl reload nginx');
+        $output = $ssh->exec('sudo -n systemctl reload nginx');
 
         if ($ssh->getExitStatus() !== 0) {
-            Log::info('Failed to reload Nginx: ' . $domainName);
+            throw new RuntimeException(
+                "Failed to reload Nginx for {$domainName}."
+                    . "\nExit status: " . $ssh->getExitStatus()
+                    . "\nOutput: " . $output
+                    . "\nError: " . $ssh->getStdError()
+            );
         }
+
+        Log::info('Nginx configuration completed successfully.', [
+            'domain' => $domainName,
+            'container' => $containerName,
+            'container_ip' => $containerIp,
+            'config_path' => $configPath,
+            'user_hosting_id' => $userHosting->id,
+            'vps_id' => $userHosting->vps_id,
+        ]);
+
+        return true;
     }
 
     /**

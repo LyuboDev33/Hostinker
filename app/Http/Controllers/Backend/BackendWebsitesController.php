@@ -454,12 +454,12 @@ class BackendWebsitesController extends Controller
 
     /**
      * Connect an available domain to an empty website.
+     *
+     * @param Request $request
+     * @param UserHosting $userHosting
      */
     public function connectEmptyWebsite(Request $request, UserHosting $userHosting): RedirectResponse
     {
-        abort_unless($userHosting->user_id === Auth::id(), 403);
-        abort_unless($userHosting->status === UserHosting::STATUS_ACTIVE, 403);
-
         $request->validate([
             'domain' => ['required', 'integer']
         ]);
@@ -477,17 +477,40 @@ class BackendWebsitesController extends Controller
         $domain->domain_name = strtolower(preg_replace('/\s+/', '', $domain->domain_name));
 
         if (!filter_var($domain->domain_name, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
-            return back()->with('error', 'Invalid domain name.');
+            return back()->with('error', 'Невалидно име на домейн.');
         }
 
         // Configure Apache inside the hosting container.
-        $this->sshService->configureApache($domain->domain_name, $userHosting);
+        if (!$this->sshService->configureApache($domain->domain_name, $userHosting)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на Apache.'
+            );
+        }
 
         // Configure Nginx on the VPS.
-        $this->sshService->configureNginx($domain->domain_name, $userHosting);
+        if (!$this->sshService->configureNginx($domain->domain_name, $userHosting)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на Nginx.'
+            );
+        }
+
+        // Assign the necessary Name.com nameservers.
+        if (!$this->dnsService->assignNameservers($domain->domain_name)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на неймсървърите.'
+            );
+        }
 
         // Assign the necessary DNS records.
-        $this->dnsService->assignNecessaryDNSRecords($domain->domain_name, $userHosting->vps);
+        if (!$this->dnsService->assignNecessaryDNSRecords($domain->domain_name, $userHosting->vps)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на DNS записите.'
+            );
+        }
 
         DB::transaction(function () use ($domain, $userHosting) {
             UserWebsite::create([
@@ -504,6 +527,9 @@ class BackendWebsitesController extends Controller
         // Wait for DNS propagation and generate the SSL certificate.
         ConfigureWebsite::dispatch($domain->domain_name, $userHosting->vps);
 
-        return back()->with('success', 'Уебсайтът е конфигуриран успешно. Изчаква се активирането на SSL сертификата.');
+        return back()->with(
+            'success',
+            'Уебсайтът е конфигуриран успешно. Изчаква се активирането на SSL сертификата.'
+        );
     }
 }

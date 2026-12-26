@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Admin\VPS;
 use GuzzleHttp\Client;
+use RuntimeException;
 
 class DNSService
 {
@@ -118,17 +119,135 @@ class DNSService
         return json_decode((string) $response->getBody(), true);
     }
 
+
     /**
-     * Configure the necessary DNS records when a domain is bought.
+     * Assign the necessary Name.com nameservers to a domain.
      *
      * @param string $domainName
-     * @param VPS $vps
-     * @return array
+     * @return bool
+     * @throws RuntimeException
      */
-    public function assignNecessaryDNSRecords(string $domainName, VPS $vps): array
+    public function assignNameservers(string $domainName): bool
     {
         $domainNaming = strtolower(trim($domainName));
 
+        $nameservers = [
+            'ns1.name.com',
+            'ns2.name.com',
+            'ns3.name.com',
+            'ns4.name.com',
+        ];
+
+        $response = $this->client()->post(
+            "/core/v1/domains/{$domainNaming}:setNameservers",
+            [
+                'json' => [
+                    'nameservers' => $nameservers,
+                ],
+            ]
+        );
+
+        if (
+            $response->getStatusCode() < 200 ||
+            $response->getStatusCode() >= 300
+        ) {
+            throw new RuntimeException(
+                "Failed to assign nameservers for {$domainNaming}."
+                    . "\nHTTP status: " . $response->getStatusCode()
+                    . "\nResponse: " . (string) $response->getBody()
+            );
+        }
+
+        return true;
+    }
+
+    /**
+     * Remove all existing DNS records and configure
+     * the necessary DNS records for the selected VPS.
+     *
+     * @param string $domainName
+     * @param VPS $vps
+     * @return bool
+     * @throws RuntimeException
+     */
+    public function assignNecessaryDNSRecords(string $domainName, VPS $vps): bool
+    {
+        $domainNaming = strtolower(trim($domainName));
+
+        $client = $this->client();
+
+        $endpoint = "/core/v1/domains/{$domainNaming}/records";
+
+        if (!filter_var($vps->host, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            throw new RuntimeException(
+                "Invalid VPS IPv4 address: {$vps->host}"
+            );
+        }
+
+        // Retrieve all existing DNS records.
+        $existingRecords = [];
+        $page = 1;
+
+        do {
+            $response = $client->get($endpoint, [
+                'query' => [
+                    'perPage' => 500,
+                    'page' => $page,
+                ],
+            ]);
+
+            if ($response->getStatusCode() !== 200) {
+                throw new RuntimeException(
+                    "Failed to retrieve DNS records for {$domainNaming}."
+                        . "\nHTTP status: " . $response->getStatusCode()
+                        . "\nResponse: " . (string) $response->getBody()
+                );
+            }
+
+            $data = json_decode(
+                (string) $response->getBody(),
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
+
+            $existingRecords = array_merge(
+                $existingRecords,
+                $data['records'] ?? []
+            );
+
+            $page = $data['nextPage'] ?? null;
+        } while (!empty($page));
+
+        // Delete all existing DNS records.
+        foreach ($existingRecords as $record) {
+
+            if (empty($record['id'])) {
+                throw new RuntimeException(
+                    "Missing DNS record ID for {$domainNaming}." . "\nRecord: " . json_encode($record)
+                );
+            }
+
+            $recordId = $record['id'];
+
+            $response = $client->delete(
+                "{$endpoint}/{$recordId}"
+            );
+
+            if (
+                $response->getStatusCode() < 200 ||
+                $response->getStatusCode() >= 300
+            ) {
+                throw new RuntimeException(
+                    "Failed to delete DNS record {$recordId} for {$domainNaming}."
+                        . "\nRecord: " . json_encode($record)
+                        . "\nHTTP status: " . $response->getStatusCode()
+                        . "\nResponse: " . (string) $response->getBody()
+                );
+            }
+        }
+
+        // Define the necessary DNS records.
         $records = [
             [
                 'type' => 'A',
@@ -144,22 +263,27 @@ class DNSService
             ],
         ];
 
-        $responses = [];
-
+        // Create the new DNS records.
         foreach ($records as $record) {
-            $response = $this->client()->post(
-                "/core/v1/domains/{$domainNaming}/records",
-                [
-                    'json' => $record,
-                ]
-            );
 
-            $responses[] = [
-                'status' => $response->getStatusCode(),
-                'response' => json_decode((string) $response->getBody(), true),
-            ];
+            $response = $client->post($endpoint, [
+                'json' => $record,
+            ]);
+
+            if (
+                $response->getStatusCode() < 200 ||
+                $response->getStatusCode() >= 300
+            ) {
+                throw new RuntimeException(
+                    "Failed to create {$record['type']} DNS record for {$domainNaming}."
+                        . "\nHost: " . $record['host']
+                        . "\nAnswer: " . $record['answer']
+                        . "\nHTTP status: " . $response->getStatusCode()
+                        . "\nResponse: " . (string) $response->getBody()
+                );
+            }
         }
 
-        return $responses;
+        return true;
     }
 }
