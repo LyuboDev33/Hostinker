@@ -350,6 +350,7 @@ class BackendWebsitesController extends Controller
      * Show the website file manager.
      *
      * @param string $domainName
+     * @param string|null $path
      */
     public function showFileManager(string $domainName, ?string $path = null)
     {
@@ -367,11 +368,8 @@ class BackendWebsitesController extends Controller
 
         $rootPath = "/home/domains/{$website->domain->domain_name}/public_html";
 
-        $cacheKey = "file-manager:{$website->id}:{$website->user_hosting_id}:directories";
-
-        $files = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($website) {
-            return $this->sshService->getDirectoryContents($website);
-        });
+        // Always retrieve the latest directory structure from the container.
+        $files = $this->sshService->getDirectoryContents($website);
 
         if ($path !== null) {
             $path = trim($path, '/');
@@ -389,7 +387,10 @@ class BackendWebsitesController extends Controller
             foreach ($group as &$item) {
                 $item['is_open'] = $item['type'] === 'directory'
                     && $path !== null
-                    && ($path === $item['relative_path'] || str_starts_with($path, $item['relative_path'] . '/'));
+                    && (
+                        $path === $item['relative_path']
+                        || str_starts_with($path, $item['relative_path'] . '/')
+                    );
             }
 
             unset($item);
@@ -408,11 +409,14 @@ class BackendWebsitesController extends Controller
     /**
      * Show the content of a website file.
      *
+     * @param Request $request
      * @param string $domainName
-     * @param string $path
      */
-    public function showFileContent(string $domainName, string $path)
+    public function showFileContent(Request $request, string $domainName)
     {
+
+        $path = $request->query('path');
+
         $website = UserWebsite::with(['domain', 'userHosting.vps'])
             ->where('user_id', Auth::id())
             ->whereHas('domain', function ($query) use ($domainName) {

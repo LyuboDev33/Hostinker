@@ -414,10 +414,6 @@ function deployFile($) {
 
     const bytes = new TextEncoder().encode(content);
 
-    if (bytes.length > 32768) {
-        alert('The file exceeds the current 32 KB limit.');
-        return;
-    }
 
     const encodedContent = btoa(String.fromCharCode(...bytes));
 
@@ -426,7 +422,7 @@ function deployFile($) {
 
     $.ajax({
         url: url,
-        type: 'PUT',
+        type: 'POST',
         dataType: 'json',
 
         data: {
@@ -437,11 +433,17 @@ function deployFile($) {
 
         success: function (response) {
 
+            console.log(response);
+
+
             alert(response.message);
 
         },
 
         error: function (xhr) {
+
+            console.log(xhr);
+
 
             alert(xhr.responseJSON?.message || 'Unable to deploy the file.');
 

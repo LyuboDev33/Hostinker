@@ -162,5 +162,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
 
     {{-- FOLDER OPEN / CLOSE --}}
-    <script src="/assets/js/dashboard/files.js"></script>
+   <script src="{{ asset('assets/js/dashboard/files.js') }}?v={{ filemtime(public_path('assets/js/dashboard/files.js')) }}"></script>
 </x-websites>

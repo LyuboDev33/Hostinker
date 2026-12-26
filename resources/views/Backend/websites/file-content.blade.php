@@ -96,7 +96,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/loader.js"></script>
   {{-- FOLDER OPEN / CLOSE --}}
-    <script src="/assets/js/dashboard/files.js"></script>
+    <script src="{{ asset('assets/js/dashboard/files.js') }}?v={{ filemtime(public_path('assets/js/dashboard/files.js')) }}"></script>
 
     <script>
         jQuery(document).ready(function($) {

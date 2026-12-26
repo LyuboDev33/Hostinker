@@ -162,7 +162,7 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/files/{domainName}/delete-file', [BackendFilesController::class, 'deleteFile'])
                     ->name('backend.files.delete-file');
 
-                Route::put('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])
+                Route::post('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])
                     ->name('backend.files.save-file');
 
                 Route::post('/files/{domainName}/upload-file', [BackendFilesController::class, 'uploadFile'])
@@ -199,8 +199,7 @@ Route::middleware('auth')->group(function () {
 
 
             // File manager
-            Route::get('/files/{domainName}/content/{path}', [BackendWebsitesController::class, 'showFileContent'])
-                ->where('path', '.*')
+            Route::get('/files/{domainName}/content', [BackendWebsitesController::class, 'showFileContent'])
                 ->name('backend.files.content');
 
             Route::get('/files/{domainName}/{path?}', [BackendWebsitesController::class, 'showFileManager'])
