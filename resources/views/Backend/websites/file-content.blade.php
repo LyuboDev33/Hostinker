@@ -1,4 +1,4 @@
-<x-backend>
+<x-websites>
 
     @section('SEO')
         <title>{{ $fileName }} - File Manager</title>
@@ -102,7 +102,7 @@
         jQuery(document).ready(function($) {
 
             initiateMonacoEditor();
-            
+
             $('#deploy-file').on('click', function() {
                 deployFile($);
             });
@@ -150,4 +150,4 @@
 
 
 
-</x-backend>
+</x-websites>

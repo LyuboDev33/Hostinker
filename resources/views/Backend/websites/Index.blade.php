@@ -5,7 +5,7 @@
     @endsection
 
     <section class="backend-domains">
-        <div class="container">
+        <div class="p-5">
 
             <div class="backend-domains__header">
 
@@ -62,7 +62,7 @@
 
                             </div>
 
-                            <div class="backend-hosting-group__actions">
+                            <div class="backend-hosting-group__actions d-lg-flex gap-lg-2">
 
                                 <span class="backend-hosting-group__storage">
                                     <i class="fa-solid fa-hard-drive"></i>

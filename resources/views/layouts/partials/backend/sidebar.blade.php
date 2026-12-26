@@ -46,6 +46,12 @@
 
                     <ul class="dashboard-sidebar__submenu">
 
+                        <li>
+                            <a href="{{ route('super_admin.xml.view') }}"
+                                class="{{ request()->routeIs('super_admin.vps.*') ? 'is-active' : '' }}">
+                                Одиторски файлове
+                            </a>
+                        </li>
 
                         <li>
                             <a href="{{ route('super_admin.vps.index') }}"
@@ -60,6 +66,8 @@
                                 Хостинг планове
                             </a>
                         </li>
+
+
 
 
                         <li>
@@ -193,10 +201,11 @@
 
 
             {{-- Hosting --}}
-            <li class="dashboard-sidebar__item-has-children {{ request()->routeIs('backend.hosting-plan.*') ? 'is-open' : '' }}">
+            <li
+                class="dashboard-sidebar__item-has-children {{ request()->routeIs('backend.hosting-plan.*') ? 'is-open' : '' }}">
 
                 <button type="button"
-                    class="dashboard-sidebar__menu-toggle"
+                    class="dashboard-sidebar__menu-toggle {{ request()->routeIs('backend.hosting-plan.*') ? 'is-active' : '' }}"
                     data-sidebar-submenu>
 
                     <span class="dashboard-sidebar__menu-main">

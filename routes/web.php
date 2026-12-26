@@ -103,10 +103,25 @@ Route::middleware('auth')->group(function () {
      */
     Route::prefix('websites')->group(function () {
 
-        Route::get('/', [BackendWebsitesController::class, 'index'])->name('backend.websites.index');
+        Route::get('/', [BackendWebsitesController::class, 'index'])
+            ->name('backend.websites.index');
 
         /** Routes that require active hosting */
         Route::middleware(['active.hosting'])->group(function () {
+
+            // SSH access
+            Route::prefix('ssh-access')->group(function () {
+
+                Route::get('/{domainName}', [BackendWebsitesController::class, 'sshAccess'])
+                    ->name('backend.websites.ssh-access');
+
+                Route::post('/{userHosting}/enable', [BackendWebsitesController::class, 'enableSSH'])
+                    ->name('backend.websites.enable-ssh');
+
+                Route::post('/{userHosting}/password', [BackendWebsitesController::class, 'updateSSHPassword'])
+                    ->name('backend.websites.update-ssh-password');
+            });
+
 
             // Website types
             Route::prefix('website-type')->group(function () {
@@ -154,6 +169,8 @@ Route::middleware('auth')->group(function () {
                     ->name('backend.files.upload-file');
             });
 
+
+            // PHP configuration
             Route::get('/php-configuration/{domainName}', [BackendWebsitesController::class, 'phpConfig'])
                 ->name('backend.websites.php-configuration');
 
@@ -161,10 +178,9 @@ Route::middleware('auth')->group(function () {
                 ->name('backend.websites.update-php-configuration');
 
 
+            // Database management
+            Route::prefix('databases')->group(function () {
 
-            Route::prefix('/databases')->group(function () {
-
-                // Database management
                 Route::get('/{domainName}', [BackendDatabaseController::class, 'database'])
                     ->name('backend.websites.database');
 
@@ -179,9 +195,7 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/{domainName}/phpmyadmin/{database}', [BackendDatabaseController::class, 'phpMyAdmin'])
                     ->name('backend.databases.phpmyadmin');
-
-
-                });
+            });
 
 
             // File manager
@@ -195,7 +209,7 @@ Route::middleware('auth')->group(function () {
 
 
             // Website overview
-            Route::get('/{website}', [BackendWebsitesController::class, 'show'])
+            Route::get('/{domainName}', [BackendWebsitesController::class, 'show'])
                 ->name('backend.websites.show');
         });
     });

@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\ConfigureWebsite;
+use App\Models\Admin\VPS;
 use App\Models\Dashboard\UserWebsite;
 use App\Models\Domain;
 use App\Models\UserHosting;
 use App\Services\Admin\SSHService;
 use App\Services\DNSService;
+use App\Services\DomainService;
 use App\Services\HostingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,13 +18,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\View\View;
 
 class BackendWebsitesController extends Controller
 {
     public function __construct(
         private SSHService $sshService,
         private HostingService $hostingService,
-        private DNSService $domainService
+        private DNSService $dnsService,
+        private DomainService $domainService
     ) {}
 
 
@@ -41,6 +45,12 @@ class BackendWebsitesController extends Controller
         ]);
     }
 
+    /**
+     * Create a wordpress website
+     *
+     * @param UserHosting $userHosting
+     * @return RedirectResponse
+     */
     public function createWordPressView(UserHosting $userHosting)
     {
         abort_unless($userHosting->user_id === Auth::id(), 403);
@@ -56,6 +66,180 @@ class BackendWebsitesController extends Controller
             'availableDomains' => $availableDomains,
             'userHosting' => $userHosting,
         ]);
+    }
+
+    /**
+     * Show the SSH page view.
+     *
+     * @param Request $request
+     * @return View
+     */
+    public function sshAccess(Request $request, string $domainName): View
+    {
+        $website = Domain::where('domain_name', $domainName)
+            ->where('user_id', $request->user()->id)
+            ->firstOrFail();
+
+        $userHosting = UserHosting::with('vps')
+            ->where('user_id', $request->user()->id)
+            ->where('status', UserHosting::STATUS_ACTIVE)
+            ->firstOrFail();
+
+        return view('Backend.websites.ssh-access', [
+            'website' => $website,
+            'userHosting' => $userHosting,
+            'sshUsername' => 'ubuntu',
+        ]);
+    }
+
+    /**
+     * Enable SSH access for the selected hosting instance.
+     *
+     * @param UserHosting $userHosting
+     * @return RedirectResponse
+     */
+
+    public function enableSSH(UserHosting $userHosting): RedirectResponse
+    {
+
+        try {
+
+            DB::transaction(function () use ($userHosting) {
+
+                $vps = VPS::lockForUpdate()
+                    ->findOrFail($userHosting->vps_id);
+
+                $userHosting = UserHosting::lockForUpdate()
+                    ->findOrFail($userHosting->id);
+
+                if ($userHosting->ssh_port !== null) {
+                    return;
+                }
+
+                /** Generate the next SSH port. */
+                $lastPort = UserHosting::where('vps_id', $vps->id)
+                    ->max('ssh_port');
+
+                $sshPort = max(65003, (int) $lastPort + 1);
+
+                if ($sshPort > 65535) {
+                    throw new \RuntimeException('Няма свободни SSH портове.');
+                }
+
+                $containerName = escapeshellarg($userHosting->container_name);
+
+                /** Attempt to create the SSH proxy. */
+                try {
+
+                    $this->sshService->persistentSSH(
+                        $vps,
+                        "sudo -n lxc config device add {$containerName} ssh proxy "
+                            . "listen=tcp:0.0.0.0:{$sshPort} connect=tcp:127.0.0.1:22"
+                    );
+                } catch (\RuntimeException $exception) {
+
+                    /** If the device already exists, retrieve its port. */
+                    if (!str_contains($exception->getMessage(), 'The device already exists')) {
+                        throw $exception;
+                    }
+
+                    $existingPort = $this->sshService->persistentSSH(
+                        $vps,
+                        "sudo -n lxc config device get {$containerName} ssh listen"
+                    );
+
+                    $sshPort = filter_var(
+                        str_replace('tcp:0.0.0.0:', '', trim($existingPort)),
+                        FILTER_VALIDATE_INT
+                    );
+
+                    if (!$sshPort || $sshPort > 65535 || $sshPort < 1) {
+                        throw new \RuntimeException('Невалиден SSH порт.');
+                    }
+                }
+
+                /** Allow the port through the firewall. */
+                $this->sshService->persistentSSH(
+                    $vps,
+                    "sudo -n ufw allow {$sshPort}/tcp"
+                );
+
+                /** Save the SSH port. */
+                $userHosting->update([
+                    'ssh_port' => $sshPort,
+                ]);
+            });
+
+            return back()->with(
+                'success',
+                'SSH достъпът беше конфигуриран успешно.'
+            );
+        } catch (\Exception $exception) {
+
+            report($exception);
+
+            return back()->with(
+                'error',
+                'Възникна грешка при конфигурирането на SSH достъпа.'
+            );
+        }
+    }
+
+
+    /**
+     * Update the SSH password for the selected hosting instance.
+     *
+     * @param Request $request
+     * @param UserHosting $userHosting
+     * @return RedirectResponse
+     */
+    public function updateSSHPassword(
+        Request $request,
+        UserHosting $userHosting
+    ): RedirectResponse {
+
+
+        $validated = $request->validate([
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'max:128',
+                'confirmed',
+                'not_regex:/[\r\n\x00]/',
+            ],
+        ]);
+
+        try {
+
+            if ($userHosting->ssh_port === null) {
+                throw new \RuntimeException('SSH достъпът не е активиран.');
+            }
+
+            $vps = $userHosting->vps;
+
+            $containerName = escapeshellarg($userHosting->container_name);
+
+            /** Update the password inside the container. */
+            $this->sshService->persistentPhpMyAdminSSH(
+                $vps,
+                "sudo -n lxc exec {$containerName} --mode=non-interactive -- chpasswd",
+                "ubuntu:" . $validated['password'] . "\n"
+            );
+
+            return back()->with(
+                'success',
+                'SSH паролата беше променена успешно.'
+            );
+        } catch (\Exception $exception) {
+
+            report($exception);
+
+            return back()->with(
+                'error',
+                'Възникна грешка при промяната на SSH паролата.'
+            );
+        }
     }
 
     /*
@@ -91,8 +275,11 @@ class BackendWebsitesController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
+        $transferMessage = $this->domainService->synchronizeTransferStatus($domain);
+
         return view('Backend.websites.show', [
-            'website' => $domain
+            'website' => $domain,
+            'transferMessage' => $transferMessage,
         ]);
     }
 
@@ -300,7 +487,7 @@ class BackendWebsitesController extends Controller
         $this->sshService->configureNginx($domain->domain_name, $userHosting);
 
         // Assign the necessary DNS records.
-        $this->domainService->assignNecessaryDNSRecords($domain->domain_name, $userHosting->vps);
+        $this->dnsService->assignNecessaryDNSRecords($domain->domain_name, $userHosting->vps);
 
         DB::transaction(function () use ($domain, $userHosting) {
             UserWebsite::create([
@@ -308,7 +495,7 @@ class BackendWebsitesController extends Controller
                 'domain_id' => $domain->id,
                 'user_hosting_id' => $userHosting->id,
                 'type' => UserWebsite::TYPE_CUSTOM,
-                'status' => UserWebsite::STATUS_PENDING,
+                'status' => UserWebsite::STATUS_ACTIVE,
             ]);
 
             $domain->update(['is_used' => true]);

@@ -21,12 +21,14 @@ class DomainCronController extends Controller
 
     /**
      * Check all registered domains for upcoming renewals.
+     *
+     * @param Request $request
      */
     public function renewDomains(Request $request)
     {
         $secret = (string) env('CRON_JOB_SECRET');
 
-        abort_unless($secret !== '' &&hash_equals($secret, (string) $request->bearerToken()), 403);
+        abort_unless($secret !== '' && hash_equals($secret, (string) $request->bearerToken()), 403);
 
         $domains = Domain::get();
 
@@ -127,7 +129,6 @@ class DomainCronController extends Controller
                     'payment_intent_id' => $paymentIntent->id,
                     'status' => $paymentIntent->status,
                 ]);
-
             } catch (\Exception $exception) {
 
                 Log::error('Domain automatic renewal failed.', [
@@ -143,6 +144,30 @@ class DomainCronController extends Controller
         return response()->json([
             'success' => true,
             'domains_count' => $domains->count(),
+        ]);
+    }
+
+    /**
+     * Synchronize all pending domain transfers.
+     */
+    public function synchronizeDomainTransfers()
+    {
+        $domains = Domain::where('status', Domain::STATUSES['expecting_transfer'])->get();
+
+        foreach ($domains as $domain) {
+
+            try {
+
+                $this->domainService->synchronizeTransferStatus($domain);
+            } catch (\Exception $exception) {
+
+                report($exception);
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            'domains_checked' => $domains->count(),
         ]);
     }
 }

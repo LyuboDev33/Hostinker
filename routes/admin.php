@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AuditFileController;
 use App\Http\Controllers\Admin\BlogAdminController;
 use App\Http\Controllers\Admin\HostingAdminController;
 use App\Http\Controllers\Admin\VPSAdminController;
@@ -9,6 +10,13 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth', 'super_admin'])->group(function () {
 
     Route::prefix('/admin')->group(function () {
+
+        /** All XML routing */
+        Route::prefix('/xml')->group(function () {
+            Route::get('/', [AuditFileController::class, 'xml'])->name('super_admin.xml.view');
+            Route::get('/download-xml', [AuditFileController::class, 'downloadStaticXML'])->name('super_admin.xml.download');
+
+        });
 
         /** Hosting plans */
         Route::prefix('/hosting')->group(function() {

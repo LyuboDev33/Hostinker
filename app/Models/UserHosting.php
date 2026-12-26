@@ -33,6 +33,7 @@ class UserHosting extends Model
         'vps_id',
         'stripe_subscription_id',
         'storage_gb',
+        'ssh_port',
         'container_name',
         'starts_at',
         'last_paid_at',

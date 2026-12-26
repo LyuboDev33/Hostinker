@@ -16,6 +16,13 @@
                 </div>
             </div>
 
+            @if (!empty($transferMessage))
+                <div class="alert alert-warning mb-4" role="alert">
+                    <i class="fa-solid fa-circle-info me-2"></i>
+                    {{ $transferMessage }}
+                </div>
+            @endif
+
             <div class="domain-manage__grid">
 
                 {{-- LEFT COLUMN --}}

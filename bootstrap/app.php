@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\ActiveHostingMiddleware;
 use App\Http\Middleware\SuperAdminMiddleware;
+use App\Http\Middleware\VerifyRecaptchaMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -16,8 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->preventRequestForgery(except: ['api/v1/webhooks/namecom']);
         $middleware->alias([
-            'super_admin' => SuperAdminMiddleware::class,
+            'super_admin'    => SuperAdminMiddleware::class,
             'active.hosting' => ActiveHostingMiddleware::class,
+            'recaptcha'      => VerifyRecaptchaMiddleware::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Domain;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
 use Illuminate\Support\Facades\Log;
@@ -512,5 +513,42 @@ class DomainService
         );
 
         return json_decode((string) $response->getBody(), true);
+    }
+
+    /**
+     * Synchronize the status of an external domain transfer.
+     * Note: This method is used in a Cron job so that it could check whether a domain is ready and change the status
+     *
+     *
+     * @param Domain $domain
+     * @return string|null
+     */
+    public function synchronizeTransferStatus(Domain $domain): ?string
+    {
+        if ($domain->status !== Domain::STATUSES['expecting_transfer']) {
+            return null;
+        }
+
+        $domainData = $this->retrieveDomainData($domain->domain_name);
+        $transferData = $this->retrieveTransferStatus($domain->domain_name);
+
+        /** The transfer is still pending. */
+        if (($domainData['message'] ?? null) === 'Not Found' && ($transferData['status'] ?? null) === 'pending_transfer') {
+            return 'Трансферът на вашия домейн все още е в процес на обработка.';
+        }
+
+        /** The transfer has been completed successfully. */
+        if (($domainData['domainName'] ?? null) === $domain->domain_name && ($transferData['status'] ?? null) === 'completed') {
+
+            $domain->update([
+                'status' => Domain::STATUSES['active'],
+                'registered_at' => $domainData['createDate'] ?? $domain->registered_at,
+                'expires_at' => $domainData['expireDate'] ?? $domain->expires_at,
+            ]);
+
+            return null;
+        }
+
+        return 'Все още няма потвърждение за успешно завършен трансфер.';
     }
 }

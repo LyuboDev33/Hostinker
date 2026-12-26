@@ -1,4 +1,4 @@
-<x-backend>
+<x-websites>
 
     @section('SEO')
         <title>Управление на бази данни | HostFox</title>
@@ -576,4 +576,4 @@
         });
     </script>
 
-</x-backend>
+</x-websites>

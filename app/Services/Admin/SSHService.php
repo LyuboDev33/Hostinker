@@ -53,6 +53,21 @@ class SSHService
             'StrictHostKeyChecking=yes',
             '-o',
             'ConnectTimeout=10',
+
+            // Persistent SSH connection
+            '-o',
+            'ControlMaster=auto',
+            '-o',
+            'ControlPersist=600',
+            '-o',
+            'ControlPath=~/.ssh/hostfox-%C',
+
+            // Keep the connection alive
+            '-o',
+            'ServerAliveInterval=30',
+            '-o',
+            'ServerAliveCountMax=3',
+
             '-p',
             (string) $vps->port,
             "{$vps->username}@{$vps->host}",

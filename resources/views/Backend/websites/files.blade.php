@@ -1,4 +1,4 @@
-<x-backend>
+<x-websites>
 
     @section('SEO')
         <title>File Manager - {{ $domain->domain_name }}</title>
@@ -163,4 +163,4 @@
 
     {{-- FOLDER OPEN / CLOSE --}}
     <script src="/assets/js/dashboard/files.js"></script>
-</x-backend>
+</x-websites>

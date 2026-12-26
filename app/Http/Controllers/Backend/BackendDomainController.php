@@ -130,7 +130,13 @@ class BackendDomainController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        return view('Backend.domains.Show', compact('domain'));
+        $transferMessage = $this->domainService->synchronizeTransferStatus($domain);
+
+
+        return view('Backend.domains.Show', [
+            'domain' => $domain,
+            'transferMessage' => $transferMessage,
+        ]);
     }
 
     /**

@@ -31,6 +31,8 @@ return new class extends Migration
 
             $table->unsignedInteger('storage_gb');
 
+            $table->integer('ssh_port')->nullable();
+
             // Stripe subscription
             $table->string('stripe_subscription_id')->nullable()->unique();
 
@@ -46,8 +48,8 @@ return new class extends Migration
             $table->string('status')->default(UserHosting::STATUS_ACTIVE);
 
             $table->timestamps();
-
-            $table->unique(['vps_id', 'container_name']);
+            
+            $table->unique(['vps_id', 'ssh_port']);
             $table->index(['status', 'expires_at']);
             $table->index(['status', 'deletion_due_at']);
         });

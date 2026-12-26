@@ -1975,16 +1975,17 @@ input:-webkit-autofill:active {
     padding: 11px 18px;
     border-radius: 9px;
     background: #edf2ff;
-    color: #355fd1;
+    color: white;
     font-size: 13px;
     font-weight: 700;
     text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease;
+    background: linear-gradient(180deg, rgb(131, 109, 228) 0%, rgb(111, 88, 213) 100%);
 }
 
 .backend-domain-card__manage:hover {
-    background: #355fd1;
     color: #ffffff;
+    transition: 0.5s;
 }
 
 .backend-domain-card__visit {
@@ -3340,7 +3341,33 @@ body.hosting-is-loading .hosting__loading-overlay {
     isolation: isolate;
     overflow: hidden;
     padding: 160px 0 130px;
-    background: radial-gradient(ellipse at 10% 70%, rgb(185 157 255 / 0%), transparent 55%), radial-gradient(ellipse at 90% 20%, rgb(0 0 0 / 45%), transparent 55%), linear-gradient(120deg, #211b38, #0b0034 50%, #000000)
+    background: radial-gradient(
+            circle at 100% 0%,
+            rgba(162, 124, 255, 0.28),
+            #00000099 45%
+        ),
+        radial-gradient(
+            circle at 0% 100%,
+            rgba(111, 86, 218, 0.22),
+            transparent 50%
+        ),
+        linear-gradient(145deg, #251940, #3c286e);
+}
+
+.hf-sh-hero::before {
+    width: 650px;
+    height: 650px;
+    top: -350px;
+    right: -180px;
+    box-shadow: rgba(255, 255, 255, 0.024) 0px 0px 0px 45px, rgba(255, 255, 255, 0.016) 0px 0px 0px 90px;
+}
+
+.hf-sh-hero::after {
+        width: 500px;
+    height: 500px;
+    bottom: -350px;
+    left: -150px;
+    box-shadow: rgba(255, 255, 255, 0.024) 0px 0px 0px 45px, rgba(255, 255, 255, 0.016) 0px 0px 0px 90px;
 }
 
 .hf-sh-hero::before,
@@ -4671,8 +4698,8 @@ body.hosting-is-loading .hosting__loading-overlay {
 
 
 .tgmenu__main-menu>.navigation {
-    gap: 10px;
     align-items: center;
+    padding-left: 5px;
 }
 
 .tgmenu__main-menu>.navigation>li {
@@ -4712,6 +4739,13 @@ body.hosting-is-loading .hosting__loading-overlay {
 .tgmenu__main-menu>.navigation>li>a:active {
     transform: none;
     color: #ffffff !important;
+}
+
+
+@media (min-width: 1200px) {
+    .tgmenu__main-menu>.navigation {
+        padding-left: 30px;
+    }
 }
 
 

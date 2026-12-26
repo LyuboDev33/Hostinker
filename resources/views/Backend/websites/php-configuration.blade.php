@@ -1,4 +1,4 @@
-<x-backend>
+<x-websites>
 
     @section('SEO')
         <title>PHP Configuration | HostFox</title>
@@ -369,4 +369,4 @@
 
     </section>
 
-</x-backend>
+</x-websites>

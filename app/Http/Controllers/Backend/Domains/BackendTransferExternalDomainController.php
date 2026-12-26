@@ -124,7 +124,7 @@ class BackendTransferExternalDomainController
 
         try {
             $response = $this->transferDomainPaymentService->createExternalTransfer($domainTransfer->domain_name, $request->epp_code);
-            
+
         } catch (\RuntimeException $exception) {
             return back()->with('transferError', $exception->getMessage());
         }

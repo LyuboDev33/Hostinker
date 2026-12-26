@@ -4,7 +4,7 @@
     <div id="header-fixed-height"></div>
 
     <div id="sticky-header" class="tg-header__area tg-header__area-two">
-        <div class="container-md p-0 m-0 px-sm-3 mx-sm-auto">
+        <div class="container p-0 m-0 px-sm-3 mx-sm-auto">
             <div class="d-flex">
                 <div class="col-12">
                     <div class="tgmenu__wrap">
@@ -13,10 +13,10 @@
                             <div class="tgmenu__navbar-wrap tgmenu__main-menu">
 
                                 <div class="logo d-flex align-items-center">
-                                    <x-logo width="180" mobileWidth="200" />
+                                    <x-logo width="150" mobileWidth="200" />
                                 </div>
 
-                                <ul class="navigation d-none d-lg-flex">
+                                <ul class="navigation d-none d-lg-flex mb-0">
 
                                     <li><a href="/">Начало</a></li>
 
@@ -161,7 +161,7 @@
                             </div>
 
                             <!-- Desktop authentication -->
-                            <div class="tgmenu__action tgmenu__action-two d-none d-xl-block">
+                            <div class="tgmenu__action tgmenu__action-two d-none d-xl-flex">
 
                                 <ul class="list-wrap">
 
@@ -176,29 +176,27 @@
                                         <li class="header-btn">
                                             <a href="{{ route('login') }}" class="tg-btn tg-btn-two">
                                                 <i class="fa-solid fa-right-to-bracket"></i>
-                                                Вход
+                                                ВХОД
                                             </a>
                                         </li>
 
-                                        <li class="header-btn">
-                                            <a href="{{ route('register') }}" class="tg-btn tg-btn-two">
-                                                <i class="fa-solid fa-right-to-bracket"></i>
-                                                Регистрация
-                                            </a>
-                                        </li>
+
+
                                     @endauth
 
                                 </ul>
 
                             </div>
 
-                            <!-- Shopping cart -->
+                                       <!-- Shopping cart -->
                             <a href="{{ route('domain.cart') }}" class="header-cart">
                                 <i class="fa-solid fa-basket-shopping header-cart__icon"></i>
                                 <span class="header-cart__count">
                                     {{ session()->has('cart.domain') ? 1 : 0 }}
                                 </span>
                             </a>
+
+
 
                             <!-- Mobile hamburger -->
                             <button type="button" class="hf-mobile-toggler" aria-label="Отвори менюто"

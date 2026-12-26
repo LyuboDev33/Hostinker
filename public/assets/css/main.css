@@ -975,7 +975,7 @@ textarea {
 @media (max-width: 1199px) {
 
     .hf-home-hero {
-        padding: 85px 0;
+        padding: 120px 0;
     }
 
     .hf-home-content h1 {
@@ -2586,7 +2586,7 @@ textarea {
     display: none;
 }
 
-@media (max-width: 991.98px) {
+@media (max-width: 1200px) {
 
     .hf-mobile-toggler {
         display: block;
@@ -3504,7 +3504,7 @@ textarea {
     color: var(--tg-theme-primary-3);
 }
 
-.tgmenu__nav {
+/* .tgmenu__nav {
     display: -webkit-box;
     display: -moz-box;
     display: -ms-flexbox;
@@ -3513,12 +3513,17 @@ textarea {
     align-items: center;
     flex-wrap: wrap;
     justify-content: flex-start;
-}
+} */
 
 @media (max-width: 991.98px) {
     .tgmenu__nav {
         justify-content: space-between;
     }
+}
+
+.tgmenu__nav {
+        display: flex;
+    align-items: center;
 }
 
 .tgmenu__nav .logo img {
@@ -3536,15 +3541,16 @@ textarea {
 }
 
 .tgmenu__navbar-wrap>ul {
-    display: -webkit-box;
+    /* display: -webkit-box;
     display: -moz-box;
     display: -ms-flexbox;
     display: -webkit-flex;
-    display: flex;
-    padding: 0;
-    flex-direction: row;
-    flex-wrap: wrap;
-    margin: 0 auto;
+    display: flex; */
+    /* padding: 0; */
+    /* flex-direction: row;
+    flex-wrap: wrap; */
+    gap: 10px;
+    /* margin: 0 auto; */
 }
 
 .tgmenu__navbar-wrap>ul li {
@@ -3693,7 +3699,7 @@ textarea {
 
 .tgmenu__action>ul li {
     position: relative;
-    margin-left: 10px;
+    margin-right: 8px;
     flex: 0 0 auto;
 }
 
@@ -16088,7 +16094,7 @@ textarea {
 
 .transparent-header .tgmenu__wrap {
     position: relative;
-    padding: 10px 28px;
+    padding: 10px 24px;
     background: rgba(255, 255, 255);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
@@ -16101,7 +16107,7 @@ textarea {
 
 .transparent-header .tgmenu__nav {
     min-height: 78px;
-    gap: 20px;
+    gap: 5px;
 }
 
 .transparent-header .tgmenu__main-menu .navigation > li > a {
@@ -16277,9 +16283,6 @@ textarea {
 
 @media (max-width: 991.98px) {
 
-    .transparent-header .tg-header__area-two > .container {
-        width: calc(100% - 24px);
-    }
 
     .transparent-header .tgmenu__nav {
         min-height: 70px;
