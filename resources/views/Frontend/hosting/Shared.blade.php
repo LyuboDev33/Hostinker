@@ -62,7 +62,7 @@
                         <div class="hf-sh-trust">
                             <div><i class="fa-solid fa-server"></i><span><strong>99,9% достъпност</strong>Надеждна
                                     инфраструктура</span></div>
-                            
+
                             <div><i class="fa-solid fa-headset"></i><span><strong>24/7 поддръжка</strong>Винаги до
                                     вас</span></div>
                         </div>
@@ -336,6 +336,30 @@
 
                                                     <span>
                                                         Лесен за използване контролен панел
+                                                    </span>
+
+                                                </div>
+
+                                            </li>
+
+                                            <li>
+                                                <div class="icon">
+
+                                                    <svg width="15" height="12" viewBox="0 0 15 12"
+                                                        fill="none" xmlns="http://www.w3.org/2000/svg">
+
+                                                        <path d="M1.16797 6.00016L5.33464 10.1668L13.668 1.8335"
+                                                            stroke="currentColor" stroke-width="2"
+                                                            stroke-linecap="round" stroke-linejoin="round" />
+
+                                                    </svg>
+
+                                                </div>
+
+                                                <div class="content">
+
+                                                    <span>
+                                                        Подходящ за Wordpress 
                                                     </span>
 
                                                 </div>

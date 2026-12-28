@@ -62,7 +62,7 @@ class BackendWebsitesController extends Controller
             'is_used' => false,
         ])->get();
 
-        return view('Backend.websites.create-website', [
+        return view('Backend.websites.create-wordpress-website', [
             'availableDomains' => $availableDomains,
             'userHosting' => $userHosting,
         ]);
@@ -352,8 +352,10 @@ class BackendWebsitesController extends Controller
      * @param string $domainName
      * @param string|null $path
      */
-    public function showFileManager(string $domainName, ?string $path = null)
-    {
+    public function showFileManager(
+        string $domainName,
+        ?string $path = null
+    ) {
         $website = UserWebsite::with(['domain', 'userHosting.vps'])
             ->where('user_id', Auth::id())
             ->whereHas('domain', function ($query) use ($domainName) {
@@ -366,43 +368,50 @@ class BackendWebsitesController extends Controller
             })
             ->firstOrFail();
 
-        $rootPath = "/home/domains/{$website->domain->domain_name}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$website->domain->domain_name}/public_html";
 
-        // Always retrieve the latest directory structure from the container.
-        $files = $this->sshService->getDirectoryContents($website);
+        $files = $this->sshService->getDirectoryContents(
+            $website,
+            $path
+        );
 
-        if ($path !== null) {
-            $path = trim($path, '/');
+        $currentPath = trim($path ?? '', '/');
 
-            $directoryExists = collect($files[dirname($path)] ?? [])
-                ->contains(function ($item) use ($path) {
-                    return $item['type'] === 'directory'
-                        && $item['relative_path'] === $path;
-                });
+        $parentPath = $currentPath !== ''
+            ? dirname($currentPath)
+            : null;
 
-            abort_unless($directoryExists, 404);
+        if ($parentPath === '.') {
+            $parentPath = '';
         }
 
-        foreach ($files as &$group) {
-            foreach ($group as &$item) {
-                $item['is_open'] = $item['type'] === 'directory'
-                    && $path !== null
-                    && (
-                        $path === $item['relative_path']
-                        || str_starts_with($path, $item['relative_path'] . '/')
-                    );
+        // Generate directory breadcrumbs.
+        $breadcrumbs = [];
+        $breadcrumbPath = '';
+
+        foreach (explode('/', $currentPath) as $segment) {
+            if ($segment === '') {
+                continue;
             }
 
-            unset($item);
-        }
+            $breadcrumbPath = $breadcrumbPath === ''
+                ? $segment
+                : "{$breadcrumbPath}/{$segment}";
 
-        unset($group);
+            $breadcrumbs[] = [
+                'name' => $segment,
+                'path' => $breadcrumbPath,
+            ];
+        }
 
         return view('Backend.websites.files', [
             'website' => $website,
             'domain' => $website->domain,
             'files' => $files,
             'rootPath' => $rootPath,
+            'currentPath' => $currentPath,
+            'parentPath' => $parentPath,
+            'breadcrumbs' => $breadcrumbs,
         ]);
     }
 
@@ -534,6 +543,128 @@ class BackendWebsitesController extends Controller
         return back()->with(
             'success',
             'Уебсайтът е конфигуриран успешно. Изчаква се активирането на SSL сертификата.'
+        );
+    }
+
+
+    /**
+     * Connect an available domain and install a WordPress website.
+     *
+     * @param Request $request
+     * @param UserHosting $userHosting
+     * @return RedirectResponse
+     */
+    public function connectWordPressWebsite(
+        Request $request,
+        UserHosting $userHosting
+    ): RedirectResponse {
+        $request->validate([
+            'domain' => ['required', 'integer'],
+            'admin_email' => ['required', 'email', 'max:255'],
+            'admin_password' => ['required', 'string', 'min:8', 'max:128'],
+            'language' => ['required', 'in:bg_BG,en_US'],
+        ]);
+
+        abort_unless(
+            $userHosting->user_id === Auth::id() &&
+                $userHosting->status === 'active',
+            403
+        );
+
+        $domain = Domain::where([
+            'id' => $request->domain,
+            'user_id' => Auth::id(),
+            'status' => Domain::STATUSES['active'],
+        ])->firstOrFail();
+
+        if ($domain->is_used) {
+            return back()->with(
+                'errorConfig',
+                'Този домейн вече е свързан с уебсайт.'
+            );
+        }
+
+        $domain->domain_name = strtolower(
+            preg_replace('/\s+/', '', $domain->domain_name)
+        );
+
+        if (!filter_var($domain->domain_name, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) {
+            return back()->with(
+                'errorConfig',
+                'Невалидно име на домейн.'
+            );
+        }
+
+        // Configure Apache inside the hosting container.
+        if (!$this->sshService->configureApache($domain->domain_name, $userHosting)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на Apache.'
+            );
+        }
+
+        // Configure Nginx on the VPS.
+        if (!$this->sshService->configureNginx($domain->domain_name, $userHosting)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на Nginx.'
+            );
+        }
+
+        // Install WordPress inside the hosting container.
+        if (!$this->sshService->installWordPress(
+            $domain->domain_name,
+            $userHosting,
+            $request->admin_email,
+            $request->admin_password,
+            $request->language
+        )) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при инсталирането на WordPress.'
+            );
+        }
+
+        // Assign the necessary Name.com nameservers.
+        if (!$this->dnsService->assignNameservers($domain->domain_name)) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на неймсървърите.'
+            );
+        }
+
+        // Assign the necessary DNS records.
+        if (!$this->dnsService->assignNecessaryDNSRecords(
+            $domain->domain_name,
+            $userHosting->vps
+        )) {
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при конфигурирането на DNS записите.'
+            );
+        }
+
+        DB::transaction(function () use ($domain, $userHosting) {
+            UserWebsite::create([
+                'user_id' => Auth::id(),
+                'domain_id' => $domain->id,
+                'user_hosting_id' => $userHosting->id,
+                'type' => UserWebsite::TYPE_WORDPRESS,
+                'status' => UserWebsite::STATUS_ACTIVE,
+            ]);
+
+            $domain->update(['is_used' => true]);
+        });
+
+        // Wait for DNS propagation and generate the SSL certificate.
+        ConfigureWebsite::dispatch(
+            $domain->domain_name,
+            $userHosting->vps
+        );
+
+        return back()->with(
+            'success',
+            'WordPress е инсталиран успешно. Изчаква се активирането на SSL сертификата.'
         );
     }
 }

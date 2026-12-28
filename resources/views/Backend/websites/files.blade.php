@@ -60,9 +60,11 @@
 
                         <div class="file-tree-root">
 
-                            <button type="button"
+                            <a href="{{ route('backend.files.show', [
+                                'domainName' => $domain->domain_name,
+                            ]) }}"
                                 class="file-tree-item file-tree-item--folder file-tree-root__button is-selected"
-                                data-folder-toggle data-directory-path=".">
+                                data-directory-path=".">
 
                                 <span class="file-tree-arrow">
                                     <i class="fa-solid fa-chevron-down"></i>
@@ -74,19 +76,66 @@
 
                                 <span class="file-tree-name">public_html</span>
 
-                            </button>
+                            </a>
+
+                            @if ($currentPath !== '')
+
+                                <div class="file-tree-current-path">
+
+                                    <a
+                                        href="{{ route('backend.files.show', [
+                                            'domainName' => $domain->domain_name,
+                                        ]) }}">
+                                        public_html
+                                    </a>
+
+                                    @foreach ($breadcrumbs as $breadcrumb)
+                                        <i class="fa-solid fa-chevron-right file-tree-path-separator"></i>
+
+                                        <a href="{{ route('backend.files.show', [
+                                            'domainName' => $domain->domain_name,
+                                            'path' => $breadcrumb['path'],
+                                        ]) }}"
+                                            @class(['file-tree-path-active' => $loop->last])>
+                                            {{ $breadcrumb['name'] }}
+                                        </a>
+                                    @endforeach
+
+                                </div>
+
+                                <a href="{{ route('backend.files.show', [
+                                    'domainName' => $domain->domain_name,
+                                    'path' => $parentPath,
+                                ]) }}"
+                                    class="file-tree-item file-tree-item--folder" style="--tree-level: 1">
+
+                                    <span class="file-tree-arrow file-tree-arrow--empty"></span>
+
+                                    <span class="file-tree-icon">
+                                        <i class="fa-solid fa-arrow-turn-up"></i>
+                                    </span>
+
+                                    <span class="file-tree-name">Назад</span>
+
+                                </a>
+
+                            @endif
 
                             <div class="file-tree-children">
 
-                                @foreach ($files['.'] ?? [] as $file)
+                                @forelse ($files as $file)
                                     @include('Backend.websites.partials.file-tree', [
                                         'item' => $file,
-                                        'files' => $files,
                                         'level' => 1,
-                                        'rootPath' => $rootPath,
                                         'domain' => $domain,
                                     ])
-                                @endforeach
+
+                                @empty
+
+                                    <div class="file-tree-empty">
+                                        Папката е празна.
+                                    </div>
+                                @endforelse
 
                             </div>
 
@@ -135,19 +184,19 @@
 
     <div class="file-upload-preloader" id="file-upload-preloader">
 
-    <div class="file-upload-preloader__content">
+        <div class="file-upload-preloader__content">
 
-        <div class="file-upload-preloader__spinner"></div>
+            <div class="file-upload-preloader__spinner"></div>
 
-        <h5>Uploading files...</h5>
+            <h5>Uploading files...</h5>
 
-        <p>Please wait, your files are being uploaded.</p>
+            <p>Please wait, your files are being uploaded.</p>
 
-        <span>Please do not close this page.</span>
+            <span>Please do not close this page.</span>
+
+        </div>
 
     </div>
-
-</div>
 
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.contextMenu.min.css">
@@ -159,8 +208,10 @@
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
 
     {{-- FOLDER OPEN / CLOSE --}}
-   <script src="{{ asset('assets/js/dashboard/files.js') }}?v={{ filemtime(public_path('assets/js/dashboard/files.js')) }}"></script>
+    <script
+        src="{{ asset('assets/js/dashboard/files.js') }}?v={{ filemtime(public_path('assets/js/dashboard/files.js')) }}">
+    </script>
 </x-websites>

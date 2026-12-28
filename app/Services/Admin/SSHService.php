@@ -5,11 +5,13 @@ namespace App\Services\Admin;
 use App\Models\Admin\VPS;
 use App\Models\Dashboard\UserWebsite;
 use App\Models\UserHosting;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
 use phpseclib4\Net\SFTP;
 use phpseclib4\Net\SSH2;
 use RuntimeException;
+
 
 class SSHService
 {
@@ -43,6 +45,7 @@ class SSHService
     {
         $result = Process::timeout(30)->run([
             'ssh',
+            '-v',
             '-i',
             env('SSH_PRIVATE_KEY'),
             '-o',
@@ -234,7 +237,7 @@ class SSHService
             );
         }
 
-        $documentRoot = "/home/domains/{$domainName}/public_html";
+        $documentRoot = "/home/ubuntu/domains/{$domainName}/public_html";
         $configPath = "/etc/apache2/sites-available/{$domainName}.conf";
 
         $apacheConfig = <<<APACHE
@@ -513,63 +516,168 @@ class SSHService
     }
 
     /**
-     * Retrieve and group the contents of a website directory.
+     * Install WordPress inside the user's hosting container.
+     *
+     * @param string $domainName
+     * @param UserHosting $userHosting
+     * @param string $adminEmail
+     * @param string $adminPassword
+     * @param string $language
+     * @return bool
+     * @throws RuntimeException
+     */
+    public function installWordPress(
+        string $domainName,
+        UserHosting $userHosting,
+        string $adminEmail,
+        string $adminPassword,
+        string $language = 'bg_BG'
+    ): bool {
+        $domainName = $this->validateDomain($domainName);
+
+        $containerName = $userHosting->container_name;
+        $vps = $userHosting->vps;
+
+        $directory = "/home/ubuntu/domains/{$domainName}/public_html";
+
+        // Generate unique database credentials.
+        $identifier = bin2hex(random_bytes(6));
+
+        $databaseName = "wp_{$identifier}";
+        $databaseUser = "wp_{$identifier}";
+        $databasePassword = bin2hex(random_bytes(24));
+
+        // Execute commands inside the hosting container.
+        $prefix = 'sudo -n lxc exec '
+            . escapeshellarg($containerName)
+            . ' -- ';
+
+        // Execute WP-CLI as the hosting user.
+        $wp = $prefix
+            . 'sudo -u ubuntu -H wp --path='
+            . escapeshellarg($directory);
+
+        // Check that the website directory is empty.
+        $command = $prefix . 'find '
+            . escapeshellarg($directory)
+            . ' -mindepth 1 -maxdepth 1 -print -quit';
+
+        if (trim($this->persistentSSH($vps, $command)) !== '') {
+            throw new RuntimeException('Website directory is not empty.');
+        }
+
+        // Create the WordPress database and database user.
+        $sql = "
+        CREATE DATABASE `{$databaseName}`
+            CHARACTER SET utf8mb4
+            COLLATE utf8mb4_unicode_ci;
+
+        CREATE USER '{$databaseUser}'@'localhost'
+            IDENTIFIED BY '{$databasePassword}';
+
+        GRANT ALL PRIVILEGES ON `{$databaseName}`.*
+            TO '{$databaseUser}'@'localhost';
+    ";
+
+        $this->persistentSSH(
+            $vps,
+            $prefix . 'mysql -u root -e ' . escapeshellarg($sql)
+        );
+
+        // Download WordPress.
+        $this->persistentSSH(
+            $vps,
+            $wp . ' core download --locale=' . escapeshellarg($language)
+        );
+
+        // Generate the wp-config.php file.
+        $this->persistentSSH(
+            $vps,
+            $wp . ' config create'
+                . ' --dbname=' . escapeshellarg($databaseName)
+                . ' --dbuser=' . escapeshellarg($databaseUser)
+                . ' --dbpass=' . escapeshellarg($databasePassword)
+                . ' --dbhost=localhost'
+        );
+
+        // Install WordPress and create the administrator account.
+        $this->persistentSSH(
+            $vps,
+            $wp . ' core install'
+                . ' --url=' . escapeshellarg("https://{$domainName}")
+                . ' --title=' . escapeshellarg($domainName)
+                . ' --admin_user=' . escapeshellarg('wp_' . bin2hex(random_bytes(4)))
+                . ' --admin_email=' . escapeshellarg($adminEmail)
+                . ' --admin_password=' . escapeshellarg($adminPassword)
+                . ' --skip-email'
+        );
+
+        return true;
+    }
+
+    /**
+     * Retrieve the immediate contents of a website directory.
      *
      * @param UserWebsite $website
+     * @param string|null $path
      * @return array
      */
-    public function getDirectoryContents(UserWebsite $website): array
+    public function getDirectoryContents(UserWebsite $website, ?string $path = null): array
     {
         $hosting = $website->userHosting;
-        $domainName = $this->validateDomain($website->domain->domain_name);
+        $domainName = $website->domain->domain_name;
         $containerName = $hosting->container_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $path = $path ?? '';
 
-        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
-        $command = $prefix . 'find ' . escapeshellarg($rootPath) . ' -mindepth 1 -printf "%y|%P\n"';
+        $path = trim($path, '/');
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
+        $directory = $rootPath . ($path !== '' ? "/{$path}" : '');
+
+        // Retrieve the PID and list the directory directly on the VPS.
+        $command = 'pid=$(lxc query '
+            . escapeshellarg("/1.0/instances/{$containerName}/state")
+            . ' | php -r '
+            . escapeshellarg('echo (int) (json_decode(stream_get_contents(STDIN), true)["pid"] ?? 0);')
+            . ') && [ "$pid" -gt 0 ] && '
+            . 'find "/proc/$pid/root"' . escapeshellarg($directory)
+            . ' -mindepth 1 -maxdepth 1 -printf "%y|%f\0"';
 
         $output = $this->persistentSSH($hosting->vps, $command);
 
-        $lines = explode("\n", trim($output));
-
         $files = [];
 
-        foreach ($lines as $line) {
+        foreach (explode("\0", $output) as $line) {
             if ($line === '') {
                 continue;
             }
 
-            [$type, $relativePath] = explode('|', $line, 2);
+            [$type, $name] = explode('|', $line, 2);
 
             $files[] = [
-                'name' => basename($relativePath),
-                'relative_path' => $relativePath,
-                'type' => $type === 'd' ? 'directory' : 'file',
+                'name' => $name,
+                'relative_path' => $path === '' ? $name : "{$path}/{$name}",
+                'type' => match ($type) {
+                    'd' => 'directory',
+                    'f' => 'file',
+                    'l' => 'symlink',
+                    default => 'other',
+                },
             ];
         }
 
         // Sort directories first, then alphabetically.
-        usort($files, function ($a, $b) {
-            if ($a['type'] !== $b['type']) {
-                return $a['type'] === 'directory' ? -1 : 1;
-            }
+        usort(
+            $files,
+            fn($a, $b) => (($b['type'] === 'directory') <=> ($a['type'] === 'directory'))
+                ?: strcasecmp($a['name'], $b['name'])
+        );
 
-            return strcasecmp($a['name'], $b['name']);
-        });
-
-        $groupedFiles = [];
-
-        foreach ($files as $file) {
-            $parent = dirname($file['relative_path']);
-
-            $groupedFiles[$parent][] = $file;
-        }
-
-
-        return $groupedFiles;
+        return $files;
     }
+
+
     /**
      * Retrieve the content of a website file.
      *
@@ -583,7 +691,7 @@ class SSHService
         $domainName = $this->validateDomain($website->domain->domain_name);
         $containerName = $hosting->container_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+       $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         abort_if(
             str_starts_with($path, '/') ||

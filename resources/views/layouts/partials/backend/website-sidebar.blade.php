@@ -43,8 +43,8 @@
 
         </a>
 
-        <a href="{{ route('backend.websites.database', request()->route('domainName')) }}"
-            class="website-management-navigation__link {{ request()->routeIs('backend.websites.database') ? 'is-active' : '' }}">
+        <a href="{{ route('backend.databases.index', request()->route('domainName')) }}"
+            class="website-management-navigation__link {{ request()->routeIs('backend.databases.index') ? 'is-active' : '' }}">
 
             <i class="fa-solid fa-database"></i>
             <span>Бази данни</span>

@@ -26,7 +26,7 @@ class FilesService
         $containerName = $hosting->container_name;
         $domainName = $website->domain->domain_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         if (!$vps || !$containerName) {
             throw new RuntimeException('Hosting container is unavailable.');
@@ -48,14 +48,9 @@ class FilesService
 
         $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
-        $parentPath = $directory === '.'
-            ? $rootPath
-            : $rootPath . '/' . $directory;
+        $parentPath = $directory === '.' ? $rootPath : $rootPath . '/' . $directory;
 
-        $resolvedPath = rtrim($this->sshservice->persistentSSH(
-            $vps,
-            $prefix . 'realpath -e -- ' . escapeshellarg($parentPath)
-        ), "\n");
+        $resolvedPath = rtrim($this->sshservice->persistentSSH($vps, $prefix . 'realpath -e -- ' . escapeshellarg($parentPath)), "\n");
 
         if ($resolvedPath !== $parentPath) {
             throw new RuntimeException('Invalid directory path.');
@@ -63,9 +58,7 @@ class FilesService
 
         $filePath = $resolvedPath . '/' . $name;
 
-        $command = $prefix . 'sh -c ' . escapeshellarg(
-            'set -C; : > "$1"'
-        ) . ' sh ' . escapeshellarg($filePath);
+        $command = $prefix . 'sh -c ' . escapeshellarg('set -C; : > "$1"') . ' sh ' . escapeshellarg($filePath);
 
         $this->sshservice->persistentSSH($vps, $command);
     }
@@ -80,7 +73,7 @@ class FilesService
         $containerName = $hosting->container_name;
         $domainName = $website->domain->domain_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         if (!$vps || !$containerName) {
             throw new RuntimeException('Hosting container is unavailable.');
@@ -129,7 +122,7 @@ class FilesService
         $containerName = $hosting->container_name;
         $domainName = $website->domain->domain_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         if (!$vps || !$containerName) {
             throw new RuntimeException('Hosting container is unavailable.');
@@ -214,11 +207,9 @@ class FilesService
             throw new RuntimeException('Invalid file name.');
         }
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
-        $directoryPath = $directory === '.'
-            ? $rootPath
-            : "{$rootPath}/{$directory}";
+        $directoryPath = $directory === '.' ? $rootPath : "{$rootPath}/{$directory}";
 
         $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
 
@@ -231,10 +222,7 @@ class FilesService
             throw new RuntimeException('Invalid destination directory.');
         }
 
-        $this->sshservice->persistentSSH(
-            $vps,
-            $prefix . 'test -d ' . escapeshellarg($directoryPath)
-        );
+        $this->sshservice->persistentSSH($vps, $prefix . 'test -d ' . escapeshellarg($directoryPath));
 
         $destination = "{$directoryPath}/{$fileName}";
         $temporaryPath = '/tmp/hostfox-upload-' . Str::uuid();

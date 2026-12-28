@@ -4481,9 +4481,6 @@ body.website-is-loading {
    FILE VIEWER
 ========================================= */
 
-.file-viewer {
-    padding: 25px 0;
-}
 
 .file-viewer__workspace {
     background: #ffffff;
@@ -4590,24 +4587,22 @@ body.website-is-loading {
     min-width: 30px;
     height: 30px;
     padding: 0 8px;
-    background: transparent;
+    background: #a03ef9;
     border: none;
-    border-radius: 5px;
+    border-radius: 8px;
     color: #555555;
     font-size: 13px;
     cursor: pointer;
     transition: background 0.15s ease;
 }
 
-.file-viewer__actions button:hover {
-    background: #f3f4f6;
-}
 
 .file-viewer__actions .file-viewer__edit-button {
-    color: #6941c6;
+    color: white;
     font-size: 12px;
     font-weight: 600;
     margin-left: 10px;
+    box-shadow: 3px 4px 1px #af8ce3;
 }
 
 .file-viewer__actions button:disabled {
@@ -5599,4 +5594,168 @@ body.website-is-loading {
     background: var(--hf-surface, #ffffff);
     color: var(--hf-text, #29213c);
     font-weight: 500;
+}
+
+.file-tree-item {
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+.file-tree-current-path {
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.file-tree-empty {
+    padding: 15px 20px;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+.file-tree-current-path span {
+    display: block;
+}
+
+
+.file-tree-current-path {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 12px;
+    font-size: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.file-tree-current-path a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #64748b;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.15s ease;
+}
+
+.file-tree-current-path a:hover {
+    color: #7047eb;
+}
+
+.file-tree-current-path a .fa-folder {
+    color: #e5ad42;
+}
+
+.file-tree-path-separator {
+    font-size: 8px;
+    color: #94a3b8;
+}
+
+.file-tree-current-path .file-tree-path-active {
+    color: #7047eb;
+    font-weight: 600;
+}
+
+
+.wordpress-setup {
+    margin-top: 30px;
+    padding: 32px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+}
+
+.wordpress-setup__heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.wordpress-setup__heading > i {
+    font-size: 42px;
+    color: #21759b;
+}
+
+.wordpress-setup__heading h2 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.wordpress-setup__heading p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #64748b;
+}
+
+.wordpress-setup__field {
+    margin-bottom: 24px;
+}
+
+.wordpress-setup__field:last-child {
+    margin-bottom: 0;
+}
+
+.wordpress-setup__field label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.wordpress-setup__field input,
+.wordpress-setup__field select {
+    width: 100%;
+    height: 50px;
+    padding: 0 16px;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    color: #1e293b;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease;
+}
+
+.wordpress-setup__field input:focus,
+.wordpress-setup__field select:focus {
+    border-color: #7047eb;
+}
+
+.wordpress-setup__password {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: #f5f6f8;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #475569;
+    font-size: 14px;
+}
+
+.wordpress-setup__field small {
+    display: block;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #64748b;
+}
+
+@media (max-width: 576px) {
+    .wordpress-setup {
+        padding: 20px;
+    }
+
+    .wordpress-setup__heading h2 {
+        font-size: 18px;
+    }
 }

@@ -101,6 +101,8 @@ Route::middleware('auth')->group(function () {
     /**                                 Below is the section for uploading websites
      *        Here is the middleware that controls whether you have an active subscription or not and what you can do
      */
+
+
     Route::prefix('websites')->group(function () {
 
         Route::get('/', [BackendWebsitesController::class, 'index'])
@@ -182,7 +184,7 @@ Route::middleware('auth')->group(function () {
             Route::prefix('databases')->group(function () {
 
                 Route::get('/{domainName}', [BackendDatabaseController::class, 'database'])
-                    ->name('backend.websites.database');
+                    ->name('backend.databases.index');
 
                 Route::post('/{domainName}/create-database', [BackendDatabaseController::class, 'createDatabase'])
                     ->name('backend.databases.create');

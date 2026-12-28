@@ -91,7 +91,7 @@ class LXDContainerService
         }
 
         // Create the domains folder inside the container.
-        $ssh->exec("sudo lxc exec {$containerName} -- mkdir -p /home/domains");
+        $ssh->exec("sudo lxc exec {$containerName} -- mkdir -p /home/ubuntu/domains");
 
         return $ssh->getExitStatus() === 0;
     }

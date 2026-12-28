@@ -1278,10 +1278,7 @@ input:-webkit-autofill:active {
    FILE MANAGER
 ========================================================= */
 
-.file-manager {
-    padding: 15px 0 60px;
-    background: #f6f7f9;
-}
+
 
 .file-manager__header {
     margin-bottom: 22px;

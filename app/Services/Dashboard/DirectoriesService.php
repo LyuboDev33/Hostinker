@@ -28,7 +28,7 @@ class DirectoriesService
 
         $domainName = $website->domain->domain_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         if (!$containerName || !$vps) {
             throw new RuntimeException('Hosting container is unavailable.');
@@ -87,7 +87,7 @@ class DirectoriesService
         $containerName = $hosting->container_name;
         $domainName = $website->domain->domain_name;
 
-        $rootPath = "/home/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         if (!$vps || !$containerName) {
             throw new RuntimeException('Hosting container is unavailable.');
