@@ -94,7 +94,7 @@
                                 <span>Планове от</span>
 
                                 <div>
-                                    <strong>2.99 €</strong>
+                                    <strong>4.17 €</strong>
                                     <small>/ месец</small>
                                 </div>
                             </div>

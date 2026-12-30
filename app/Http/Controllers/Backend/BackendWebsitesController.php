@@ -98,7 +98,6 @@ class BackendWebsitesController extends Controller
      * @param UserHosting $userHosting
      * @return RedirectResponse
      */
-
     public function enableSSH(UserHosting $userHosting): RedirectResponse
     {
 
@@ -127,6 +126,11 @@ class BackendWebsitesController extends Controller
                 }
 
                 $containerName = escapeshellarg($userHosting->container_name);
+
+                /** Assign website directory ownership to the SSH user. */
+                $this->sshService->persistentSSH($vps,
+                    "sudo -n lxc exec {$containerName} -- chown -R ubuntu:ubuntu /home/ubuntu/domains"
+                );
 
                 /** Attempt to create the SSH proxy. */
                 try {
@@ -352,10 +356,8 @@ class BackendWebsitesController extends Controller
      * @param string $domainName
      * @param string|null $path
      */
-    public function showFileManager(
-        string $domainName,
-        ?string $path = null
-    ) {
+    public function showFileManager(string $domainName, ?string $path = null) {
+
         $website = UserWebsite::with(['domain', 'userHosting.vps'])
             ->where('user_id', Auth::id())
             ->whereHas('domain', function ($query) use ($domainName) {
@@ -370,16 +372,10 @@ class BackendWebsitesController extends Controller
 
         $rootPath = "/home/ubuntu/domains/{$website->domain->domain_name}/public_html";
 
-        $files = $this->sshService->getDirectoryContents(
-            $website,
-            $path
-        );
+        $files = $this->sshService->getDirectoryContents($website, $path);
 
         $currentPath = trim($path ?? '', '/');
-
-        $parentPath = $currentPath !== ''
-            ? dirname($currentPath)
-            : null;
+        $parentPath = $currentPath !== '' ? dirname($currentPath) : null;
 
         if ($parentPath === '.') {
             $parentPath = '';

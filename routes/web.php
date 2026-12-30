@@ -169,6 +169,9 @@ Route::middleware('auth')->group(function () {
 
                 Route::post('/files/{domainName}/upload-file', [BackendFilesController::class, 'uploadFile'])
                     ->name('backend.files.upload-file');
+
+                Route::post('/files/{domainName}/rename', [BackendFilesController::class, 'renameFolderOrFile'])
+                    ->name('backend.files.rename');
             });
 
 

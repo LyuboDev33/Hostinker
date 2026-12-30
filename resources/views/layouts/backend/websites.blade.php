@@ -14,20 +14,15 @@
     <link rel="stylesheet" type="text/css"
         href="{{ asset('assets/css/bootstrap.min.css') }}?v={{ filemtime(public_path('assets/css/bootstrap.min.css')) }}">
 
-    <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css"
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.css"
         integrity="sha512-x9WwyMYBnlXMNQ6kQ/Lyzu1NqIhLQKL5Oq6xByfXuRj7s9CskyCbLv/1IjqzJmXwFXWr0ov6jBV7Qbc0hh9nHg=="
-        crossorigin="anonymous"
-        referrerpolicy="no-referrer">
+        crossorigin="anonymous" referrerpolicy="no-referrer">
 
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.css">
 
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css">
 
-    <link rel="stylesheet"
-        href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
+    <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
 
 
     {{-- CSS --}}
@@ -50,9 +45,12 @@
     </script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p"
-        crossorigin="anonymous">
+        integrity="sha384-ka7Sk0Gln4gmtz2MlQnikT1wXgYsOg+OMhuP+IlRH9sENBO0LRn5q+8nbTov4+1p" crossorigin="anonymous">
     </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
 
     <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
 
@@ -60,12 +58,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.umd.js"></script>
 
-    <script src="https://cdn.tiny.cloud/1/oy49mrh99x9qochiaeatx6s93oogkmooakygczsvo87c3905/tinymce/8/tinymce.min.js"
-        referrerpolicy="origin"
-        crossorigin="anonymous">
-    </script>
 
-    @stack('styles')
 
 </head>
 
@@ -195,42 +188,21 @@
         }
 
 
-        function initTinyMce() {
-
-            tinymce.init({
-
-                selector: 'textarea',
-
-                plugins: [
-                    'anchor', 'autolink', 'charmap', 'codesample',
-                    'emoticons', 'link', 'lists', 'media',
-                    'searchreplace', 'table', 'visualblocks', 'wordcount',
-                ],
-
-                toolbar: 'undo redo | tinym​​ceai-chat tinymceai-quickactions tinymceai-review | blocks fontfamily fontsize | bold italic underline strikethrough | link media table mergetags | addcomment showcomments | spellcheckdialog a11ycheck typography uploadcare | align lineheight | checklist numlist bullist indent outdent | emoticons charmap | removeformat',
-
-                tinycomments_mode: 'embedded',
-
-                tinycomments_author: 'Author name',
-
-                mergetags_list: [
-                    {
-                        value: 'First.Name',
-                        title: 'First Name'
-                    },
-                    {
-                        value: 'Email',
-                        title: 'Email'
-                    },
-                ],
-
-            });
-
-        }
-
     </script>
 
-    @stack('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.55.1/min/vs/loader.js"></script>
+
+
+    {{-- FOLDER OPEN / CLOSE --}}
+    <script
+        src="{{ asset('assets/js/dashboard/files.js') }}?v={{ filemtime(public_path('assets/js/dashboard/files.js')) }}">
+    </script>
+
+     <script
+        src="{{ asset('assets/js/dashboard/folder.js') }}?v={{ filemtime(public_path('assets/js/dashboard/folder.js')) }}">
+    </script>
+
+
 
 </body>
 

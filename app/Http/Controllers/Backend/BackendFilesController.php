@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Models\Dashboard\UserWebsite;
 use App\Services\Dashboard\FilesService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -113,6 +114,9 @@ class BackendFilesController extends Controller
 
     /**
      * Delete an existing file.
+     *
+     * @param Request $request
+     * @param string $domainName
      */
     public function deleteFile(Request $request, string $domainName)
     {
@@ -146,6 +150,68 @@ class BackendFilesController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Rename a file or directory inside a website.
+     *
+     * @param Request $request
+     * @param string $domainName
+     *
+     * @return JsonResponse
+     */
+    public function renameFolderOrFile(Request $request, string $domainName): JsonResponse
+    {
+        $validated = $request->validate([
+            'path' => [
+                'required',
+                'string',
+                'max:4096',
+                'not_in:.,..',
+            ],
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                'not_in:.,..',
+                'regex:/^[^\/\x00-\x1F\x7F]+$/',
+            ],
+        ]);
+
+        $website = $this->getWebsite($domainName);
+
+        try {
+
+            $this->filesService->renameFolderOrFile(
+                $website,
+                $validated['path'],
+                $validated['name']
+            );
+
+            Cache::forget(
+                "file-manager:{$website->id}:{$website->user_hosting_id}:directories"
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Преименуването беше извършено успешно.',
+            ]);
+        } catch (RuntimeException $exception) {
+
+            Log::error('Unable to rename file or directory.', [
+                'website_id' => $website->id,
+                'path' => $validated['path'],
+                'name' => $validated['name'],
+                'error' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Възникна грешка при преименуването.',
+            ], 500);
+        }
+    }
+
+
 
     /**
      * Retrieve the authenticated user's website.

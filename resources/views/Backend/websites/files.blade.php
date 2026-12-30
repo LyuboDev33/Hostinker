@@ -4,11 +4,13 @@
         <title>File Manager - {{ $domain->domain_name }}</title>
     @endsection
 
-    <section class="file-manager"
+    <section id="file-manager"
+        data-current-path="{{ $currentPath }}"
         data-delete-directory-url="{{ route('backend.files.delete-directory', ['domainName' => $domain->domain_name]) }}"
         data-delete-file-url="{{ route('backend.files.delete-file', ['domainName' => $domain->domain_name]) }}"
         data-create-file-url="{{ route('backend.files.create-file', ['domainName' => $domain->domain_name]) }}"
-        data-upload-file-url="{{ route('backend.files.upload-file', ['domainName' => $domain->domain_name]) }}">
+        data-upload-file-url="{{ route('backend.files.upload-file', ['domainName' => $domain->domain_name]) }}"
+        data-rename-url="{{ route('backend.files.rename', ['domainName' => $domain->domain_name]) }}">
 
         <div class="container">
 
@@ -37,7 +39,7 @@
 
                         <div class="file-manager__sidebar-actions">
 
-                            <button type="button" title="Нов файл">
+                            <button type="button" id="create-file" title="Нов файл">
                                 <i class="fa-regular fa-file"></i>
                             </button>
 
@@ -198,20 +200,15 @@
 
     </div>
 
+    @include('Backend.components.files-and-folders.file')
+    @include('Backend.components.files-and-folders.folder')
+
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.contextMenu.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.contextMenu.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-contextmenu/2.7.1/jquery.ui.position.js"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
 
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.css">
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/2.1.4/toastr.min.js"></script>
 
-    {{-- FOLDER OPEN / CLOSE --}}
-    <script
-        src="{{ asset('assets/js/dashboard/files.js') }}?v={{ filemtime(public_path('assets/js/dashboard/files.js')) }}">
-    </script>
 </x-websites>

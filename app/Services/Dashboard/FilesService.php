@@ -114,6 +114,11 @@ class FilesService
 
     /**
      * Delete an existing file.
+     *
+     * @param UserWebsite $website
+     * @param string $path
+     *
+     * @return void
      */
     public function deleteFile(UserWebsite $website, string $path): void
     {
@@ -248,5 +253,71 @@ class FilesService
             $sftp->delete($temporaryPath);
             $sftp->disconnect();
         }
+    }
+
+    /**
+     * Rename a file or directory inside a website.
+     */
+    public function renameFolderOrFile(
+        UserWebsite $website,
+        string $path,
+        string $name
+    ): void {
+
+        $hosting = $website->userHosting;
+        $vps = $hosting->vps;
+        $containerName = $hosting->container_name;
+        $domainName = $website->domain->domain_name;
+
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
+
+        $this->validatePath($path);
+        $this->validatePath($name);
+
+        if (
+            in_array($path, ['', '.'], true) ||
+            in_array($name, ['', '.', '..'], true) ||
+            str_contains($name, '/') ||
+            strlen($name) > 255
+        ) {
+            throw new RuntimeException('Невалидно име или път.');
+        }
+
+        $prefix = 'sudo -n lxc exec ' . escapeshellarg($containerName) . ' -- ';
+
+        $sourcePath = $rootPath . '/' . $path;
+
+        $resolvedPath = rtrim(
+            $this->sshservice->persistentSSH(
+                $vps,
+                $prefix . 'realpath -e -- ' . escapeshellarg($sourcePath)
+            ),
+            "\n"
+        );
+
+        if (
+            $resolvedPath !== $sourcePath ||
+            !str_starts_with($resolvedPath, $rootPath . '/')
+        ) {
+            throw new RuntimeException('Невалиден път.');
+        }
+
+        $destinationPath = dirname($resolvedPath) . '/' . $name;
+
+        $command = $prefix
+            . 'sudo -u ubuntu -- mv -nT -- '
+            . escapeshellarg($resolvedPath) . ' '
+            . escapeshellarg($destinationPath);
+
+        $this->sshservice->persistentSSH($vps, $command);
+
+        $this->sshservice->persistentSSH(
+            $vps,
+            $prefix . 'sh -c ' . escapeshellarg(
+                '[ ! -e "$1" ] && [ ! -L "$1" ] && [ -e "$2" ]'
+            ) . ' sh '
+                . escapeshellarg($resolvedPath) . ' '
+                . escapeshellarg($destinationPath)
+        );
     }
 }

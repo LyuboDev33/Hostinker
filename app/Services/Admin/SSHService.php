@@ -668,11 +668,7 @@ class SSHService
         }
 
         // Sort directories first, then alphabetically.
-        usort(
-            $files,
-            fn($a, $b) => (($b['type'] === 'directory') <=> ($a['type'] === 'directory'))
-                ?: strcasecmp($a['name'], $b['name'])
-        );
+        usort($files, fn($a, $b) => (($b['type'] === 'directory') <=> ($a['type'] === 'directory')) ?: strcasecmp($a['name'], $b['name']));
 
         return $files;
     }
