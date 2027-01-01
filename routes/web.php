@@ -161,7 +161,7 @@ Route::middleware('auth')->group(function () {
                 Route::post('/files/{domainName}/create-file', [BackendFilesController::class, 'createFile'])
                     ->name('backend.files.create-file');
 
-                Route::delete('/files/{domainName}/delete-file', [BackendFilesController::class, 'deleteFile'])
+                Route::post('/files/{domainName}/delete-file', [BackendFilesController::class, 'deleteFile'])
                     ->name('backend.files.delete-file');
 
                 Route::post('/files/{domainName}/save-file', [BackendFilesController::class, 'saveFile'])

@@ -3655,7 +3655,22 @@ body.hosting-is-loading .hosting__loading-overlay {
 }
 
 .hf-sh-page .features__area-six {
-    background: linear-gradient(135deg, #4930b8, #7859e9);
+    /* background: linear-gradient(135deg, #4930b8, #7859e9); */
+    background: radial-gradient(
+            circle at 100% 0%,
+            rgba(162, 124, 255, 0.28),
+            #00000099 45%
+        ),
+        radial-gradient(
+            circle at 0% 100%,
+            rgb(132 110 225),
+            transparent 50%
+        ),
+        linear-gradient(
+            145deg,
+            #251940,
+            #3c286e
+        );
 }
 
 @media(max-width:991px) {

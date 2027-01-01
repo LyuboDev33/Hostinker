@@ -164,7 +164,6 @@ class DomainController extends Controller
                 /** Automatic renewal information. */
                 'stripe_payment_method_id' => $payment['payment_method_id'],
                 'auto_renew' => true,
-                'auto_renew_consented_at' => $stripeSession->metadata->auto_renew_consented_at ?? null,
                 'renewal_payment_intent_id' => null,
             ]);
 

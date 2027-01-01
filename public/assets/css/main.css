@@ -975,7 +975,7 @@ textarea {
 @media (max-width: 1199px) {
 
     .hf-home-hero {
-        padding: 120px 0;
+        padding: 150px 0;
     }
 
     .hf-home-content h1 {
@@ -995,7 +995,7 @@ textarea {
 @media (max-width: 991px) {
 
     .hf-home-hero {
-        padding: 75px 0 45px;
+        padding: 120px 0 45px;
     }
 
     .hf-home-content {
@@ -1986,6 +1986,7 @@ textarea {
 .section__title .title {
     margin-bottom: 0;
     font-size: 40px;
+    color: white;
 }
 
 @media (max-width: 1199.98px) {
@@ -1997,7 +1998,6 @@ textarea {
 @media (max-width: 767.98px) {
     .section__title .title {
         font-size: 32px;
-        color: black;
     }
 }
 
@@ -5359,13 +5359,13 @@ textarea {
 
 @media (max-width: 991.98px) {
     .hosting__inner-wrap {
-        padding: 80px 45px 20px;
+        padding: 30px 45px 20px;
     }
 }
 
 @media (max-width: 767.98px) {
     .hosting__inner-wrap {
-        padding: 80px 30px 20px;
+        padding: 30px 30px 20px;
     }
 }
 
@@ -10204,13 +10204,13 @@ textarea {
 
 @media (max-width: 1199.98px) {
     .support__inner-wrap-two {
-        padding: 80px 40px;
+        padding: 30px 40px;
     }
 }
 
 @media (max-width: 767.98px) {
     .support__inner-wrap-two {
-        padding: 60px 30px;
+        padding: 30px 30px;
     }
 }
 

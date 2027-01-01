@@ -16,8 +16,6 @@ use Illuminate\Validation\ValidationException;
 class BackendTransferExternalDomainController
 {
 
-
-
     public function __construct(
         private readonly DomainService $domainService,
         private readonly TransferDomainPaymentService $transferDomainPaymentService
@@ -33,7 +31,7 @@ class BackendTransferExternalDomainController
         $pendingTransfers = $request->user()->domainTransfers()
             ->whereIn('status', [
                 DomainTransfer::STATUS_PENDING_PAYMENT,
-                DomainTransfer::STATUS_AWAITING_EPP,
+                DomainTransfer::STATUS_PENDING_TRANSFER,
             ])
             ->latest()
             ->get();
@@ -102,7 +100,7 @@ class BackendTransferExternalDomainController
                 ->with('transferError', 'Необходимо е първо да заплатите трансфера на домейна.');
         }
 
-        if ($domainTransfer->status !== DomainTransfer::STATUS_AWAITING_EPP) {
+        if ($domainTransfer->status !== DomainTransfer::STATUS_PENDING_TRANSFER) {
             return redirect()->route('backend.domain.index');
         }
 

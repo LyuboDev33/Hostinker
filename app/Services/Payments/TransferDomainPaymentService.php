@@ -208,7 +208,7 @@ class TransferDomainPaymentService
                 'price' => $transferPrice,
                 'currency' => 'eur',
                 'is_paid' => false,
-                'status' => DomainTransfer::STATUS_PENDING_PAYMENT,
+                'status' => DomainTransfer::STATUS_PENDING_TRANSFER,
             ]
         );
 
@@ -370,7 +370,7 @@ class TransferDomainPaymentService
                     'is_paid' => true,
                     'stripe_payment_intent_id' => $session->payment_intent,
                     'paid_at' => now(),
-                    'status' => DomainTransfer::STATUS_AWAITING_EPP,
+                    'status' => DomainTransfer::STATUS_PENDING_TRANSFER,
                 ]);
             }
         });

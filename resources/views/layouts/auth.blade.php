@@ -10,7 +10,7 @@
 
     <meta name="robots" content="noindex,nofollow">
 
-     <link rel="shortcut icon" type="image/webp"
+    <link rel="shortcut icon" type="image/webp"
         href="/assets/img/favicon-fox.webp?v={{ filemtime(public_path('assets/img/favicon-fox.webp')) }}">
 
 
@@ -75,8 +75,7 @@
     </script>
     <script src="{{ asset('assets/js/bootstrap.min.js') }}?v={{ filemtime(public_path('assets/js/bootstrap.min.js')) }}">
     </script>
-    <script src="{{ asset('assets/js/wow.min.js') }}?v={{ filemtime(public_path('assets/js/wow.min.js')) }}"></script>
-    <script src="{{ asset('assets/js/aos.js') }}?v={{ filemtime(public_path('assets/js/aos.js')) }}"></script>
+
     <script src="{{ asset('assets/js/main.js') }}?v={{ filemtime(public_path('assets/js/main.js')) }}"></script>
 
 

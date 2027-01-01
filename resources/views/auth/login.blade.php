@@ -1,12 +1,12 @@
 <x-auth>
 
     @section('SEO')
-        <title>Вход | Оптика Valente</title>
-        <meta name="description" content="Влезте в своя профил, за да управлявате поръчки, резервации и настройките на акаунта си.">
-        <meta property="og:title" content="Вход | Оптика Valente">
-        <meta property="og:description" content="Влезте в своя профил и продължете оттам, докъдето сте стигнали.">
-        <meta property="og:type" content="website">
-    @endsection
+    <title>Вход в контролния панел | HostFOX</title>
+    <meta name="description" content="Влезте в своя HostFOX акаунт и управлявайте вашите хостинг услуги, домейни, уебсайтове и бази данни от едно място.">
+    <meta property="og:title" content="Вход в контролния панел | HostFOX">
+    <meta property="og:description" content="Достъп до вашия HostFOX контролен панел за лесно управление на хостинг услуги, домейни и уебсайтове.">
+    <meta property="og:type" content="website">
+@endsection
 
     <h3 class="title text-center">
         Влезте във вашия акаунт

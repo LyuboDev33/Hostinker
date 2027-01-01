@@ -10,19 +10,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Domain extends Model
 {
 
-    public const STATUSES = [
-        'active' => 'Активен',
-        'expired' => 'Изтекъл',
-        'pending' => 'В процес',
-        'neutral' => 'Очаква информация',
-        'expecting_transfer' => 'Очаква трансфер'
-    ];
+    // public const STATUSES = [
+    //     'active' => 'Активен',
+    //     'expired' => 'Изтекъл',
+    //     'pending' => 'В процес',
+    //     'neutral' => 'Очаква информация',
+    //     'expecting_transfer' => 'Очаква трансфер'
+    // ];
 
     protected $fillable = [
         'user_id',
         'domain_name',
         'price',
-        'status',
+        'is_active',
         'is_used',
         'is_domain_locked',
         'period_in_years',
@@ -30,16 +30,15 @@ class Domain extends Model
         'expires_at',
 
         /** Automatic renewal fields. */
-        'stripe_payment_method_id',
         'auto_renew',
-        'auto_renew_consented_at',
-        'renewal_payment_intent_id',
+
     ];
 
     protected $casts = [
         'registered_at' => 'datetime',
-        'expires_at' => 'datetime',
-        'price' => 'decimal:2',
+        'expires_at'    => 'datetime',
+        'price'         => 'decimal:2',
+        'is_active'     => 'boolean'
     ];
 
 

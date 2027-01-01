@@ -178,10 +178,6 @@
 
                                 <select id="language" name="language" required>
 
-                                    <option value="bg_BG" @selected(old('language', 'bg_BG') === 'bg_BG')>
-                                        Български
-                                    </option>
-
                                     <option value="en_US" @selected(old('language') === 'en_US')>
                                         English (US)
                                     </option>

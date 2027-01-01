@@ -36,7 +36,7 @@
 
                                         <img
                                             width="210"
-                                            src="{{ $appURL }}/assets/img/logo/hostfox-purple.png"
+                                            src="https://hostfox.net/assets/img/logo/hostfox-purple.png"
                                             alt="HostFox"
                                             style="display:block; width:210px; max-width:100%; height:auto; border:0;"
                                         >

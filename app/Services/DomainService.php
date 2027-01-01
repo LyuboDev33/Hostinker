@@ -3,8 +3,10 @@
 namespace App\Services;
 
 use App\Models\Domain;
+use App\Models\DomainTransfer;
 use GuzzleHttp\Client;
 use GuzzleHttp\Promise\Utils;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class DomainService
@@ -517,38 +519,42 @@ class DomainService
 
     /**
      * Synchronize the status of an external domain transfer.
-     * Note: This method is used in a Cron job so that it could check whether a domain is ready and change the status
      *
+     * This method is executed by a cron job.
+     * Pending transfers are skipped until the registrar confirms
+     * that the transfer has been completed successfully.
      *
-     * @param Domain $domain
-     * @return string|null
+     * @param DomainTransfer $domain
+     * @return void
      */
-    public function synchronizeTransferStatus(Domain $domain): ?string
+    public function synchronizeTransferStatus(DomainTransfer $domain): void
     {
-        if ($domain->status !== Domain::STATUSES['expecting_transfer']) {
-            return null;
-        }
-
         $domainData = $this->retrieveDomainData($domain->domain_name);
         $transferData = $this->retrieveTransferStatus($domain->domain_name);
 
-        /** The transfer is still pending. */
-        if (($domainData['message'] ?? null) === 'Not Found' && ($transferData['status'] ?? null) === 'pending_transfer') {
-            return 'Трансферът на вашия домейн все още е в процес на обработка.';
+        /** Skip transfers that have not been completed. */
+        if (
+            ($domainData['domainName'] ?? null) !== $domain->domain_name ||
+            ($transferData['status'] ?? null) !== 'completed'
+        ) {
+            return;
         }
 
-        /** The transfer has been completed successfully. */
-        if (($domainData['domainName'] ?? null) === $domain->domain_name && ($transferData['status'] ?? null) === 'completed') {
+        $registeredDomain = Domain::where('domain_name', $domain->domain_name)
+            ->where('user_id', $domain->user_id)
+            ->firstOrFail();
 
-            $domain->update([
-                'status' => Domain::STATUSES['active'],
-                'registered_at' => $domainData['createDate'] ?? $domain->registered_at,
-                'expires_at' => $domainData['expireDate'] ?? $domain->expires_at,
+        DB::transaction(function () use ($registeredDomain, $domain, $domainData) {
+
+            $registeredDomain->update([
+                'is_active' => true,
+                'registered_at' => \Carbon\Carbon::parse($domainData['createDate'])->utc()->toDateTimeString(),
+                'expires_at' => \Carbon\Carbon::parse($domainData['expireDate'])->utc()->toDateTimeString(),
             ]);
 
-            return null;
-        }
-
-        return 'Все още няма потвърждение за успешно завършен трансфер.';
+            $domain->update([
+                'status' => DomainTransfer::STATUS_COMPLETED,
+            ]);
+        });
     }
 }

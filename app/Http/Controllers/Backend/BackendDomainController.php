@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\DNSRecordRequest;
 use App\Models\Dashboard\InternalDomainTransfer;
 use App\Models\Domain;
+use App\Models\DomainTransfer;
 use App\Services\Dashboard\Domains\ExternalDomainTransferService;
 use App\Services\DNSService;
 use App\Services\DomainService;
@@ -130,8 +131,22 @@ class BackendDomainController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        $transferMessage = $this->domainService->synchronizeTransferStatus($domain);
+        $domainTransfer = DomainTransfer::where('domain_name', $domainName)
+            ->where('user_id', Auth::id())
+            ->first();
 
+        $transferMessage = null;
+
+        switch ($domainTransfer?->status) {
+
+            case DomainTransfer::STATUS_PENDING_TRANSFER:
+                $transferMessage = 'Трансферът на вашия домейн все още е в процес на обработка.';
+                break;
+
+            case DomainTransfer::STATUS_COMPLETED:
+                $transferMessage = 'Трансферът на вашия домейн беше завършен успешно.';
+                break;
+        }
 
         return view('Backend.domains.Show', [
             'domain' => $domain,

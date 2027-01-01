@@ -61,9 +61,7 @@
 
                             <strong>{{ $website->domain_name }}</strong>
 
-                            <a href="https://{{ $website->domain_name }}"
-                                target="_blank"
-                                rel="noopener noreferrer">
+                            <a href="https://{{ $website->domain_name }}" target="_blank" rel="noopener noreferrer">
 
                                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
 
@@ -94,8 +92,7 @@
                         Статус на домейна
                     </span>
 
-                    @if ($website->status === \App\Models\Domain::STATUSES['active'])
-
+                    @if ($website->is_active)
                         <strong class="website-status website-status--success">
 
                             <i class="fa-solid fa-circle-check"></i>
@@ -103,17 +100,14 @@
                             Активен
 
                         </strong>
-
                     @else
-
                         <strong class="website-status website-status--warning">
 
                             <i class="fa-solid fa-circle-info"></i>
 
-                            {{ $website->status }}
+                            Неактивен
 
                         </strong>
-
                     @endif
 
                 </div>

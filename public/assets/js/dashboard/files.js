@@ -76,7 +76,7 @@ function deleteFile($, item) {
 
     $.ajax({
         url: url,
-        type: 'DELETE',
+        type: 'POST',
         dataType: 'json',
 
         data: {

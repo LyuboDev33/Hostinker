@@ -19,7 +19,7 @@ return new class extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
 
-            $table->string('status')->default(Domain::STATUSES['active']);
+            $table->boolean('is_active')->default(false);
 
             $table->string('domain_name')->unique();
 
@@ -34,13 +34,7 @@ return new class extends Migration
             $table->dateTime('expires_at')->nullable();
 
             /** Stripe automatic renewal information */
-            $table->string('stripe_payment_method_id')->nullable();
-
             $table->boolean('auto_renew')->default(true);
-
-            $table->timestamp('auto_renew_consented_at')->nullable();
-
-            $table->string('renewal_payment_intent_id')->nullable();
 
             $table->timestamps();
         });

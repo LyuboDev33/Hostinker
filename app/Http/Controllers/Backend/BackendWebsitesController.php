@@ -5,17 +5,17 @@ namespace App\Http\Controllers\Backend;
 use App\Http\Controllers\Controller;
 use App\Jobs\ConfigureWebsite;
 use App\Models\Admin\VPS;
+use App\Models\Dashboard\UserDatabase;
 use App\Models\Dashboard\UserWebsite;
 use App\Models\Domain;
+use App\Models\DomainTransfer;
 use App\Models\UserHosting;
 use App\Services\Admin\SSHService;
 use App\Services\DNSService;
-use App\Services\DomainService;
 use App\Services\HostingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -26,16 +26,21 @@ class BackendWebsitesController extends Controller
         private SSHService $sshService,
         private HostingService $hostingService,
         private DNSService $dnsService,
-        private DomainService $domainService
     ) {}
 
 
+    /**
+     * Return the view where we create websites
+     *
+     * @param UserHosting $userHosting
+     * @return View
+     */
+
     public function createWebsiteView(UserHosting $userHosting)
     {
-
         $availableDomains = Domain::where([
             'user_id' => Auth::id(),
-            'status' => Domain::STATUSES['active'],
+            'is_active' => true,
             'is_used' => false,
         ])->get();
 
@@ -58,7 +63,7 @@ class BackendWebsitesController extends Controller
 
         $availableDomains = Domain::where([
             'user_id' => Auth::id(),
-            'status' => Domain::STATUSES['active'],
+            'is_active' => true,
             'is_used' => false,
         ])->get();
 
@@ -128,7 +133,8 @@ class BackendWebsitesController extends Controller
                 $containerName = escapeshellarg($userHosting->container_name);
 
                 /** Assign website directory ownership to the SSH user. */
-                $this->sshService->persistentSSH($vps,
+                $this->sshService->persistentSSH(
+                    $vps,
                     "sudo -n lxc exec {$containerName} -- chown -R ubuntu:ubuntu /home/ubuntu/domains"
                 );
 
@@ -279,7 +285,22 @@ class BackendWebsitesController extends Controller
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        $transferMessage = $this->domainService->synchronizeTransferStatus($domain);
+        $domainTransfer = DomainTransfer::where('domain_name', $domainName)
+            ->where('user_id', Auth::id())
+            ->first();
+
+        $transferMessage = null;
+
+        switch ($domainTransfer?->status) {
+
+            case DomainTransfer::STATUS_PENDING_TRANSFER:
+                $transferMessage = 'Трансферът на вашия домейн все още е в процес на обработка.';
+                break;
+
+            case DomainTransfer::STATUS_COMPLETED:
+                $transferMessage = 'Трансферът на вашия домейн беше завършен успешно.';
+                break;
+        }
 
         return view('Backend.websites.show', [
             'website' => $domain,
@@ -356,7 +377,8 @@ class BackendWebsitesController extends Controller
      * @param string $domainName
      * @param string|null $path
      */
-    public function showFileManager(string $domainName, ?string $path = null) {
+    public function showFileManager(string $domainName, ?string $path = null)
+    {
 
         $website = UserWebsite::with(['domain', 'userHosting.vps'])
             ->where('user_id', Auth::id())
@@ -476,7 +498,7 @@ class BackendWebsitesController extends Controller
         $domain = Domain::where([
             'id' => $request->domain,
             'user_id' => Auth::id(),
-            'status' => Domain::STATUSES['active']
+            'is_active' => true,
         ])->firstOrFail();
 
         if ($domain->is_used) {
@@ -558,7 +580,7 @@ class BackendWebsitesController extends Controller
             'domain' => ['required', 'integer'],
             'admin_email' => ['required', 'email', 'max:255'],
             'admin_password' => ['required', 'string', 'min:8', 'max:128'],
-            'language' => ['required', 'in:bg_BG,en_US'],
+            'language' => ['required', 'in:en_US'],
         ]);
 
         abort_unless(
@@ -570,7 +592,7 @@ class BackendWebsitesController extends Controller
         $domain = Domain::where([
             'id' => $request->domain,
             'user_id' => Auth::id(),
-            'status' => Domain::STATUSES['active'],
+            'is_active' => true
         ])->firstOrFail();
 
         if ($domain->is_used) {
@@ -599,25 +621,27 @@ class BackendWebsitesController extends Controller
             );
         }
 
+        // Install WordPress inside the hosting container.
+        try {
+            $database = $this->sshService->installWordPress(
+                $domain->domain_name,
+                $userHosting,
+                $request->admin_email,
+                $request->admin_password,
+            );
+        } catch (\RuntimeException $exception) {
+            dd($exception);
+            return back()->with(
+                'errorConfig',
+                'Възникна грешка при инсталирането на WordPress.'
+            );
+        }
+
         // Configure Nginx on the VPS.
         if (!$this->sshService->configureNginx($domain->domain_name, $userHosting)) {
             return back()->with(
                 'errorConfig',
                 'Възникна грешка при конфигурирането на Nginx.'
-            );
-        }
-
-        // Install WordPress inside the hosting container.
-        if (!$this->sshService->installWordPress(
-            $domain->domain_name,
-            $userHosting,
-            $request->admin_email,
-            $request->admin_password,
-            $request->language
-        )) {
-            return back()->with(
-                'errorConfig',
-                'Възникна грешка при инсталирането на WordPress.'
             );
         }
 
@@ -640,13 +664,22 @@ class BackendWebsitesController extends Controller
             );
         }
 
-        DB::transaction(function () use ($domain, $userHosting) {
-            UserWebsite::create([
+        DB::transaction(function () use ($domain, $userHosting, $database) {
+            $website = UserWebsite::create([
                 'user_id' => Auth::id(),
                 'domain_id' => $domain->id,
                 'user_hosting_id' => $userHosting->id,
                 'type' => UserWebsite::TYPE_WORDPRESS,
                 'status' => UserWebsite::STATUS_ACTIVE,
+            ]);
+
+            // Register the WordPress database inside HostFOX.
+            UserDatabase::create([
+                'user_id' => Auth::id(),
+                'user_website_id' => $website->id,
+                'database_name' => $database['database_name'],
+                'database_username' => $database['database_username'],
+                'database_password' => $database['database_password'],
             ]);
 
             $domain->update(['is_used' => true]);

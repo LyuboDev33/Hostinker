@@ -17,9 +17,12 @@
             </div>
 
             @if (!empty($transferMessage))
-                <div class="alert alert-warning mb-4" role="alert">
-                    <i class="fa-solid fa-circle-info me-2"></i>
+                <div class="alert {{ $domain->is_active ? 'alert-success' : 'alert-warning' }} mb-4" role="alert">
+
+                    <i class="fa-solid {{ $domain->is_active ? 'fa-circle-check' : 'fa-circle-info' }} me-2"></i>
+
                     {{ $transferMessage }}
+
                 </div>
             @endif
 
@@ -171,10 +174,10 @@
 
                         </div>
 
-                        <a href="#" class="domain-manage__full-button">
+                        {{-- <a href="#" class="domain-manage__full-button">
                             <i class="fa-solid fa-arrow-rotate-right"></i>
                             Поднови домейна
-                        </a>
+                        </a> --}}
 
                     </div>
 

@@ -173,7 +173,8 @@
                                                             </span>
 
                                                             <small>
-                                                                Получател: {{ $outgoingTransfers->get($domain->id)->recipient->name }}
+                                                                Получател:
+                                                                {{ $outgoingTransfers->get($domain->id)->recipient->name }}
                                                             </small>
 
                                                             <small>
@@ -197,25 +198,15 @@
 
                                         {{-- Status --}}
                                         <td>
-                                            @if ($domain->status === \App\Models\Domain::STATUSES['active'])
+                                            @if ($domain->is_active)
                                                 <div class="backend-domain-status backend-domain-status--active">
                                                     <i class="fa-regular fa-circle-check"></i>
-                                                    {{ \App\Models\Domain::STATUSES['active'] }}
-                                                </div>
-                                            @elseif ($domain->status === \App\Models\Domain::STATUSES['expired'])
-                                                <div class="backend-domain-status backend-domain-status--expired">
-                                                    <i class="fa-solid fa-circle-exclamation"></i>
-                                                    {{ \App\Models\Domain::STATUSES['expired'] }}
-                                                </div>
-                                            @elseif ($domain->status === \App\Models\Domain::STATUSES['pending'])
-                                                <div class="backend-domain-status backend-domain-status--pending">
-                                                    <i class="fa-regular fa-clock"></i>
-                                                    {{ \App\Models\Domain::STATUSES['pending'] }}
+                                                    Активен
                                                 </div>
                                             @else
                                                 <div class="backend-domain-status backend-domain-status--neutral">
                                                     <i class="fa-regular fa-circle-question"></i>
-                                                    {{ \App\Models\Domain::STATUSES['neutral'] }}
+                                                    Неактивен
                                                 </div>
                                             @endif
                                         </td>
@@ -286,9 +277,7 @@
                         </table>
 
                     </div>
-
                 @else
-
                     <div class="backend-domains__empty">
 
                         <div class="backend-domains__empty-icon">
@@ -377,7 +366,8 @@
 
                         toggle.prop('checked', !locked);
 
-                        const message = xhr.responseJSON?.message || 'Възникна грешка при обновяването на домейна.';
+                        const message = xhr.responseJSON?.message ||
+                            'Възникна грешка при обновяването на домейна.';
 
                         messageElement
                             .text(message)

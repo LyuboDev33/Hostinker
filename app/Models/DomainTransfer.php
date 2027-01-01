@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class DomainTransfer extends Model
 {
     public const STATUS_PENDING_PAYMENT = 'pending_payment';
-    public const STATUS_AWAITING_EPP = 'awaiting_epp';
     public const STATUS_PENDING_TRANSFER = 'pending_transfer';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_FAILED = 'failed';

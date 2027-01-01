@@ -516,23 +516,22 @@ class SSHService
     }
 
     /**
-     * Install WordPress inside the user's hosting container.
+     * Install WordPress inside a hosting container.
      *
      * @param string $domainName
      * @param UserHosting $userHosting
      * @param string $adminEmail
      * @param string $adminPassword
-     * @param string $language
-     * @return bool
-     * @throws RuntimeException
+     *
+     * @return array
      */
     public function installWordPress(
         string $domainName,
         UserHosting $userHosting,
         string $adminEmail,
         string $adminPassword,
-        string $language = 'bg_BG'
-    ): bool {
+    ): array {
+
         $domainName = $this->validateDomain($domainName);
 
         $containerName = $userHosting->container_name;
@@ -587,7 +586,7 @@ class SSHService
         // Download WordPress.
         $this->persistentSSH(
             $vps,
-            $wp . ' core download --locale=' . escapeshellarg($language)
+            $wp . ' core download --locale=en_US'
         );
 
         // Generate the wp-config.php file.
@@ -612,7 +611,12 @@ class SSHService
                 . ' --skip-email'
         );
 
-        return true;
+        // Return the generated database credentials.
+        return [
+            'database_name' => $databaseName,
+            'database_username' => $databaseUser,
+            'database_password' => $databasePassword,
+        ];
     }
 
     /**
@@ -687,7 +691,7 @@ class SSHService
         $domainName = $this->validateDomain($website->domain->domain_name);
         $containerName = $hosting->container_name;
 
-       $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
+        $rootPath = "/home/ubuntu/domains/{$domainName}/public_html";
 
         abort_if(
             str_starts_with($path, '/') ||
@@ -750,4 +754,13 @@ class SSHService
 
         $this->persistentSSH($userHosting->vps, $command);
     }
+
+    /**
+     *  Delete all the configuration related to a website
+     *
+     * @param Request $request
+     * @param string $domainName
+     *
+     * @return void
+     */
 }

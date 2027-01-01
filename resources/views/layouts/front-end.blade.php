@@ -23,14 +23,14 @@
         href="{{ asset('assets/css/magnific-popup.css') }}?v={{ filemtime(public_path('assets/css/magnific-popup.css')) }}">
     <link rel="stylesheet"
         href="{{ asset('assets/css/fontawesome-all.min.css') }}?v={{ filemtime(public_path('assets/css/fontawesome-all.min.css')) }}">
-    <link rel="stylesheet"
-        href="{{ asset('assets/css/aos.css') }}?v={{ filemtime(public_path('assets/css/aos.css')) }}">
+    {{-- <link rel="stylesheet"
+        href="{{ asset('assets/css/aos.css') }}?v={{ filemtime(public_path('assets/css/aos.css')) }}"> --}}
     <link rel="stylesheet"
         href="{{ asset('assets/css/main.css') }}?v={{ filemtime(public_path('assets/css/main.css')) }}">
     <link rel="stylesheet"
         href="{{ asset('assets/css/custom.css') }}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
 
-    <link rel="stylesheet" 
+    <link rel="stylesheet"
         href="{{ asset('assets/css/shared-hosting.css')}}?v={{ filemtime(public_path('assets/css/custom.css')) }}">
 
 
@@ -78,65 +78,15 @@
 
 
     <!-- JS here -->
-    <script src="{{ asset('assets/js/bootstrap.min.js') }}?v={{ filemtime(public_path('assets/js/bootstrap.min.js')) }}">
-    </script>
-    <script src="{{ asset('assets/js/wow.min.js') }}?v={{ filemtime(public_path('assets/js/wow.min.js')) }}"></script>
-    <script src="{{ asset('assets/js/aos.js') }}?v={{ filemtime(public_path('assets/js/aos.js')) }}"></script>
+    <script src="{{ asset('assets/js/bootstrap.min.js') }}?v={{ filemtime(public_path('assets/js/bootstrap.min.js')) }}"></script>
+
     <script src="{{ asset('assets/js/main.js') }}?v={{ filemtime(public_path('assets/js/main.js')) }}"></script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            initializeFancybox();
-            initializeLenis();
             initializeTestimonialSplide();
-            mobileNavigation();
         });
 
-        function mobileNavigation() {
-
-            $('.hf-mobile-toggler').on('click', function() {
-                $('.hf-mobile-menu, .hf-mobile-backdrop').addClass('active');
-                $('body').addClass('hf-mobile-open');
-                $(this).attr('aria-expanded', 'true');
-            });
-
-            $('.hf-mobile-close, .hf-mobile-backdrop').on('click', function() {
-                $('.hf-mobile-menu, .hf-mobile-backdrop').removeClass('active');
-                $('body').removeClass('hf-mobile-open');
-                $('.hf-mobile-toggler').attr('aria-expanded', 'false');
-            });
-
-            $('.hf-mobile-dropdown').on('click', function() {
-                $(this).toggleClass('active');
-                $(this).attr('aria-expanded', $(this).hasClass('active'));
-                $(this).next('.hf-mobile-submenu').stop(true, true).slideToggle(200);
-            });
-
-            $(window).on('resize', function() {
-                if (window.innerWidth >= 992) {
-                    $('.hf-mobile-close').trigger('click');
-                }
-            });
-        }
-
-
-        function initializeLenis() {
-
-            const lenis = new Lenis({
-                duration: 1,
-                smoothWheel: true,
-                wheelMultiplier: 0.8,
-                touchMultiplier: 0.8,
-                lerp: 0.5
-            });
-
-            function lenisAnimationFrame(time) {
-                lenis.raf(time);
-                requestAnimationFrame(lenisAnimationFrame);
-            }
-
-            requestAnimationFrame(lenisAnimationFrame);
-        }
 
         function initializeTestimonialSplide() {
             const testimonialSplide = document.getElementById('testimonialSplide');
@@ -164,19 +114,7 @@
             }).mount();
         }
 
-        function initializeFancybox() {
-            if (typeof Fancybox === 'undefined') {
-                return;
-            }
 
-            const fancyboxElements = document.querySelectorAll('[data-fancybox]');
-
-            if (!fancyboxElements.length) {
-                return;
-            }
-
-            Fancybox.bind('[data-fancybox]', {});
-        }
     </script>
 </body>
 

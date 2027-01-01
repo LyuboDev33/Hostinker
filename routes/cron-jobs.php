@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\CronJobs\DomainCronController;
+use App\Http\Controllers\CronJobs\DomainRenewalCronController;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -9,11 +9,11 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('cron-jobs')->group(function () {
 
     /** Automatically renew domains approaching their expiration date. */
-    Route::post('/domains/renew', [DomainCronController::class, 'renewDomains'])
+    Route::post('/domains/renew', [DomainRenewalCronController::class, 'renewDomains'])
         ->name('cron.domains.renew');
 
     /** Synchronize the status of pending external domain transfers. */
-    Route::post('/domains/synchronize-transfers', [DomainCronController::class, 'synchronizeDomainTransfers'])
+    Route::post('/domains/synchronize-transfers', [DomainRenewalCronController::class, 'synchronizeDomainTransfers'])
         ->name('cron.domains.synchronize-transfers');
 
 });

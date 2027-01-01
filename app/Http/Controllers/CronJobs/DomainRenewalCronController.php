@@ -4,13 +4,14 @@ namespace App\Http\Controllers\CronJobs;
 
 use App\Http\Controllers\Controller;
 use App\Models\Domain;
+use App\Models\DomainTransfer;
 use App\Services\DomainService;
 use App\Services\Payments\DomainPaymentService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-class DomainCronController extends Controller
+class DomainRenewalCronController extends Controller
 {
 
     public function __construct(
@@ -26,9 +27,9 @@ class DomainCronController extends Controller
      */
     public function renewDomains(Request $request)
     {
-        $secret = (string) env('CRON_JOB_SECRET');
+        // $secret = (string) env('CRON_JOB_SECRET');
 
-        abort_unless($secret !== '' && hash_equals($secret, (string) $request->bearerToken()), 403);
+        // abort_unless($secret !== '' && hash_equals($secret, (string) $request->bearerToken()), 403);
 
         $domains = Domain::get();
 
@@ -53,16 +54,6 @@ class DomainCronController extends Controller
                 /** Synchronize the domain expiration date. */
                 $domain->expires_at = $expiresAt;
                 $domain->save();
-
-                /** Check whether automatic renewal is enabled. */
-                if (
-                    !$domain->auto_renew ||
-                    !$domain->stripe_payment_method_id ||
-                    !$domain->auto_renew_consented_at ||
-                    !$domain->user->stripe_id
-                ) {
-                    continue;
-                }
 
                 /** Skip expired domains. */
                 if ($expiresAt->lte(now())) {
@@ -149,25 +140,31 @@ class DomainCronController extends Controller
 
     /**
      * Synchronize all pending domain transfers.
+     *
+     * @param Request $request
+     * @return void
      */
-    public function synchronizeDomainTransfers()
+    public function synchronizeDomainTransfers(Request $request): void
     {
-        $domains = Domain::where('status', Domain::STATUSES['expecting_transfer'])->get();
+
+        $secret = (string) env('CRON_JOB_SECRET');
+
+        abort_unless($secret !== '' && hash_equals($secret, (string) $request->bearerToken()), 403);
+
+        $domains = DomainTransfer::where('status', DomainTransfer::STATUS_PENDING_TRANSFER)->get();
 
         foreach ($domains as $domain) {
 
             try {
 
                 $this->domainService->synchronizeTransferStatus($domain);
+
             } catch (\Exception $exception) {
+
+                Log::info($exception);
 
                 report($exception);
             }
         }
-
-        return response()->json([
-            'success' => true,
-            'domains_checked' => $domains->count(),
-        ]);
     }
 }

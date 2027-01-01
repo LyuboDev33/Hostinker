@@ -359,7 +359,7 @@
                                                 <div class="content">
 
                                                     <span>
-                                                        Подходящ за Wordpress 
+                                                        Подходящ за Wordpress
                                                     </span>
 
                                                 </div>
@@ -425,7 +425,7 @@
 
 
         <!-- hosting-area -->
-        <section class="hosting__area-three">
+        <section class="hosting__area-three mt-5 mb-5">
             <div class="container">
                 <div class="hosting__inner-wrap">
 
@@ -433,7 +433,7 @@
                         <div class="col-lg-12">
                             <div class="section__title text-center mb-60">
 
-                                <h2 class="title">
+                                <h2 class="title text-black">
                                     Всичко необходимо за вашия уебсайт
                                 </h2>
 
